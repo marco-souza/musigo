@@ -1,4 +1,21 @@
 [tools]
-go = "1.27.5"
+go = "1.27"
+node = "lts"
+
+# github
 "go:github.com/evilmartians/lefthook/v2" = "2.3.3"
-node = "24.22.1"
+
+[env]
+_.path = ["{{env.HOME}}/.laravel/bin"]
+
+[tasks.dev]
+description = "Start Laravel Go dev server, queue worker, and Vite"
+run = "laravel dev"
+
+[tasks.migrate]
+description = "Run database migrations"
+run = "laravel migrate"
+
+[tasks.build]
+description = "Build frontend assets and Go binary"
+run = ["npm run build", "go build -o app ."]
