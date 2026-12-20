@@ -1,0 +1,4 @@
+[tools]
+go = "1.27.5"
+"go:github.com/evilmartians/lefthook/v2" = "2.3.3"
+node = "24.22.1"

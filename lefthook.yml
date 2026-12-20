@@ -1,0 +1,7 @@
+pre-commit:
+    parallel: true
+    commands:
+        go:
+            run: mise exec -- go test ./...
+        frontend:
+            run: mise exec -- npm run check
