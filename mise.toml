@@ -1,3 +1,5 @@
+min_version = "2026.11.1"
+
 [tools]
 go = "1.27"
 node = "lts"
@@ -5,8 +7,48 @@ node = "lts"
 # github
 "go:github.com/evilmartians/lefthook/v2" = "2.3.3"
 
+[tool_alias]
+musigo-ffmpeg = "github:shaka-project/static-ffmpeg-binaries"
+musigo-ffprobe = "github:shaka-project/static-ffmpeg-binaries"
+
+[tools."github:yt-dlp/yt-dlp"]
+version = "2026.12.12"
+bin = "yt-dlp"
+asset_pattern = "unsupported-platform" # Require an explicit platform entry.
+
+[tools."github:yt-dlp/yt-dlp".platforms]
+macos-arm64 = { asset_pattern = "yt-dlp_macos", checksum = "sha256:1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619" }
+macos-x64 = { asset_pattern = "yt-dlp_macos", checksum = "sha256:1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619" }
+linux-arm64 = { asset_pattern = "yt-dlp_linux_aarch64", checksum = "sha256:13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a" }
+linux-x64 = { asset_pattern = "yt-dlp_linux", checksum = "sha256:57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a" }
+windows-x64 = { asset_pattern = "yt-dlp.exe", bin = "yt-dlp.exe", checksum = "sha256:4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6" }
+
+[tools.musigo-ffmpeg]
+version = "n8.1.2-2"
+bin = "ffmpeg"
+asset_pattern = "unsupported-platform"
+
+[tools.musigo-ffmpeg.platforms]
+macos-arm64 = { asset_pattern = "ffmpeg-osx-arm64", checksum = "sha256:bae78d9849a6e99eadcc83872f4de68adbd149d0847290bbada612d25c12f15e" }
+macos-x64 = { asset_pattern = "ffmpeg-osx-x64", checksum = "sha256:241c8d5718ceb8b6741887cc13b70cf2b07bf5393356407c83fafe798d0b0930" }
+linux-arm64 = { asset_pattern = "ffmpeg-linux-arm64", checksum = "sha256:6e7b1d7d1aa8c35e3fedd78a140aa0968717aeb7386ecfb0ee00773d9f0a4503" }
+linux-x64 = { asset_pattern = "ffmpeg-linux-x64", checksum = "sha256:9eac5b2b5076db5ff853a6fa0dcd6b8de7d0cac8481eadda6c47cd935825f1ee" }
+windows-x64 = { asset_pattern = "ffmpeg-win-x64.exe", bin = "ffmpeg.exe", checksum = "sha256:e86f2793c73ae6ab4256428a7b5a75a3d323fcd743a7272a948e77f916a87da0" }
+
+[tools.musigo-ffprobe]
+version = "n8.1.2-2"
+bin = "ffprobe"
+asset_pattern = "unsupported-platform"
+
+[tools.musigo-ffprobe.platforms]
+macos-arm64 = { asset_pattern = "ffprobe-osx-arm64", checksum = "sha256:e510a6099182ab55ab062f7e29d3662e587a954a39d0bbae0c6aa3ad110b5478" }
+macos-x64 = { asset_pattern = "ffprobe-osx-x64", checksum = "sha256:c5a93f563e7b3e27b73af99aaa1b06db4140c6ed2ae0e1baa2819f648b0dc87e" }
+linux-arm64 = { asset_pattern = "ffprobe-linux-arm64", checksum = "sha256:fd2aca1456f0261cabef4514b6d97a70fa342003347f51b39c473dd364328089" }
+linux-x64 = { asset_pattern = "ffprobe-linux-x64", checksum = "sha256:065d3c56926052a76e884c4e4b51b7d95248da9391ab7effdcca6b94ceab98cf" }
+windows-x64 = { asset_pattern = "ffprobe-win-x64.exe", bin = "ffprobe.exe", checksum = "sha256:ec5099f30ff7b151ef6db4b2d4e7fcc97660c8b82a184567daa4c8eb6ed2eb5a" }
+
 [env]
-_.path = ["{{env.HOME}}/.laravel/bin"]
+_.path = { path = "~/.laravel/bin", position = "append" }
 
 [tasks.dev]
 description = "Start Laravel Go dev server, queue worker, and Vite"
@@ -19,3 +61,7 @@ run = "laravel migrate"
 [tasks.build]
 description = "Build frontend assets and Go binary"
 run = ["npm run build", "go build -o app ."]
+
+[settings]
+# yt-dlp's subprocesses must find mise's FFmpeg and ffprobe first on PATH.
+activate_aggressive = true
