@@ -1,0 +1,49 @@
+package models
+
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
+
+type Playlist struct {
+	model.Model
+
+	ID                int64      `json:"id"`
+	YouTubePlaylistID string     `json:"youtube_playlist_id" db:"youtube_playlist_id"`
+	Title             string     `json:"title"`
+	ArtworkURL        *string    `json:"artwork_url"`
+	LastCheckedAt     *time.Time `json:"last_checked_at"`
+	CheckError        *string    `json:"check_error"`
+	CreatedAt         *time.Time `json:"-"`
+	UpdatedAt         *time.Time `json:"-"`
+}
+
+func (p Playlist) HasCurrentCheck() bool {
+	return p.LastCheckedAt != nil && p.CheckError == nil
+}
+
+type PlaylistMembership struct {
+	model.Model
+
+	ID                int64 `json:"id"`
+	PlaylistID        int64 `json:"-"`
+	TrackID           int64 `json:"-"`
+	Position          int64 `json:"position"`
+	SourceUnavailable bool  `json:"source_unavailable" db:",default"`
+
+	Playlist *Playlist `json:"-" model:"belongs_to"`
+	Track    *Track    `json:"track,omitzero" model:"belongs_to"`
+}
+
+func (m PlaylistMembership) PendingDownload() bool {
+	return m.canDownload() && m.Track.DownloadError == nil
+}
+
+func (m PlaylistMembership) RetryableDownload() bool {
+	return m.canDownload() && m.Track.DownloadError != nil
+}
+
+func (m PlaylistMembership) canDownload() bool {
+	return !m.SourceUnavailable && m.Track != nil && m.Track.DownloadedAt == nil
+}
