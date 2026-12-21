@@ -1,0 +1,19 @@
+package media
+
+import "golang.org/x/sys/windows"
+
+func MusicDirectory() (string, error) {
+	return windows.KnownFolderPath(windows.FOLDERID_Music, windows.KF_FLAG_DONT_VERIFY)
+}
+
+func publishFile(source, target string) error {
+	from, err := windows.UTF16PtrFromString(source)
+	if err != nil {
+		return err
+	}
+	to, err := windows.UTF16PtrFromString(target)
+	if err != nil {
+		return err
+	}
+	return windows.MoveFileEx(from, to, windows.MOVEFILE_WRITE_THROUGH)
+}

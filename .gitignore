@@ -16,6 +16,7 @@
 /node_modules
 /public/build
 /public/hot
+/storage/app/covers
 /storage/database.sqlite*
 /storage/framework/air
 /storage/framework/air-queue
