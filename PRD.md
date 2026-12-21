@@ -1,6 +1,6 @@
 # Musigo V1 PRD
 
-**Status:** Approved
+**Status:** V1 approved, including playlist management.
 
 ## Goal
 
@@ -47,12 +47,38 @@ playlist library, not an editor or a processing dashboard.
 - Keep playback going while navigating within Musigo. The waveform is for
   seeking, not editing.
 
+## 4. Playlist Management
+
+- **Edit source** replaces a saved playlist's YouTube URL without contacting
+  YouTube. Apply the same validation as **Add playlist**. Reject a source ID
+  used by another saved playlist; saving the same source ID changes nothing.
+- When the source changes, clear the old memberships, check status, and title
+  and artwork from the old source. Keep all downloaded tracks in the local
+  library. Show the replacement as unchecked and leave **Sync** disabled
+  until the user checks it successfully and new tracks are available.
+- **Delete playlist** removes a playlist from Musigo, not from YouTube.
+  Before confirmation, name the playlist and list the local MP3s that will
+  move to the OS Trash. Explain that downloads shared with any other saved
+  playlist and tracks outside the selected playlist stay in the library.
+  List a repeated track only once. Cancel leaves the playlist and files
+  unchanged.
+- On confirmation, move only the listed, still-exclusive downloads to the OS
+  Trash. Never permanently delete files. Remove successfully trashed tracks
+  from the local library. A file already missing is not a Trash candidate.
+- Source edits and deletions must not overlap playlist checks or downloads.
+  If the playlist or affected files change after preview, refresh the preview
+  and ask for confirmation again before moving anything.
+- If a file cannot safely be moved to Trash, report the affected track and
+  keep the playlist available to retry. If some moves already succeeded,
+  report them and do not repeat them on retry. Never fall back to permanent
+  deletion if Trash is unavailable.
+
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent
-waveform, and an always-visible bottom player. Use Musigo's own branding and a
-blue, purple, and green palette: blue for primary actions and focus, purple for
-playback and waveform progress, and green for successful states. Use text and
+waveform, and an always-visible bottom player. Keep Musigo's branding and use
+Spotify-inspired green for primary actions, focus, and playback on neutral
+charcoal surfaces. Prefer outlined controls to filled buttons. Use text and
 icons alongside color for status.
 
 Use [DESIGN.md](DESIGN.md) for tokens and interaction states: typography,
@@ -79,6 +105,12 @@ mouse. No standalone component library.
   files. When a thumbnail is unavailable, the track is still playable.
 - In-browser playback can seek, advance through the playlist in order, and
   continue across navigation. Verify the core flow on all three host OSes.
+- Editing a source validates the URL, rejects duplicates, and resets the
+  selected playlist without fetching or changing any downloaded files.
+- Verify deletion with exclusive, shared, repeated, missing, and unrelated
+  tracks. Cancel and stale confirmation do not move files. A partial Trash
+  failure leaves the playlist retryable and preserves failed downloads.
+  Verify the OS Trash integration natively on macOS, Windows, and Linux.
 
 ## Out of scope
 
