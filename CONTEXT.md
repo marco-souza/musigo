@@ -31,8 +31,10 @@ accessed over the network.
 
 **Player**: The in-browser controls for playing tracks from the local library.
 
-**Playback queue**: The ordered tracks waiting to play. Starting from a
-playlist track queues subsequent playable tracks in source order.
+**Playback queue**: The current track (when selected) and the ordered tracks
+waiting to play. Starting from a playlist track queues subsequent playable
+tracks in source order. **Play next** inserts at the front of **Up next**;
+**Add to queue** appends to it. Neither action starts playback.
 
 ## Playlists and Sync
 

@@ -45,6 +45,11 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 
 ## Library and sync
 
+- **Navigation:** Use a Myspace-inspired desktop sidebar: the Musigo logo
+  links home, Playlists and Local library stack below it, and the player
+  anchors the bottom. The library scrolls independently. On narrow screens,
+  use compact top navigation. Mark the active section with a rule and stronger
+  type, and keep breadcrumbs on secondary pages.
 - **Home:** Lead with a grid of square playlist covers. Put the title and check
   status beneath the artwork, not beside a thumbnail. Use the first cached
   track cover in source order if the playlist has no cover. When empty, show
@@ -86,10 +91,11 @@ See the [playlist management requirements](PRD.md#4-playlist-management).
 
 ## Player
 
-- Keep the player in a compact bottom dock across navigation. Reserve space
-  so it never covers the last row or keyboard focus. Group cover and title,
-  previous/play/next, elapsed and total time, and a compact waveform. Keep the
-  transport controls visible at narrow widths.
+- Show one persistent player whenever there is a current track or anything
+  queued. Stack track details, transport controls, and a compact waveform at
+  the bottom of the desktop sidebar. On narrow screens, use a bottom dock
+  that reserves its own space so it never covers the last row or keyboard
+  focus. Keep the player visible when paused or finished.
 - When a track from the displayed playlist is active, give its waveform room
   in the hero. Share the dock's playback position and decoded waveform; don't
   render a waveform for every row. Use the Play control and row state to show
@@ -97,6 +103,12 @@ See the [playlist management requirements](PRD.md#4-playlist-management).
 - Use named native buttons and range inputs. Seek with arrow keys. If the
   waveform cannot be decoded, keep the normal seek slider usable. A waveform
   shows playback position; it is not an editing surface.
+- Give playable rows one queue-actions button with **Play next** and **Add to
+  queue**. Keep those actions secondary to Play, and announce additions.
+- Open **Queue** above the dock via its button or dock whitespace. Show
+  **Now playing** and an ordered, scrollable **Up next** list with play and
+  remove controls. Show a text state for paused, finished, and empty queues.
+  Support Escape and return focus to the Queue button on close.
 
 ## Shared components
 

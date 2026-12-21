@@ -58,12 +58,28 @@
         @apply border-action text-action enabled:not-aria-disabled:hover:bg-action/10;
     }
 
+    .track-queue-actions {
+        @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
+    }
+
+    @supports (position-area: block-end) {
+        .track-queue-actions {
+            inset: auto;
+            margin: 0.25rem 0;
+            position-area: block-end span-inline-start;
+            position-try-fallbacks:
+                flip-block,
+                flip-inline,
+                flip-block flip-inline;
+        }
+    }
+
     .library-nav-link {
-        @apply inline-flex min-h-10 items-center border-b-2 border-transparent pt-0.5 text-muted hover:text-ink;
+        @apply inline-flex min-h-10 items-center border-b-2 border-transparent pt-0.5 text-muted hover:text-ink lg:rounded-e-lg lg:border-s-2 lg:border-b-0 lg:px-3 lg:pt-0 lg:hover:bg-raised;
     }
 
     .library-nav-link[aria-current] {
-        @apply border-action font-semibold text-ink;
+        @apply border-action font-semibold text-ink lg:bg-raised;
     }
 
     @media not (forced-colors: active) {

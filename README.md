@@ -89,11 +89,20 @@ The signed-in path has not been verified end to end.
    downloads run one at a time in the app process while you browse. If the
    app stops mid-sync, start it again and use **Sync** or **Retry**.
 3. Play a downloaded track from the playlist or **Local library**. The
-   player stays open as you navigate. Focus the seek slider and use the arrow
-   keys to seek. Removing a track from its source playlist does not remove
-   the local copy. If a previously downloaded file goes missing, the playlist
-   reports it separately and sync does not fetch it again. Restore the original
-   MP3 to resume playback.
+   player stays open as you navigate, at the bottom of the desktop sidebar
+   or in a bottom dock on narrow screens. Focus the seek slider and use the
+   arrow keys to seek. Removing a track from its source playlist does not
+   remove the local copy. If a previously downloaded file goes missing, the
+   playlist reports it separately and sync does not fetch it again. Restore
+   the original MP3 to resume playback.
+
+On a playable track, open **Queue actions** and choose **Play next** or
+**Add to queue** without interrupting playback. Press **Play** to start an
+idle queue. Open **Queue** from its button or by clicking the dock outside
+its controls. From there you can jump to an upcoming track or remove it.
+The dock stays visible when paused or finished; press **Play** to replay the
+last track. Starting playback from a playlist or the library replaces the
+queue.
 
 ## Manage playlists
 
@@ -125,6 +134,7 @@ mise fmt --check
 mise exec -- go test ./...
 mise exec -- npm run check
 mise exec -- npm run types:check
+mise exec -- npm test
 mise run build
 ```
 

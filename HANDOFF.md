@@ -106,10 +106,32 @@ reuses it.
   [test playlist](https://www.youtube.com/playlist?list=PLt5yu3-wZAlQAaPZ5Z-rJoTdbT-45Q7c0).
   No Brave cookies or mocked downloads. Both produced identical MP3s with
   embedded JPEG artwork. An unchanged recheck kept Sync disabled.
-- Verified HTTP byte ranges, waveform rendering, pause, keyboard seeking,
-  resume, and playback through navigation to Local library and track end.
-  Additional Linux fixtures verified previous/next and automatic advancement
-  past an entry marked unavailable before playback.
+- Re-ran the live flow with the player queue on macOS ARM64 (Chrome) and
+  Debian 13 ARM64 (Chromium under Xvfb in Docker). Verified the local cover,
+  HTTP byte ranges, shared waveform, keyboard seeking, pause and resume,
+  queue edits without autoplay, playback through navigation to Local
+  library, automatic advancement, and replay after the last track. The
+  unchanged recheck kept Sync disabled and the single MP3 byte-for-byte
+  identical on both hosts.
+
+## Player queue
+
+- With isolated SQLite and synthetic MP3s, Chrome on macOS ARM64 and
+  Chromium on Debian ARM64 passed at 1280 × 900 and 320 × 600. Verified
+  keyboard and pointer controls, duplicate removal, previous/next, skipping
+  audio that becomes unavailable, and focus return after closing the queue.
+  Chrome touch emulation at 390 × 844 and 320 × 600 also passed seeking and
+  swipe scrolling; no physical mobile browser was tested.
+- The Go suite, frontend checks, queue tests, and production build passed.
+
+## Sidebar layout
+
+- In Chrome on macOS ARM64 at 1280 × 900 and 320 × 600, verified the sidebar
+  and compact layout with long titles and 23 upcoming tracks. The queue
+  scrolls independently, Escape restores focus, and the last library row
+  remains reachable with the queue open. Resizing and Inertia navigation
+  preserve audio playback and queue order. Tested with temporary SQLite and
+  synthetic MP3s, without YouTube or Brave access.
 
 ## Known gaps
 

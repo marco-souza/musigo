@@ -1,6 +1,6 @@
 # Musigo V1 PRD
 
-**Status:** V1 approved, including playlist management.
+**Status:** V1 approved, including playlist management and the player queue.
 
 ## Goal
 
@@ -44,8 +44,18 @@ playlist library, not an editor or a processing dashboard.
   previous/next, elapsed time, and a seekable waveform.
 - Playing a playlist track starts it immediately and queues the remaining
   playable tracks in source order. Skip unavailable tracks in the queue.
-- Keep playback going while navigating within Musigo. The waveform is for
-  seeking, not editing.
+- On playable tracks in a playlist or the local library, **Play next** puts
+  the track first in **Up next**, and **Add to queue** puts it last. Neither
+  starts nor interrupts playback. Press **Play** to start an idle queue.
+- Open **Queue** via its button or a non-control area of the dock. Show the
+  current track and upcoming tracks in order, and allow playing or removing
+  an upcoming entry directly.
+- Hide the dock when nothing is selected or queued. Show it as soon as a
+  track is queued. Keep it visible when paused and after the final track
+  finishes so it can be replayed or followed by more tracks.
+- Keep playback and queue edits across in-app navigation and resizing. Anchor
+  the player below the desktop sidebar navigation, and use a bottom dock on
+  narrow screens. The waveform is for seeking, not editing.
 
 ## 4. Playlist Management
 
@@ -76,7 +86,7 @@ playlist library, not an editor or a processing dashboard.
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent
-waveform, and an always-visible bottom player. Keep Musigo's branding and use
+waveform, and a persistent player. Keep Musigo's branding and use
 Spotify-inspired green for primary actions, focus, and playback on neutral
 charcoal surfaces. Prefer outlined controls to filled buttons. Use text and
 icons alongside color for status.
@@ -103,8 +113,10 @@ mouse. No standalone component library.
   from one playlist preserves its file, library entry, and other membership.
 - A failed item does not block other downloads, and retry does not duplicate
   files. When a thumbnail is unavailable, the track is still playable.
-- In-browser playback can seek, advance through the playlist in order, and
-  continue across navigation. Verify the core flow on all three host OSes.
+- In-browser playback can seek, advance in queue order, and continue across
+  navigation. Verify queue insertion, removal, keyboard access, and dock
+  visibility before playback, while paused, and at the end. Verify the core
+  play flow on all three host OSes.
 - Editing a source validates the URL, rejects duplicates, and resets the
   selected playlist without fetching or changing any downloaded files.
 - Verify deletion with exclusive, shared, repeated, missing, and unrelated

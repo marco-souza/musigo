@@ -13,11 +13,11 @@ export default function PlaylistHero({
     queue: (Track | null | undefined)[];
     emptyMessage: string;
 }) {
-    const { currentTrackId, queuePlaylistId, playing, toggle, playFrom } = usePlayback();
+    const { currentTrackId, currentPlaylistId, playing, toggle, playFrom } = usePlayback();
     const active = currentTrackId !== undefined ? queue.find((track) => track?.id === currentTrackId) : undefined;
     const first = queue.findIndex((track) => track?.playable);
     const playable = queue.filter((track) => track?.playable).length;
-    const canToggle = Boolean(active) && queuePlaylistId === playlist.id;
+    const canToggle = Boolean(active) && currentPlaylistId === playlist.id;
     const pausing = canToggle && playing;
     const source = `https://www.youtube.com/playlist?list=${playlist.youtube_playlist_id}`;
 

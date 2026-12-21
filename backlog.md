@@ -80,18 +80,44 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 - [x] Serve local MP3s with seek support.
 - [x] Build the persistent player and keyboard-accessible waveform seek control.
 - [x] Queue playable playlist tracks in source order.
-- [ ] Hide the dock before playback and after the queue ends. Keep it visible
-      while paused so playback can resume.
+- [x] Hide the dock until a track is selected or queued. Keep it visible
+      while paused and after playback finishes so the last track can replay.
 - [x] Validate live add → check → sync → play on macOS ARM64 (Chrome)
       and Linux ARM64 (Chromium, XFCE in Docker).
 - [ ] Validate the full add → check → sync → play flow on Windows.
 
-## Player Queue
+## [DONE] Player Queue
 
-- [ ] Create a player queue where I can add items to: top queue, end of queue
-- [ ] Hide the player if list is empty, keep if queue is completed
-- [ ] Show the queue when the Player (bottom) is clicked (outside of other
-      clickable element)
+- [x] Put playable tracks first with **Play next** or last with **Add to queue**
+      without starting or interrupting playback.
+- [x] Show the dock as soon as anything is queued and keep it when playback
+      finishes. Hide it when there is no selection and the queue is empty.
+- [x] Open the queue from the dock outside the transport and seek controls,
+      or via the keyboard-accessible **Queue** button.
+- [x] Show the current and upcoming tracks and allow jumping to or removing
+      upcoming entries. Verify keyboard access, narrow layouts, and playback
+      across navigation.
+
+## [DONE] Sidebar Layout
+
+Use the MySpace layout as a reference: Musigo logo at the top, navigation
+below it, and the [player](DESIGN.md#player) at the bottom of the sidebar.
+
+- [x] Replace the desktop header in `LibraryLayout` with a persistent left
+      sidebar. Let the main content scroll independently.
+- [x] Link the Musigo logo to **Playlists**. Stack **Playlists** and **Local
+      library** below it. Mark the active section with `aria-current` and a
+      visible cue that doesn't rely on color alone.
+- [x] Keep **Add playlist** prominent on the playlist grid and retain
+      breadcrumbs on Add playlist, playlist details, and Local library.
+- [x] Anchor the existing player to the sidebar bottom. Fit artwork, title,
+      transport controls, time, waveform, and **Queue** without clipping.
+      Keep the queue panel scrollable and reachable above the player.
+- [x] On narrow screens, switch to compact top navigation and a bottom dock.
+      Preserve playback position and queue order across resizing and navigation.
+- [x] Verify at 1280 × 900 and 320 × 600 with long titles and a full queue.
+      Check keyboard navigation, seeking, and focus return after closing Queue.
+      Confirm the player never obscures the last row or focused control.
 
 ## Enhancements
 

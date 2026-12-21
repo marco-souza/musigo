@@ -1,4 +1,4 @@
-import { useCallback, useRef, type ReactNode } from 'react';
+import { useCallback, useId, useRef, type ReactNode } from 'react';
 import type { Track } from '../types/library';
 import Artwork from './Artwork';
 import Icon from './Icon';
@@ -22,7 +22,9 @@ export default function TrackRow({
     downloading?: boolean;
     action?: ReactNode;
 }) {
-    const { currentTrackId, playFrom } = usePlayback();
+    const { currentTrackId, playFrom, addToQueue } = usePlayback();
+    const queueActionsId = useId();
+    const queueTrigger = useRef<HTMLButtonElement>(null);
     const current = currentTrackId === track.id;
     const columns =
         playlistId === undefined
@@ -42,7 +44,7 @@ export default function TrackRow({
     return (
         <div
             aria-current={current || undefined}
-            className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 border-b border-line/30 px-1 py-2 sm:gap-3 ${columns} ${current ? 'bg-action/5' : ''}`}
+            className={`grid items-center gap-2 border-b border-line/30 px-1 py-2 sm:gap-3 ${track.playable ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]'} ${columns} ${current ? 'bg-action/5' : ''}`}
         >
             <div className="grid grid-cols-[2.5rem_auto] items-center gap-1">
                 {track.playable && (
@@ -87,9 +89,48 @@ export default function TrackRow({
                     {sourceUnavailable && <StatusLabel icon="alert">Unavailable on YouTube</StatusLabel>}
                 </div>
             </div>
-            {action && (
-                <div ref={actionRef} className="col-start-2 min-w-0 justify-self-start sm:col-auto sm:justify-self-end">
-                    {action}
+            {(action || track.playable) && (
+                <div className="contents sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:justify-end sm:gap-2">
+                    {action && (
+                        <div ref={actionRef} className="col-start-2 -col-end-1 min-w-0">
+                            {action}
+                        </div>
+                    )}
+                    {track.playable && (
+                        <>
+                            <button
+                                ref={queueTrigger}
+                                type="button"
+                                aria-label={`Queue actions for ${track.title}`}
+                                title="Queue actions"
+                                popoverTarget={queueActionsId}
+                                className="playback-action col-start-3 row-start-1"
+                            >
+                                <Icon name="more" className="size-5" />
+                            </button>
+                            <div id={queueActionsId} popover="auto" className="track-queue-actions">
+                                {(
+                                    [
+                                        ['next', 'Play next'],
+                                        ['end', 'Add to queue'],
+                                    ] as const
+                                ).map(([position, label]) => (
+                                    <button
+                                        key={position}
+                                        type="button"
+                                        className="flex min-h-10 w-full items-center gap-2 rounded px-3 text-left font-medium hover:bg-raised"
+                                        onClick={(event) => {
+                                            addToQueue(track, position);
+                                            event.currentTarget.closest<HTMLDivElement>('[popover]')?.hidePopover();
+                                            queueTrigger.current?.focus();
+                                        }}
+                                    >
+                                        <Icon name={position === 'next' ? 'next' : 'plus'} /> {label}
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
                 </div>
             )}
         </div>
