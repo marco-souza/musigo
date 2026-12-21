@@ -117,10 +117,6 @@ below it, and the [player](DESIGN.md#player) at the bottom of the sidebar.
       Check keyboard navigation, seeking, and focus return after closing Queue.
       Confirm the player never obscures the last row or focused control.
 
-## Enhancements
-
-- [ ] Multiple playlist syncing in parallel
-
 ## [DONE] Progressive Web App (PWA)
 
 See the [PWA requirements](PRD.md#5-progressive-web-app-pwa) and
@@ -155,5 +151,6 @@ TBD.
 
 These checks do not block the V1 launch.
 
+- [ ] Multiple playlist syncing in parallel
 - [ ] Verify mise installation on Linux.
 - [ ] Verify signed-in Brave profile access on macOS and Linux.
