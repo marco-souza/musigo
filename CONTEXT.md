@@ -14,8 +14,8 @@ local library.
 **Cover art**: The thumbnail image associated with a track and shown as its
 music-library artwork.
 
-**OS Trash**: The host's recoverable place for removed files, called the
-Recycle Bin on Windows. It is not permanent deletion.
+**OS Trash**: The host's recoverable place for removed files. It is not
+permanent deletion.
 
 ## Runtime
 

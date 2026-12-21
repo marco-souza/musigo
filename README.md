@@ -2,8 +2,8 @@
 
 Musigo is a local web app for building and playing a music library from YouTube
 playlists you're authorized to download. Add a playlist, check for updates,
-sync new tracks as MP3s, and play them in your browser. V1 is single-user and
-intended for loopback access only.
+sync new tracks as MP3s, and play them in your browser. V1 supports macOS and
+Linux. It is single-user and intended for loopback access only.
 
 ## Local setup
 
@@ -19,8 +19,7 @@ mise exec -- go run . key:generate
 mise exec -- go run . migrate
 ```
 
-Don't overwrite an existing `.env` or regenerate its key. On Windows
-PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
+Don't overwrite an existing `.env` or regenerate its key.
 
 Start Musigo with `mise exec -- go run .` from the project root, then open
 [Musigo on localhost](http://127.0.0.1:8000). Musigo has no login and only
@@ -63,13 +62,12 @@ FFmpeg is needed.
 | macOS 15+ Intel x64 | `yt-dlp_macos`         | `ffmpeg-osx-x64`     | `ffprobe-osx-x64`     |
 | Linux x64 (glibc)   | `yt-dlp_linux`         | `ffmpeg-linux-x64`   | `ffprobe-linux-x64`   |
 | Linux ARM64 (glibc) | `yt-dlp_linux_aarch64` | `ffmpeg-linux-arm64` | `ffprobe-linux-arm64` |
-| Windows 10+ x64     | `yt-dlp.exe`           | `ffmpeg-win-x64.exe` | `ffprobe-win-x64.exe` |
 
 The yt-dlp Linux assets require glibc 2.17 or newer; use glibc 2.28 or newer for
-Node LTS. Alpine/musl, native Windows ARM64, and 32-bit hosts are outside this
-matrix. Installation needs network access to GitHub (including release assets).
-The ARM64 binaries ran on macOS and Linux (Debian in Docker). The other
-rows were checked against release metadata but not run.
+Node LTS. Alpine/musl and 32-bit hosts are outside this matrix. Installation
+needs network access to GitHub (including release assets). The ARM64 binaries
+ran on macOS and Linux (Debian in Docker). The other rows were checked against
+release metadata but not run.
 
 After installation, check that all three paths are in mise's installs directory
 with the versions above, not system paths. These commands don't download media:
@@ -90,9 +88,9 @@ binaries in separate directories. For YouTube extraction, yt-dlp bundles its
 project's Node LTS (Node 22+) with `--no-js-runtimes --js-runtimes node`.
 
 MP3s go in `Musigo` under the host's Music folder: `~/Music` on macOS,
-`XDG_MUSIC_DIR` (falling back to `~/Music`) on Linux, and the Music known
-folder on Windows. The system Music folder can be redirected, but playback
-and downloads require its `Musigo` child to be a real directory, not a link.
+and `XDG_MUSIC_DIR` (falling back to `~/Music`) on Linux. The system Music
+folder can be redirected, but playback and downloads require its `Musigo`
+child to be a real directory, not a link.
 The app needs write access there and under `storage/` for cached covers.
 If YouTube requires sign-in, set
 `MUSIGO_BRAVE_COOKIES=true` in `.env` and restart Musigo. yt-dlp reads cookies
@@ -138,9 +136,9 @@ sync is running. Neither action changes anything on YouTube.
   If a move fails, the playlist stays available. Fix the problem and retry;
   completed moves aren't repeated.
 
-Musigo uses `/usr/bin/trash` on macOS, `gio trash` (GLib) on Linux, and the
-Recycle Bin on local fixed drives on Windows. If Trash is unavailable, Musigo
-reports the failure instead of permanently deleting files.
+Musigo uses `/usr/bin/trash` on macOS and `gio trash` (GLib) on Linux. If Trash
+is unavailable, Musigo reports the failure instead of permanently deleting
+files.
 
 [yt-dlp-release]: https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
 [shaka-release]: https://github.com/shaka-project/static-ffmpeg-binaries/releases/tag/n8.1.2-2
@@ -163,8 +161,8 @@ Contributors can install pre-commit hooks with `mise exec -- lefthook install`.
 
 The live YouTube add-to-play flow passed without cookies in Chrome on macOS
 ARM64 and Chromium on Linux ARM64 (XFCE in Docker). Linux Trash and restore
-also passed. Windows runtime and signed-in Brave checks remain open. See
-[Handoff](HANDOFF.md) for details.
+also passed. Signed-in Brave checks remain open. See [Handoff](HANDOFF.md)
+for details.
 
 ## Project docs
 

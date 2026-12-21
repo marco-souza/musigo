@@ -154,9 +154,7 @@ reuses it.
 
 ## Known gaps
 
-- Windows still needs native Recycle Bin checks (including non-recyclable
-  volumes), tool installation, Music-folder verification, and live playback.
-  Signed-in Brave access remains unverified on all platforms. Linux ARM64
+- Signed-in Brave access remains unverified on macOS and Linux. Linux ARM64
   used checksum-verified release binaries, not `mise install`. Linux x64 and
   Intel macOS remain cross-compile only.
 - The player uses a plain seek slider when the waveform cannot be decoded

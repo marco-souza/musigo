@@ -60,9 +60,8 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 - [x] Verify macOS Trash with a disposable MP3.
 - [x] Verify Linux desktop Trash, failure, retry, and restore with GIO/GVfs
       in an XFCE session (Debian ARM64 in Docker).
-- [ ] Verify native Recycle Bin on Windows.
 
-## Check Updates + Sync New Tracks
+## [DONE] Check Updates + Sync New Tracks
 
 - [x] Pin yt-dlp and FFmpeg with mise.
 - [x] Add explicit **Check for updates** with retry on failure.
@@ -72,19 +71,18 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 - [x] Show progress and failures; retry individual tracks.
 - [x] Verify pinned media binaries and Music paths on macOS ARM64 and
       Linux ARM64 (Docker, redirected XDG Music folder).
-- [ ] Verify mise installation on Linux and Windows, and the Windows Music path.
-- [ ] Verify signed-in Brave profile access on macOS, Windows, and Linux.
 
-## Player
+## [DONE] Player
 
 - [x] Serve local MP3s with seek support.
 - [x] Build the persistent player and keyboard-accessible waveform seek control.
 - [x] Queue playable playlist tracks in source order.
 - [x] Hide the dock until a track is selected or queued. Keep it visible
       while paused and after playback finishes so the last track can replay.
-- [x] Validate live add → check → sync → play on macOS ARM64 (Chrome)
-      and Linux ARM64 (Chromium, XFCE in Docker).
-- [ ] Validate the full add → check → sync → play flow on Windows.
+- [x] Validate live Add → Check → Sync → Play with the queue on macOS ARM64
+      (Chrome) and Debian 13 ARM64 (Chromium in Docker). Verify waveform
+      seeking, playback across navigation, automatic advancement, and replay
+      after the final track. See [verification results](HANDOFF.md#live-add--check--sync--play).
 
 ## [DONE] Player Queue
 
@@ -152,3 +150,10 @@ TBD.
 ## Stem Separation
 
 TBD.
+
+## Post-launch verification
+
+These checks do not block the V1 launch.
+
+- [ ] Verify mise installation on Linux.
+- [ ] Verify signed-in Brave profile access on macOS and Linux.

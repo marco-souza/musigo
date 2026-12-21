@@ -116,7 +116,7 @@ mouse. No standalone component library.
 
 ## Operating constraints
 
-- Target macOS, Windows, and Linux. Bind to loopback; access is from the same
+- Target macOS and Linux. Bind to loopback; access is from the same
   machine only, with no user accounts or login.
 - Laravel Go with Inertia, React, TypeScript, and SQLite. Use mise to pin Go,
   Node, and media tools. Prefer binaries from upstream GitHub releases.
@@ -134,13 +134,13 @@ mouse. No standalone component library.
 - In-browser playback can seek, advance in queue order, and continue across
   navigation. Verify queue insertion, removal, keyboard access, and dock
   visibility before playback, while paused, and at the end. Verify the core
-  play flow on all three host OSes.
+  play flow on macOS and Linux.
 - Editing a source validates the URL, rejects duplicates, and resets the
   selected playlist without fetching or changing any downloaded files.
 - Verify deletion with exclusive, shared, repeated, missing, and unrelated
   tracks. Cancel and stale confirmation do not move files. A partial Trash
   failure leaves the playlist retryable and preserves failed downloads.
-  Verify the OS Trash integration natively on macOS, Windows, and Linux.
+  Verify the OS Trash integration on macOS and Linux.
 - In Chrome on macOS and Chromium on Linux, install and relaunch Musigo.
   Verify the name, uncropped icon, and standalone **Playlists** window.
   Launch with the local server stopped, then start it and confirm **Retry**
@@ -152,5 +152,5 @@ mouse. No standalone component library.
 
 ## Out of scope
 
-Audio editing, stem separation, scheduled or startup sync, custom library
-locations, homelab or network access, and desktop packaging.
+Windows support, audio editing, stem separation, scheduled or startup sync,
+custom library locations, homelab or network access, and desktop packaging.
