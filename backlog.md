@@ -1,6 +1,6 @@
 # Musigo Backlog
 
-## Project Setup
+## [DONE] Project Setup
 
 - [x] Approve the V1 PRD.
 - [x] Scaffold Laravel Go with SQLite.
@@ -10,28 +10,98 @@
 - [x] Run starter tests with SQLite.
 - [x] Define the library and player design tokens and UI states before UI work.
 
-## Add Playlist
+## [DONE] Add Playlist
 
-- [ ] Build the playlist-first library home and **Add playlist** form.
-- [ ] Validate and deduplicate YouTube playlist URLs without fetching on add.
-- [ ] Show playlist tracks in source order and link to the local library.
+- [x] Build the playlist-first library home and **Add playlist** form.
+- [x] Validate and deduplicate YouTube playlist URLs without fetching on add.
+- [x] Show playlist tracks in source order and link to the local library.
+
+## [DONE] SoundCloud-Inspired UX
+
+- [x] Compare Musigo with SoundCloud and document the design direction in
+      [DESIGN.md](DESIGN.md).
+- [x] Use cached track artwork for playlist covers without fetching on browse.
+- [x] Build shared artwork, icons, actions, status labels, and empty states.
+- [x] Rework the playlist grid, add form, and local library with compact rows.
+- [x] Put playlist artwork and playback first; move sync into a quiet toolbar.
+- [x] Share the seekable waveform between the playlist hero and player dock.
+- [x] Verify desktop and narrow browser layouts, keyboard controls, playback
+      across navigation, and check/sync/retry states.
+- [x] Apply a green accent and outlined controls on neutral charcoal surfaces.
+
+## [DONE] Bugs v1
+
+- [x] Add breadcrumbs to playlist details, Add playlist, and Local library.
+- [x] Show the YouTube source link in the playlist hero.
+- [x] Fix checks for [DJing](https://youtube.com/playlist?list=PLnBo22JgfHIZMrQmyTVSyx4q0bW_uwfyw)
+      on [playlist 5](http://127.0.0.1:8000/playlists/5) when yt-dlp recovers
+      hidden entries by ID.
+- [x] Show each track’s playlists in the [local library](http://127.0.0.1:8000/library).
+      Link directly to a single playlist and list multiple playlists in a dialog.
+
+## [DONE] Playlist Management
+
+See the [playlist management requirements](PRD.md#4-playlist-management).
+Shared downloads and tracks outside the selected playlist stay in the library.
+
+- [x] Add **Edit source** using the existing URL validation. Reject sources
+      saved to another playlist; the same source is a no-op.
+- [x] Reset old memberships, metadata, and check status after replacement.
+      Keep downloaded audio and check the new source only when asked.
+- [x] Add a keyboard-accessible **Delete playlist** confirmation that names
+      the playlist and lists exclusive downloads. Cancel changes nothing.
+- [x] Reject stale delete previews and prevent source edits and deletions
+      from overlapping active checks or downloads.
+- [x] Move only confirmed exclusive downloads to the OS Trash. Report
+      partial failures and allow retry without repeating successful moves.
+      Never modify YouTube or permanently delete files.
+- [x] Test validation, cancellation, stale previews, missing/shared files,
+      and partial Trash failures with isolated fixtures.
+- [x] Verify macOS Trash with a disposable MP3.
+- [x] Verify Linux desktop Trash, failure, retry, and restore with GIO/GVfs
+      in an XFCE session (Debian ARM64 in Docker).
+- [ ] Verify native Recycle Bin on Windows.
 
 ## Check Updates + Sync New Tracks
 
-- [ ] Pin yt-dlp and FFmpeg with mise.
-- [ ] Add **Check for updates** and enable **Sync** only for new tracks.
-- [ ] Update playlist membership and order without deleting local audio.
-- [ ] Download MP3s with thumbnail cover art and reuse files by video ID.
-- [ ] Show progress and failures; retry individual tracks.
-- [ ] Verify tool installation, Brave profile access, and library paths on
-  macOS, Windows, and Linux.
+- [x] Pin yt-dlp and FFmpeg with mise.
+- [x] Add explicit **Check for updates** with retry on failure.
+- [x] Update playlist membership and order without deleting local audio.
+- [x] Enable **Sync** only for new tracks.
+- [x] Download MP3s with thumbnail cover art and reuse files by video ID.
+- [x] Show progress and failures; retry individual tracks.
+- [x] Verify pinned media binaries and Music paths on macOS ARM64 and
+      Linux ARM64 (Docker, redirected XDG Music folder).
+- [ ] Verify mise installation on Linux and Windows, and the Windows Music path.
+- [ ] Verify signed-in Brave profile access on macOS, Windows, and Linux.
 
 ## Player
 
-- [ ] Serve local MP3s with seek support.
-- [ ] Build the persistent player and keyboard-accessible waveform seek control.
-- [ ] Queue playable playlist tracks in source order.
-- [ ] Validate the full add → check → sync → play flow on each target OS.
+- [x] Serve local MP3s with seek support.
+- [x] Build the persistent player and keyboard-accessible waveform seek control.
+- [x] Queue playable playlist tracks in source order.
+- [ ] Hide the dock before playback and after the queue ends. Keep it visible
+      while paused so playback can resume.
+- [x] Validate live add → check → sync → play on macOS ARM64 (Chrome)
+      and Linux ARM64 (Chromium, XFCE in Docker).
+- [ ] Validate the full add → check → sync → play flow on Windows.
+
+## Player Queue
+
+- [ ] Create a player queue where I can add items to: top queue, end of queue
+- [ ] Hide the player if list is empty, keep if queue is completed
+- [ ] Show the queue when the Player (bottom) is clicked (outside of other
+      clickable element)
+
+## Enhancements
+
+- [ ] Multiple playlist syncing in parallel
+
+## Progressive Web-App
+
+
+- [ ] Set up icon and favicon
+- TBD
 
 ## Editor
 

@@ -2,11 +2,12 @@
 
 Musigo is a local web app for building and playing a music library from YouTube
 playlists you're authorized to download. Add a playlist, check for updates,
-sync new tracks as MP3s, and play them in your browser.
+sync new tracks as MP3s, and play them in your browser. V1 is single-user and
+intended for loopback access only.
 
 ## Local setup
 
-From the project root, with Git and mise installed:
+From the project root, with Git and mise 2026.11.1 or newer installed:
 
 ```sh
 mise trust
@@ -14,32 +15,127 @@ mise install
 cp .env.example .env
 mise exec -- npm ci
 mise exec -- npm run build
-mise exec -- lefthook install
 mise exec -- go run . key:generate
 mise exec -- go run . migrate
-mise exec -- go run .
 ```
 
-Run this setup once; don't overwrite an existing `.env`. On Windows PowerShell,
-use `Copy-Item .env.example .env` instead of `cp`.
+Don't overwrite an existing `.env` or regenerate its key. On Windows
+PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Open [Musigo on localhost](http://127.0.0.1:8000). SQLite data lives in
-`storage/database.sqlite`; no separate database server is needed.
+Start Musigo with `mise exec -- go run .` from the project root, then open
+[Musigo on localhost](http://127.0.0.1:8000). Musigo has no login and only
+listens on loopback. A non-loopback `SERVER_HOST` falls back to `127.0.0.1`;
+`serve --host` rejects non-loopback addresses. SQLite lives in
+`storage/database.sqlite`. No separate database, queue worker, or Vite server
+is needed with built assets.
+
+## Media tools
+
+`mise install` downloads [yt-dlp 2026.12.12][yt-dlp-release] from its official
+GitHub release and FFmpeg and ffprobe 8.1.2 from the third-party
+[Shaka build `n8.1.2-2`][shaka-release]. Shaka builds both programs from FFmpeg
+source, with the LAME MP3 encoder included. Mise checks the SHA-256 pinned for
+all assets in `mise.toml`. No Homebrew, separate Python install, or system
+FFmpeg is needed.
+
+| Host                | yt-dlp asset           | FFmpeg asset         | ffprobe asset         |
+| ------------------- | ---------------------- | -------------------- | --------------------- |
+| macOS 26+ ARM64     | `yt-dlp_macos`         | `ffmpeg-osx-arm64`   | `ffprobe-osx-arm64`   |
+| macOS 15+ Intel x64 | `yt-dlp_macos`         | `ffmpeg-osx-x64`     | `ffprobe-osx-x64`     |
+| Linux x64 (glibc)   | `yt-dlp_linux`         | `ffmpeg-linux-x64`   | `ffprobe-linux-x64`   |
+| Linux ARM64 (glibc) | `yt-dlp_linux_aarch64` | `ffmpeg-linux-arm64` | `ffprobe-linux-arm64` |
+| Windows 10+ x64     | `yt-dlp.exe`           | `ffmpeg-win-x64.exe` | `ffprobe-win-x64.exe` |
+
+The yt-dlp Linux assets require glibc 2.17 or newer; use glibc 2.28 or newer for
+Node LTS. Alpine/musl, native Windows ARM64, and 32-bit hosts are outside this
+matrix. Installation needs network access to GitHub (including release assets).
+The ARM64 binaries ran on macOS and Linux (Debian in Docker). The other
+rows were checked against release metadata but not run.
+
+After installation, check that all three paths are in mise's installs directory
+with the versions above, not system paths. These commands don't download media:
+
+```sh
+mise which yt-dlp
+mise which ffmpeg
+mise which ffprobe
+mise exec -- yt-dlp --ignore-config --version
+mise exec -- ffmpeg -version
+mise exec -- ffprobe -version
+```
+
+Start Musigo through `mise exec` so yt-dlp finds the pinned `ffmpeg` and
+`ffprobe` first on `PATH`. Don't set `--ffmpeg-location`: mise installs the two
+binaries in separate directories. For YouTube extraction, yt-dlp bundles its
+[EJS scripts][yt-dlp-ejs] and needs a supported JavaScript runtime. Use the
+project's Node LTS (Node 22+) with `--no-js-runtimes --js-runtimes node`.
+
+MP3s go in `Musigo` under the host's Music folder: `~/Music` on macOS,
+`XDG_MUSIC_DIR` (falling back to `~/Music`) on Linux, and the Music known
+folder on Windows. The system Music folder can be redirected, but playback
+and downloads require its `Musigo` child to be a real directory, not a link.
+The app needs write access there and under `storage/` for cached covers.
+If YouTube requires sign-in, set
+`MUSIGO_BRAVE_COOKIES=true` in `.env` and restart Musigo. yt-dlp reads cookies
+directly from the host's Brave profile; Musigo does not export or store them.
+The signed-in path has not been verified end to end.
+
+## Use Musigo
+
+1. Select **Add playlist** and paste a YouTube playlist URL. Saving it does
+   not check YouTube.
+2. Open the playlist and select **Check for updates**. Select **Sync** when
+   there are new tracks, or **Retry** next to a failed track. Checks and
+   downloads run one at a time in the app process while you browse. If the
+   app stops mid-sync, start it again and use **Sync** or **Retry**.
+3. Play a downloaded track from the playlist or **Local library**. The
+   player stays open as you navigate. Focus the seek slider and use the arrow
+   keys to seek. Removing a track from its source playlist does not remove
+   the local copy. If a previously downloaded file goes missing, the playlist
+   reports it separately and sync does not fetch it again. Restore the original
+   MP3 to resume playback.
+
+## Manage playlists
+
+Open a playlist and use the actions beside **Tracks** when no check or
+sync is running. Neither action changes anything on YouTube.
+
+- **Edit source** replaces the YouTube link and resets the track list, title,
+  artwork, and check status. Local downloads stay in your library. Select
+  **Check for updates** when you're ready to fetch the replacement.
+- **Delete playlist** lists the MP3s that belong only to this playlist.
+  Confirm to move those files to Trash and remove the playlist, or press
+  Escape to cancel. Shared and unrelated downloads stay in the library.
+  If the playlist or files change, review the updated list and confirm again.
+  If a move fails, the playlist stays available. Fix the problem and retry;
+  completed moves aren't repeated.
+
+Musigo uses `/usr/bin/trash` on macOS, `gio trash` (GLib) on Linux, and the
+Recycle Bin on local fixed drives on Windows. If Trash is unavailable, Musigo
+reports the failure instead of permanently deleting files.
+
+[yt-dlp-release]: https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+[shaka-release]: https://github.com/shaka-project/static-ffmpeg-binaries/releases/tag/n8.1.2-2
+[yt-dlp-ejs]: https://github.com/yt-dlp/yt-dlp/wiki/EJS
 
 ## Checks
 
 ```sh
+mise fmt --check
 mise exec -- go test ./...
 mise exec -- npm run check
+mise exec -- npm run types:check
+mise run build
 ```
 
-Lefthook runs these checks before commits.
+Contributors can install pre-commit hooks with `mise exec -- lefthook install`.
 
-## Status
+## Verification
 
-The Laravel Go + SQLite scaffold is ready. The library UI, playlist sync, and
-player are not implemented yet. V1 targets macOS, Windows, and Linux; the
-scaffold has been run on macOS.
+The live YouTube add-to-play flow passed without cookies in Chrome on macOS
+ARM64 and Chromium on Linux ARM64 (XFCE in Docker). Linux Trash and restore
+also passed. Windows runtime and signed-in Brave checks remain open. See
+[Handoff](HANDOFF.md) for details.
 
 ## Project docs
 
