@@ -133,6 +133,25 @@ reuses it.
   preserve audio playback and queue order. Tested with temporary SQLite and
   synthetic MP3s, without YouTube or Brave access.
 
+## Progressive Web App
+
+- Chrome 159 on macOS ARM64 (headless) and Chromium 156 on Debian ARM64
+  (Xvfb in Docker) reported no installability errors. Verified the Musigo
+  manifest name, installed icon pixels, maskable safe area, installation,
+  standalone launch to **Playlists**, relaunch, and uninstall in temporary
+  profiles. Installation used DevTools rather than the address bar. It
+  initially opened a tab, so tests selected **Open in window** in `chrome://apps`
+  and verified standalone display on both launches.
+- Stopped the Go server and relaunched the installed app. Verified the
+  startup command at 320 × 600 and keyboard **Retry** after restarting.
+  Cache Storage contained only `/offline.html`, including after playback
+  and playlist checks.
+- With external networking disabled in Docker and external DNS blocked in
+  Chrome, verified browsing, playback, keyboard seeking, and queue navigation
+  using synthetic MP3s. A fake yt-dlp simulated failure and reconnection;
+  **Retry check** succeeded with memberships and both MP3s intact. No live
+  YouTube or Brave access.
+
 ## Known gaps
 
 - Windows still needs native Recycle Bin checks (including non-recyclable

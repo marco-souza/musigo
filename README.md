@@ -29,6 +29,25 @@ listens on loopback. A non-loopback `SERVER_HOST` falls back to `127.0.0.1`;
 `storage/database.sqlite`. No separate database, queue worker, or Vite server
 is needed with built assets.
 
+## Install Musigo as an app
+
+1. Start the server as above and open [Musigo](http://127.0.0.1:8000) in
+   Chrome on macOS or Chromium on Linux. Select the install icon in the
+   address bar, then **Install**. If Musigo opens in a tab, go to
+   `chrome://apps`, right-click **Musigo**, and select **Open in window**.
+2. Open **Musigo** from your applications menu or launcher. **Playlists**
+   opens in a standalone window. Use the same host and port you installed
+   from. Launching the app **does not start the Go server**. If it isn't
+   running, run `mise exec -- go run .` from the project root and select
+   **Retry**.
+3. To remove the app, go to `chrome://apps`, right-click **Musigo**, and
+   choose **Uninstall**.
+   Uninstalling the browser app doesn't remove your SQLite database or MP3s.
+
+With the server running, you can browse, play, seek, and use the queue
+without internet. Reconnect to check or sync playlists. The service worker
+caches only the server recovery page, not your library or audio.
+
 ## Media tools
 
 `mise install` downloads [yt-dlp 2026.12.12][yt-dlp-release] from its official

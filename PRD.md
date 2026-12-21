@@ -1,6 +1,6 @@
 # Musigo V1 PRD
 
-**Status:** V1 approved, including playlist management and the player queue.
+**Status:** V1 approved, including playlist management, the player queue, and the PWA.
 
 ## Goal
 
@@ -83,6 +83,24 @@ playlist library, not an editor or a processing dashboard.
   report them and do not repeat them on retry. Never fall back to permanent
   deletion if Trash is unavailable.
 
+## 5. Progressive Web App (PWA)
+
+- Install Musigo from the browser and launch **Playlists** at `/` in a
+  standalone window. Use `Musigo` as the manifest name and `/` as the stable
+  app ID, start URL, and scope.
+- Use the Musigo waveform logo for the favicon and 192 × 192 and 512 × 512
+  PNG icons. Include a maskable icon that keeps the waveform visible after
+  cropping. Link the manifest and favicon from the app shell and use the
+  [design tokens](DESIGN.md#tokens) for the theme and background colors.
+- Launching the installed app does not start the local Go server. If the
+  server is unreachable at launch, show how to start it and offer **Retry**.
+  The service worker caches only this fallback page, never library data,
+  sync responses, or MP3s.
+- With the local server running, browsing and playing downloaded tracks,
+  seeking, and navigating the queue must work without internet access.
+- Document installation, launch, the local server requirement, and removal
+  in [README.md](README.md).
+
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent
@@ -123,6 +141,14 @@ mouse. No standalone component library.
   tracks. Cancel and stale confirmation do not move files. A partial Trash
   failure leaves the playlist retryable and preserves failed downloads.
   Verify the OS Trash integration natively on macOS, Windows, and Linux.
+- In Chrome on macOS and Chromium on Linux, install and relaunch Musigo.
+  Verify the name, uncropped icon, and standalone **Playlists** window.
+  Launch with the local server stopped, then start it and confirm **Retry**
+  opens **Playlists**. Verify the service worker caches only the fallback page.
+- Disconnect from the internet while keeping the local server running. Verify
+  local browsing, playback, seeking, and queue navigation. A failed YouTube
+  check must preserve local tracks and memberships and allow retry after
+  reconnecting.
 
 ## Out of scope
 

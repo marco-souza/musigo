@@ -123,11 +123,27 @@ below it, and the [player](DESIGN.md#player) at the bottom of the sidebar.
 
 - [ ] Multiple playlist syncing in parallel
 
-## Progressive Web-App
+## [DONE] Progressive Web App (PWA)
 
+See the [PWA requirements](PRD.md#5-progressive-web-app-pwa) and
+[verification results](HANDOFF.md#progressive-web-app).
 
-- [ ] Set up icon and favicon
-- TBD
+- [x] Use the Musigo waveform logo for the favicon and 192 × 192 and
+      512 × 512 PNG app icons. Include a maskable icon and check for cropping.
+- [x] Add a web app manifest with the Musigo name, icons, stable ID, `/` as
+      the start URL and scope, standalone display, and [theme colors](DESIGN.md#tokens).
+      Link the manifest, favicon, and theme color in `resources/views/app.html`.
+- [x] Document browser installation, launch, and removal in `README.md`.
+      Explain that launching the installed app doesn't start the Go server.
+- [x] If the local server is unreachable on launch, show how to start it and
+      offer **Retry**. Cache only the fallback page in the service worker,
+      not library data, sync responses, or MP3s.
+- [x] Verify installation and relaunch in Chrome on macOS and Chromium on
+      Linux. Check the app name, icon, standalone window, and recovery after
+      restarting the server.
+- [x] With the server running but no internet, verify local browsing, playback,
+      seeking, and queue navigation. Confirm failed YouTube checks can be
+      retried after reconnecting without losing local tracks.
 
 ## Editor
 
