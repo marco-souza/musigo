@@ -13,7 +13,12 @@ interface Props {
 }
 
 export default function Show({ playlist, memberships, sync }: Props) {
-    const queue = memberships.map(({ track }) => track);
+    const source = { id: playlist.id, title: playlist.title };
+    const rows = memberships.map(({ track, ...membership }) => ({
+        ...membership,
+        track: track && { ...track, playlists: [source] },
+    }));
+    const queue = rows.map(({ track }) => track);
     const { start, stop } = usePoll(1000, { only: ['playlist', 'memberships', 'sync'] }, { autoStart: false });
     useEffect(() => {
         if (sync.media_busy) start();
@@ -44,7 +49,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
                     </p>
                 ) : (
                     <ol className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8">
-                        {memberships.map(({ id, track, source_unavailable }, index) => (
+                        {rows.map(({ id, track, source_unavailable }, index) => (
                             <li key={id}>
                                 {track ? (
                                     <TrackRow

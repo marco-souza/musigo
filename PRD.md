@@ -1,6 +1,7 @@
 # Musigo V1 PRD
 
-**Status:** V1 approved, including playlist management, the player queue, and the PWA.
+**Status:** V1 approved, including playlist management, the PWA, and the
+[player and queue redesign](#6-player-and-queue-redesign).
 
 ## Goal
 
@@ -41,7 +42,8 @@ playlist library, not an editor or a processing dashboard.
 ## 3. Player
 
 - Use a persistent in-browser player with cover art, track title, play/pause,
-  previous/next, elapsed time, and a seekable waveform.
+  previous/next, elapsed time, and a seekable line progress bar. Keep the
+  larger waveform in the playlist hero.
 - Playing a playlist track starts it immediately and queues the remaining
   playable tracks in source order. Skip unavailable tracks in the queue.
 - On playable tracks in a playlist or the local library, **Play next** puts
@@ -50,12 +52,13 @@ playlist library, not an editor or a processing dashboard.
 - Open **Queue** via its button or a non-control area of the dock. Show the
   current track and upcoming tracks in order, and allow playing or removing
   an upcoming entry directly.
-- Hide the dock when nothing is selected or queued. Show it as soon as a
-  track is queued. Keep it visible when paused and after the final track
-  finishes so it can be replayed or followed by more tracks.
-- Keep playback and queue edits across in-app navigation and resizing. Anchor
-  the player below the desktop sidebar navigation, and use a bottom dock on
-  narrow screens. The waveform is for seeking, not editing.
+- Always show the dock. Use a music-note placeholder and **Nothing playing**
+  when no track is selected or queued. Show the queued track before playback
+  starts. Keep the selected track visible while paused and after the final
+  track finishes so it can be replayed or followed by more tracks.
+- Keep playback and queue edits across in-app navigation and resizing. Use a
+  full-width bottom dock on all screens and put Queue below the desktop
+  sidebar navigation. The waveform is for seeking, not editing.
 
 ## 4. Playlist Management
 
@@ -100,6 +103,77 @@ playlist library, not an editor or a processing dashboard.
   seeking, and navigating the queue must work without internet access.
 - Document installation, launch, the local server requirement, and removal
   in [README.md](README.md).
+
+## 6. Player and queue redesign
+
+Browse the library, manage what plays next, or focus on the cover art without
+moving the playback controls. Keep the [player behavior](#3-player) unless a
+mode below changes it.
+
+### Bottom player
+
+- Span the bottom of the window beneath both the sidebar and the page. Always
+  reserve space for the bar so the last row and keyboard focus stay visible.
+- **Left:** Queue, larger local cover art and track title with playlist
+  context, or the empty placeholder. **Center:** compact Shuffle, Previous,
+  Play/Pause, Next, and Repeat, with space before elapsed time, a thin
+  seekable progress line, and duration. **Right:** mute, volume slider, and
+  Full screen. No microphone, device picker, or mini-player.
+- Keep the same controls reachable on narrow screens using a compact layout.
+  Keep top navigation and show Queue above the bar when there is no sidebar.
+
+### Left sidebar queue
+
+- Allow the desktop sidebar to collapse to an icon rail. Keep navigation
+  reachable, and temporarily expand the sidebar when Queue opens. Narrow
+  screens keep top navigation.
+- Keep the Musigo logo, **Playlists**, and **Local library** in place. The
+  **Queue** button or bar whitespace toggles a panel below navigation, not a
+  second sidebar. Scroll the queue independently of the page and player.
+- Link to the current track’s playlist in the Queue header when known. In an
+  idle queue, use the first queued track’s playlist instead.
+- Show **Now playing** with artwork, title, and playback state, then **Up next**
+  in playback order. Keep **Play next**, **Add to queue**, direct play, and
+  removal of an individual occurrence, even when a track appears twice.
+- Use an **×** alone in the Queue header, with the accessible name **Close
+  queue**. Closing by button or Escape returns focus to **Queue** without
+  changing playback or the list.
+
+### Playback modes
+
+- **Volume:** adjust from 0–100%. Show a gray slider while muted without
+  losing the previous level. Adjusting the slider unmutes at the new level
+  without starting playback.
+- **Shuffle** starts off. Shuffle upcoming entries once, not on each skip.
+  Leave the current track and history alone. Turning it off restores the
+  remaining order, respecting additions and removals. **Play next** still
+  goes first and **Add to queue** last. The list shows the actual order.
+- **Repeat** cycles **Off → All → One → Off**. At the end, Off stops on the
+  last entry, All wraps to the first, and One replays the current entry.
+  Manual skips still work in One. Skip unavailable audio without looping
+  on errors; stop and offer retry if nothing can play.
+- Make controls keyboard accessible and indicate active modes without relying
+  on color alone. Keep volume, mute, shuffle, and repeat across tracks,
+  navigation, resizing, and full-screen transitions.
+
+### Full-screen Now playing
+
+- **Full screen** replaces the browsing area with large, centered local cover
+  art (or the music-note fallback), the track title, links to available
+  playlists, and duration. Following an in-app navigation link exits full
+  screen without interrupting playback. Use a slowly moving gradient that changes with the track and
+  stays still for reduced-motion preferences. Keep the same bottom
+  player and preserve whether Queue is open. Keep Queue usable on the left
+  on desktop and above the bar on narrow screens.
+- Use an expanded in-window view if browser full screen is unavailable or
+  denied. **Exit full screen** or browser exit restores the previous page,
+  scroll position, and focus. Escape closes the focused queue first when
+  handled by Musigo; respect the browser's own full-screen exit.
+- **Acceptance:** Start a playlist, seek, and use **Play next** to insert a
+  second copy of an upcoming track. Open Queue and enter full screen. Remove
+  the later copy and let playback advance to the inserted copy. Exit to the
+  same library position with that track still playing, the edit intact, and
+  no audio restart. Repeat on a narrow screen.
 
 ## Design system
 

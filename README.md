@@ -43,9 +43,10 @@ is needed with built assets.
    choose **Uninstall**.
    Uninstalling the browser app doesn't remove your SQLite database or MP3s.
 
-With the server running, you can browse, play, seek, and use the queue
-without internet. Reconnect to check or sync playlists. The service worker
-caches only the server recovery page, not your library or audio.
+With the server running, local browsing and all player controls work without
+internet in a browser tab or the installed app. Reconnect to check or sync
+playlists. The service worker caches only the server recovery page, not your
+library or audio.
 
 ## Media tools
 
@@ -105,21 +106,43 @@ The signed-in path has not been verified end to end.
    there are new tracks, or **Retry** next to a failed track. Checks and
    downloads run one at a time in the app process while you browse. If the
    app stops mid-sync, start it again and use **Sync** or **Retry**.
-3. Play a downloaded track from the playlist or **Local library**. The
-   player stays open as you navigate, at the bottom of the desktop sidebar
-   or in a bottom dock on narrow screens. Focus the seek slider and use the
-   arrow keys to seek. Removing a track from its source playlist does not
-   remove the local copy. If a previously downloaded file goes missing, the
-   playlist reports it separately and sync does not fetch it again. Restore
-   the original MP3 to resume playback.
+3. Play a downloaded track from the playlist or **Local library**. Starting
+   playback from either view replaces the queue. Removing a track from its
+   source playlist does not remove the local copy. If a downloaded file goes
+   missing, the playlist reports it separately and sync does not fetch it
+   again. Restore the original MP3 to resume playback.
 
-On a playable track, open **Queue actions** and choose **Play next** or
-**Add to queue** without interrupting playback. Press **Play** to start an
-idle queue. Open **Queue** from its button or by clicking the dock outside
-its controls. From there you can jump to an upcoming track or remove it.
-The dock stays visible when paused or finished; press **Play** to replay the
-last track. Starting playback from a playlist or the library replaces the
-queue.
+The **full-width bottom bar** is always visible. It says **Nothing playing**
+until you select or queue a track, then keeps the track visible even when
+paused or finished. Use **Play/Pause**, **Previous**, and **Next** in the bar.
+Click the progress line or focus it and use the arrow keys to seek. The
+playlist hero still offers a larger waveform. Press **Play** to start an
+idle queue or replay the last track.
+
+- **Queue:** Open it with the **Queue** button at the left end of the bar or
+  by clicking an area of the bar outside its controls. It appears below the
+  sidebar navigation on desktop and above the bar on narrow screens. Select
+  the playlist name in the Queue header to open it without interrupting
+  playback. Use a track's **Queue actions** to **Play next** or **Add to
+  queue** without starting or interrupting audio.
+  In **Up next**, play or remove individual entries, even duplicates. Close
+  with **×** or Escape to return focus to **Queue**. On desktop, use the
+  toggle by the logo to collapse navigation to icons. Opening Queue
+  temporarily expands a collapsed sidebar.
+- **Volume and modes:** The **Volume** slider turns gray while muted. Drag
+  it or use the arrow keys to unmute at the new level. The mute button
+  preserves the previous level. **Shuffle** reorders only upcoming tracks;
+  turning it off restores their remaining order, keeping your edits.
+  **Repeat** cycles **Off → All → One**: stop at the last track, wrap to the
+  first, or replay the current track. You can still skip manually in **One**.
+- **Full screen:** Show **Now playing** with a large local cover or a music-note
+  placeholder, playlist links, and duration. Select a playlist name near the
+  cover to open that playlist without interrupting playback. In-app
+  navigation exits full screen. The gradient moves unless you prefer reduced
+  motion. If the browser denies full
+  screen, Musigo expands the view inside the window. The bar and Queue remain
+  usable. Select **Exit full screen** to return to your browsing position
+  without restarting playback.
 
 ## Manage playlists
 

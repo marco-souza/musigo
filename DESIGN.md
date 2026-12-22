@@ -45,11 +45,14 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 
 ## Library and sync
 
-- **Navigation:** Use a Myspace-inspired desktop sidebar: the Musigo logo
-  links home, Playlists and Local library stack below it, and the player
-  anchors the bottom. The library scrolls independently. On narrow screens,
-  use compact top navigation. Mark the active section with a rule and stronger
-  type, and keep breadcrumbs on secondary pages.
+- **Navigation:** In the desktop sidebar, keep the Musigo logo (linking
+  home), **Playlists**, and **Local library** above the independently
+  scrolling **Queue**. Use a labeled desktop toggle to collapse navigation
+  to an icon rail. Opening Queue temporarily expands the sidebar and closing
+  it restores the rail. The library scrolls separately. On narrow screens,
+  keep compact top navigation and place Queue above the bottom bar. Mark
+  the active section with a rule and stronger type, and keep breadcrumbs on
+  secondary pages.
 - **Home:** Lead with a grid of square playlist covers. Put the title and check
   status beneath the artwork, not beside a thumbnail. Use the first cached
   track cover in source order if the playlist has no cover. When empty, show
@@ -91,24 +94,76 @@ See the [playlist management requirements](PRD.md#4-playlist-management).
 
 ## Player
 
-- Show one persistent player whenever there is a current track or anything
-  queued. Stack track details, transport controls, and a compact waveform at
-  the bottom of the desktop sidebar. On narrow screens, use a bottom dock
-  that reserves its own space so it never covers the last row or keyboard
-  focus. Keep the player visible when paused or finished.
+- Use one full-width bottom bar on all screens, spanning both the sidebar
+  and page on desktop. Reserve its height even when empty so it never covers
+  the last row or a focused control. When no track is selected or queued, use
+  a music-note tile and **Nothing playing**. Keep track artwork and title
+  visible while queued, paused, or finished.
+- **Desktop bar:** At left, put **Queue** before the 48 px cover, track
+  title, and source playlist link. In the center, place **Shuffle**, **Previous**,
+  **Play/Pause**, **Next**, and **Repeat** above elapsed time, a thin seekable
+  progress line, and duration. Leave a visible gap between the transport and
+  progress line. At right, place mute, volume slider, and **Full screen**.
+  Use compact dock buttons with visible focus. On narrow screens, reflow
+  these groups without hiding controls or requiring horizontal scrolling.
+  Do not add a microphone, device picker, or mini-player.
+- Keep every control keyboard accessible with the token focus outline
+  visible and unclipped. Use text or distinct icons as well as color to
+  show Shuffle on/off, Repeat Off/All/One, and mute state. Label the 0–100%
+  volume slider. Gray out its fill while muted; changing the slider unmutes
+  at the new level. The mute button preserves the level. Keep settings across
+  tracks, navigation, resizing, and full-screen transitions.
 - When a track from the displayed playlist is active, give its waveform room
-  in the hero. Share the dock's playback position and decoded waveform; don't
+  in the hero. Sync its seek position with the dock's progress line; don't
   render a waveform for every row. Use the Play control and row state to show
   what is active. Before playback, use a quiet empty state with no fake wave.
 - Use named native buttons and range inputs. Seek with arrow keys. If the
   waveform cannot be decoded, keep the normal seek slider usable. A waveform
   shows playback position; it is not an editing surface.
 - Give playable rows one queue-actions button with **Play next** and **Add to
-  queue**. Keep those actions secondary to Play, and announce additions.
-- Open **Queue** above the dock via its button or dock whitespace. Show
-  **Now playing** and an ordered, scrollable **Up next** list with play and
-  remove controls. Show a text state for paused, finished, and empty queues.
-  Support Escape and return focus to the Queue button on close.
+  queue**. Insert first or append last in **Up next**, respectively, without
+  starting or interrupting playback. Keep these actions secondary to Play,
+  and announce additions. Playing a playlist track starts it immediately
+  and queues the remaining playable tracks in source order; **Play** starts
+  an idle queue.
+- Shuffle starts off. Shuffle upcoming entries once without changing the
+  current track or history; turning it off restores the remaining order
+  while respecting edits. Repeat cycles **Off → All → One → Off**: stop on
+  the last entry, wrap to the first, or replay the current entry. Manual
+  skips still work in One. Skip unavailable audio and stop with a retry
+  action if nothing can play. Changing volume never starts playback.
+
+### Queue
+
+- Toggle **Queue** via its button or non-control space in the bar. On
+  desktop, put it below navigation in the existing sidebar, not in a
+  second sidebar. On narrow screens, put it above the bar. Keep its header
+  reachable while the list scrolls independently of the page and player.
+  Put the playlist name beneath the header title as a link when known.
+- Show **Now playing** with artwork, title, and playback state, then
+  **Up next** in actual playback order. Allow direct play and removal per
+  upcoming occurrence, including duplicates. Label paused, finished, and
+  empty states in text.
+- Show only an **×** in the header for the close action, with the accessible
+  name **Close queue**. Closing with × or Escape returns focus to the
+  **Queue** button without changing playback or the list.
+
+### Full-screen Now playing
+
+- **Full screen** replaces the browsing area with large, centered local cover
+  art (or the music-note fallback), title, links to available playlists, and
+  duration. Following an in-app navigation link leaves the expanded view
+  without restarting playback. Keep the gradient dark behind the text, vary
+  its hue by track,
+  and use slow animation only when reduced motion is not requested. Use the
+  same layout for the expanded in-window fallback.
+- Keep the same bottom bar and Queue's open or closed state. On desktop,
+  Queue stays below the navigation on the left; on narrow screens, keep
+  top navigation and Queue above the bar.
+- **Exit full screen** or browser exit restores the previous page, scroll
+  position, and focus without restarting audio or losing queue edits.
+  When Musigo handles Escape and focus is in Queue, close Queue first.
+  Respect the browser's own full-screen exit.
 
 ## Shared components
 

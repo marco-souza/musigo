@@ -1,5 +1,6 @@
+import { Link } from '@inertiajs/react';
 import { memo, useCallback, useRef } from 'react';
-import type { Track } from '../types/library';
+import type { Playlist, Track } from '../types/library';
 import Artwork from './Artwork';
 import Icon from './Icon';
 import type { QueueEntry } from './playbackQueue';
@@ -8,18 +9,22 @@ export default memo(function PlayerQueue({
     id,
     open,
     current,
+    playlist,
     status,
     upcoming,
     onClose,
+    onNavigate,
     onPlay,
     onRemove,
 }: {
     id: string;
     open: boolean;
     current: Track | undefined;
+    playlist: Pick<Playlist, 'id' | 'title'> | undefined;
     status: string;
     upcoming: QueueEntry[];
     onClose: () => void;
+    onNavigate: () => void;
     onPlay: (key: number) => void;
     onRemove: (key: number) => void;
 }) {
@@ -45,9 +50,21 @@ export default memo(function PlayerQueue({
             {open && (
                 <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-col">
                     <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2 sm:px-8 lg:px-4">
-                        <h2 id={`${id}-title`} className="text-base font-semibold">
-                            Play queue
-                        </h2>
+                        <div className="min-w-0">
+                            <h2 id={`${id}-title`} className="text-base font-semibold">
+                                Play queue
+                            </h2>
+                            {playlist && (
+                                <Link
+                                    href={`/playlists/${playlist.id}`}
+                                    onStart={onNavigate}
+                                    title={playlist.title}
+                                    className="block truncate rounded text-xs text-action underline underline-offset-2"
+                                >
+                                    {playlist.title}
+                                </Link>
+                            )}
+                        </div>
                         <button
                             ref={focusClose}
                             type="button"
