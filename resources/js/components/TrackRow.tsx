@@ -12,6 +12,7 @@ export default function TrackRow({
     playlistId,
     sourceUnavailable = false,
     downloading = false,
+    compactAction = false,
     action,
 }: {
     track: Track;
@@ -20,16 +21,16 @@ export default function TrackRow({
     playlistId?: number;
     sourceUnavailable?: boolean;
     downloading?: boolean;
+    compactAction?: boolean;
     action?: ReactNode;
 }) {
     const { currentTrackId, playFrom, addToQueue } = usePlayback();
     const queueActionsId = useId();
     const queueTrigger = useRef<HTMLButtonElement>(null);
     const current = currentTrackId === track.id;
-    const columns =
-        playlistId === undefined
-            ? 'sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,25%)]'
-            : 'sm:grid-cols-[auto_minmax(0,1fr)_4rem]';
+    const columns = compactAction
+        ? 'sm:grid-cols-[auto_minmax(0,1fr)_4rem]'
+        : 'sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,34%)]';
     const playButton = useRef<HTMLButtonElement>(null);
     const actionRef = useCallback((action: HTMLDivElement | null) => {
         if (!action) return;
@@ -83,9 +84,9 @@ export default function TrackRow({
                         <StatusLabel icon="alert" tone="error">
                             Download failed: {track.download_error}
                         </StatusLabel>
-                    ) : !sourceUnavailable ? (
+                    ) : (
                         <StatusLabel>Not downloaded</StatusLabel>
-                    ) : null}
+                    )}
                     {sourceUnavailable && <StatusLabel icon="alert">Unavailable on YouTube</StatusLabel>}
                 </div>
             </div>

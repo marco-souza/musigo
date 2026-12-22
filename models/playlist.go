@@ -10,7 +10,7 @@ type Playlist struct {
 	model.Model
 
 	ID                int64      `json:"id"`
-	YouTubePlaylistID string     `json:"youtube_playlist_id" db:"youtube_playlist_id"`
+	YouTubePlaylistID *string    `json:"youtube_playlist_id" db:"youtube_playlist_id"`
 	Title             string     `json:"title"`
 	ArtworkURL        *string    `json:"artwork_url"`
 	LastCheckedAt     *time.Time `json:"last_checked_at"`
@@ -19,8 +19,12 @@ type Playlist struct {
 	UpdatedAt         *time.Time `json:"-"`
 }
 
+func (p Playlist) IsLocal() bool {
+	return p.YouTubePlaylistID == nil
+}
+
 func (p Playlist) HasCurrentCheck() bool {
-	return p.LastCheckedAt != nil && p.CheckError == nil
+	return !p.IsLocal() && p.LastCheckedAt != nil && p.CheckError == nil
 }
 
 type PlaylistMembership struct {

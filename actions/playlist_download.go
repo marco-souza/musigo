@@ -47,7 +47,7 @@ func DownloadTracks(ctx context.Context, playlistID int64, trackIDs []int64, ret
 	if err != nil {
 		return fmt.Errorf("read playlist before download: %w", err)
 	}
-	if (!retry && !playlist.HasCurrentCheck()) || (retry && playlist.LastCheckedAt == nil) {
+	if playlist.IsLocal() || (!retry && !playlist.HasCurrentCheck()) || (retry && playlist.LastCheckedAt == nil) {
 		return nil
 	}
 

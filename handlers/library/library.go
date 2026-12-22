@@ -40,9 +40,17 @@ func Index(r *web.Request) *web.Response {
 		byTrack[link.TrackID] = append(byTrack[link.TrackID], link)
 	}
 
+	localPlaylists, err := db.Table("playlists").WhereNull("youtube_playlist_id").Select("id", "title").
+		OrderBy("title").OrderBy("id").Get[playlistLink](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	library := services.From(r).Library
 	for i := range tracks {
 		tracks[i].Playable = actions.TrackAudioPath(library, &tracks[i]) != ""
 	}
-	return inertia.Render("Library/Index", inertia.Props{"tracks": tracks, "playlistsByTrack": byTrack})
+	return inertia.Render("Library/Index", inertia.Props{
+		"tracks": tracks, "playlistsByTrack": byTrack, "localPlaylists": localPlaylists,
+	})
 }

@@ -10,7 +10,7 @@ import (
 
 var Playlist = factory.New(func(fake *factory.Faker) models.Playlist {
 	return models.Playlist{
-		YouTubePlaylistID: "PL" + strings.ReplaceAll(fake.UUID(), "-", ""),
+		YouTubePlaylistID: new("PL" + strings.ReplaceAll(fake.UUID(), "-", "")),
 		Title:             fake.Sentence(),
 	}
 })

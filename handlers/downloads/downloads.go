@@ -2,6 +2,7 @@ package downloads
 
 import (
 	"context"
+	"net/http"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -18,6 +19,9 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	if playlist.IsLocal() {
+		return web.Abort(http.StatusNotFound)
+	}
 	ids, err := actions.PendingDownloads(r, playlist)
 	if err != nil {
 		return web.Fail(err)
@@ -33,6 +37,9 @@ func Retry(r *web.Request) *web.Response {
 	playlist, err := model.FromRoute[models.Playlist](r)
 	if err != nil {
 		return web.Fail(err)
+	}
+	if playlist.IsLocal() {
+		return web.Abort(http.StatusNotFound)
 	}
 	trackID, err := r.PathInt("track")
 	if err != nil {

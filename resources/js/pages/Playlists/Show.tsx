@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncToolbar, { type PlaylistSync } from '@/components/PlaylistSyncToolbar';
@@ -9,7 +9,7 @@ import type { Playlist, PlaylistMembership } from '@/types/library';
 interface Props {
     playlist: Playlist;
     memberships: PlaylistMembership[];
-    sync: PlaylistSync;
+    sync?: PlaylistSync;
 }
 
 export default function Show({ playlist, memberships, sync }: Props) {
@@ -19,7 +19,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
         track: track && { ...track, playlists: [source] },
     }));
     const queue = rows.map(({ track }) => track);
-    usePlaylistPolling(playlist.id, sync.media_busy);
+    usePlaylistPolling(playlist.id, sync?.media_busy ?? false);
 
     return (
         <div className="grid gap-4 sm:gap-6">
@@ -27,21 +27,35 @@ export default function Show({ playlist, memberships, sync }: Props) {
             <PlaylistHero
                 playlist={playlist}
                 queue={queue}
-                emptyMessage={noAudioMessage(playlist, sync, memberships.length)}
+                emptyMessage={
+                    sync
+                        ? noAudioMessage(playlist, sync, memberships.length)
+                        : 'Add playable tracks from the local library.'
+                }
             />
-            <PlaylistSyncToolbar playlist={playlist} sync={sync} />
+            {sync && <PlaylistSyncToolbar playlist={playlist} sync={sync} />}
             <section aria-labelledby="playlist-tracks" className="grid gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 id="playlist-tracks" className="text-base font-semibold">
                         Tracks
                     </h2>
-                    <PlaylistManagement key={playlist.id} playlist={playlist} busy={sync.media_busy} />
+                    <PlaylistManagement key={playlist.id} playlist={playlist} busy={sync?.media_busy ?? false} />
                 </div>
                 {memberships.length === 0 ? (
                     <p className="text-muted">
-                        {playlist.last_checked_at
-                            ? 'No tracks in this playlist.'
-                            : 'Tracks appear after the first successful check.'}
+                        {!sync ? (
+                            <>
+                                Add tracks from the{' '}
+                                <Link className="rounded text-action hover:underline" href="/library">
+                                    local library
+                                </Link>
+                                .
+                            </>
+                        ) : playlist.last_checked_at ? (
+                            'No tracks in this playlist.'
+                        ) : (
+                            'Tracks appear after the first successful check.'
+                        )}
                     </p>
                 ) : (
                     <ol className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8">
@@ -54,12 +68,37 @@ export default function Show({ playlist, memberships, sync }: Props) {
                                         index={index}
                                         playlistId={playlist.id}
                                         sourceUnavailable={source_unavailable}
-                                        downloading={!source_unavailable && sync.current_track_id === track.id}
+                                        downloading={!source_unavailable && sync?.current_track_id === track.id}
+                                        compactAction={Boolean(sync)}
                                         action={
-                                            !source_unavailable &&
-                                            !track.downloaded_at &&
-                                            track.download_error !== null &&
-                                            playlist.last_checked_at ? (
+                                            !sync ? (
+                                                <Form
+                                                    action={`/playlists/${playlist.id}/tracks/${track.id}`}
+                                                    method="delete"
+                                                    options={{ preserveScroll: true }}
+                                                >
+                                                    {({ errors, processing }) => (
+                                                        <>
+                                                            <button
+                                                                type="submit"
+                                                                disabled={processing}
+                                                                aria-label={`Remove ${track.title} from playlist`}
+                                                                className="toolbar-action disabled:opacity-60"
+                                                            >
+                                                                Remove
+                                                            </button>
+                                                            {errors.membership && (
+                                                                <p role="alert" className="text-error">
+                                                                    {errors.membership}
+                                                                </p>
+                                                            )}
+                                                        </>
+                                                    )}
+                                                </Form>
+                                            ) : !source_unavailable &&
+                                              !track.downloaded_at &&
+                                              track.download_error !== null &&
+                                              playlist.last_checked_at ? (
                                                 <Form
                                                     action={`/playlists/${playlist.id}/tracks/${track.id}/retries`}
                                                     method="post"

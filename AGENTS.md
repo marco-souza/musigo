@@ -11,9 +11,9 @@
   a shell. Keep Brave cookies on the host and out of storage and logs.
 - Checks, sync, and source replacement never remove local audio. Deduplicate
   audio by YouTube video ID, not title or playlist.
-- Only explicit, confirmed playlist deletion may move MP3s to OS Trash.
-  Preserve shared downloads and tracks outside the selected playlist, never
-  fall back to permanent deletion, and keep user-visible failures retryable.
+- Deleting playlists or removing memberships never removes local audio.
+  Only explicit, confirmed Library removal may move an MP3 to OS Trash.
+  Never fall back to permanent deletion; keep failures retryable.
 - Use [DESIGN.md](DESIGN.md) for UI work. Keep the library first and make
   player and sync states accessible without depending on color alone.
 - Keep React state local to its owner. Pass nearby consumers props. Manage

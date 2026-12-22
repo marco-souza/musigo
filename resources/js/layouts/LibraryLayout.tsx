@@ -5,9 +5,9 @@ import Player from '@/components/Player';
 import type { Playlist } from '@/types/library';
 
 export default function LibraryLayout({ children }: { children: ReactNode }) {
-    const { component, props } = usePage<{ playlist?: Playlist }>();
+    const { component, props } = usePage<{ playlist?: Playlist; local?: boolean }>();
     const current = {
-        'Playlists/Create': 'Add playlist',
+        'Playlists/Create': props.local ? 'Create local playlist' : 'Add YouTube playlist',
         'Playlists/Show': props.playlist?.title,
         'Library/Index': 'Local library',
     }[component];

@@ -2,6 +2,7 @@ package playlistchecks
 
 import (
 	"context"
+	"net/http"
 
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -30,6 +31,10 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		release()
 		return web.Fail(err)
+	}
+	if playlist.IsLocal() {
+		release()
+		return web.Abort(http.StatusNotFound)
 	}
 	r.Background(func(ctx context.Context) error {
 		defer release()

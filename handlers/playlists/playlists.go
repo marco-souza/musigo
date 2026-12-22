@@ -1,7 +1,6 @@
 package playlists
 
 import (
-	"context"
 	"net/url"
 	"strings"
 
@@ -31,7 +30,31 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Create(r *web.Request) *web.Response {
-	return inertia.Render("Playlists/Create", nil)
+	return inertia.Render("Playlists/Create", inertia.Props{"local": false})
+}
+
+func CreateLocal(r *web.Request) *web.Response {
+	return inertia.Render("Playlists/Create", inertia.Props{"local": true})
+}
+
+type LocalPlaylistName struct {
+	Title string `json:"title"`
+}
+
+func (f *LocalPlaylistName) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Title, rule.Message(rule.Required, "Enter a playlist name."), rule.Max(255)))
+}
+
+func StoreLocal(r *web.Request) *web.Response {
+	form, err := r.Validate[LocalPlaylistName]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	playlist := models.Playlist{Title: form.Title}
+	if err := model.Create(r, &playlist); err != nil {
+		return web.Fail(err)
+	}
+	return web.RedirectRoute("playlists.show", &playlist)
 }
 
 type PlaylistSource struct {
@@ -90,7 +113,6 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	saved := playlist
 	library := services.From(r).Library
 	for _, entry := range memberships {
 		fillArtwork(&playlist, library, entry.Track)
@@ -98,12 +120,11 @@ func Show(r *web.Request) *web.Response {
 			entry.Track.Playable = actions.TrackAudioPath(library, entry.Track) != ""
 		}
 	}
-	return inertia.Render("Playlists/Show", inertia.Props{
-		"playlist": playlist, "memberships": memberships, "sync": syncStatus(playlist, memberships, active),
-		"deletion": inertia.Optional(func(ctx context.Context) (actions.DeletionPreview, error) {
-			return actions.PreviewDeletion(ctx, saved)
-		}),
-	})
+	props := inertia.Props{"playlist": playlist, "memberships": memberships}
+	if !playlist.IsLocal() {
+		props["sync"] = syncStatus(playlist, memberships, active)
+	}
+	return inertia.Render("Playlists/Show", props)
 }
 
 func fillPlaylistArtwork(r *web.Request, playlists []models.Playlist) error {

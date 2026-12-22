@@ -2,6 +2,7 @@ package playlists
 
 import (
 	"context"
+	"net/http"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -9,7 +10,6 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
-	"app/actions"
 	"app/models"
 	"app/services"
 	"app/support/media"
@@ -21,7 +21,10 @@ func Update(r *web.Request) *web.Response {
 		return failure
 	}
 	return manage(r, "url", func(playlist models.Playlist) *web.Response {
-		if id == playlist.YouTubePlaylistID {
+		if playlist.IsLocal() {
+			return web.Abort(http.StatusNotFound)
+		}
+		if id == *playlist.YouTubePlaylistID {
 			return web.RedirectRoute("playlists.show", &playlist)
 		}
 		err := db.Transaction(r, func(ctx context.Context) error {
@@ -45,21 +48,20 @@ func Update(r *web.Request) *web.Response {
 }
 
 type ConfirmDeletion struct {
-	Confirmation string `json:"confirmation"`
+	Confirmation bool `json:"confirmation"`
 }
 
 func (f *ConfirmDeletion) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Confirmation, rule.Required, rule.Max(64)))
+	return validation.For(f, rule.Field(&f.Confirmation, rule.Accepted))
 }
 
 func Destroy(r *web.Request) *web.Response {
-	form, err := r.Validate[ConfirmDeletion]()
-	if err != nil {
+	if _, err := r.Validate[ConfirmDeletion](); err != nil {
 		return web.Fail(err)
 	}
 	return manage(r, "confirmation", func(playlist models.Playlist) *web.Response {
-		if message := actions.DeletePlaylist(r, playlist, form.Confirmation); message != "" {
-			return web.Invalid("confirmation", message)
+		if err := model.Delete(r, &playlist); err != nil {
+			return web.Fail(err)
 		}
 		return web.RedirectRoute("playlists.index")
 	})

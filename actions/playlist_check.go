@@ -17,7 +17,10 @@ import (
 
 // CheckPlaylist runs under the app's media-operation lock.
 func CheckPlaylist(ctx context.Context, playlist models.Playlist) error {
-	source, err := services.From(ctx).YouTube.Playlist(ctx, playlist.YouTubePlaylistID)
+	if playlist.IsLocal() {
+		return nil
+	}
+	source, err := services.From(ctx).YouTube.Playlist(ctx, *playlist.YouTubePlaylistID)
 	if err != nil {
 		return recordCheckError(ctx, playlist.ID, err.Error())
 	}

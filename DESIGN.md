@@ -34,7 +34,8 @@ Use transparent buttons with a 1 px green outline for primary actions and
 prominent Play controls. Give secondary controls a neutral outline, and use
 subtle tint on hover and selected states instead of solid accent fills. Keep
 unplayed waveform bars neutral and the played area green. Use a 2 px focus
-outline with a 2 px offset; never remove the focus indicator.
+outline with a 2 px offset. Inset the outline on scrollable cards so the
+row cannot clip it.
 
 [spotify-design]: https://developer.spotify.com/documentation/design
 
@@ -53,11 +54,12 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   keep compact top navigation and place Queue above the bottom bar. Mark
   the active section with a rule and stronger type, and keep breadcrumbs on
   secondary pages.
-- **Home:** Lead with a grid of square playlist covers. Put the title and check
-  status beneath the artwork, not beside a thumbnail. Use the first cached
-  track cover in source order if the playlist has no cover. When empty, show
-  **Add playlist** as the single primary action. Browsing never fetches art
-  from YouTube.
+- **Home:** Lead with separate **Local playlists** and **YouTube playlists**
+  rows of square covers. Each row scrolls sideways independently with touch
+  and keeps focused links visible. Put the title below the artwork and show
+  check status for YouTube only. Fall back to the first cached track cover in
+  playlist order or the music-note tile. Browsing never fetches art from
+  YouTube.
 - **Add playlist:** Use one labeled URL field. Keep errors inline and preserve
   the entered URL after validation fails. Adding does not check YouTube.
 - **Playlist detail:** Lead with a hero: title, a round outlined Play control,
@@ -76,21 +78,21 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 
 ## Playlist management
 
-See the [playlist management requirements](PRD.md#4-playlist-management).
+See the [source editing requirements](PRD.md#4-playlist-management) and
+[local playlists requirements](PRD.md#9-local-playlists-post-v1).
 
 - Place **Edit source** and **Delete playlist** among secondary playlist
   actions. Keep the hero and sync toolbar focused on playback and updates.
 - Reuse the labeled URL field and inline errors for **Edit source**. Explain
   that the track list will reset and local downloads will stay. Keep the URL
   in the field if validation fails.
-- In the delete dialog, name the playlist and list the exclusive downloads
-  that will move to the OS Trash. State when there are no files to move and
-  explain that shared downloads stay. Use a labeled destructive outline for
-  **Delete playlist**; don't rely on color to convey the consequence.
-- Focus **Cancel** when the dialog opens. Support Escape and restore focus to
-  the opener on cancel. If the preview changes, show the new list and require
-  a fresh confirmation. For partial failures, name the tracks that failed
-  and show what the user can retry.
+- Name the playlist in the delete dialog and say that downloads stay in the
+  library. In the Library's separate **Remove** dialog, name the track and
+  affected local playlists and say that the MP3 moves to OS Trash. If the
+  preview changes, show the updated list and require a fresh confirmation.
+- Use labeled destructive outlines. Focus **Cancel** when a confirmation
+  opens. Support Escape and restore focus to the opener on cancel. Show
+  failures inline with a retry path.
 
 ## Player
 
@@ -124,7 +126,7 @@ See the [playlist management requirements](PRD.md#4-playlist-management).
   queue**. Insert first or append last in **Up next**, respectively, without
   starting or interrupting playback. Keep these actions secondary to Play,
   and announce additions. Playing a playlist track starts it immediately
-  and queues the remaining playable tracks in source order; **Play** starts
+  and queues the remaining playable tracks in playlist order; **Play** starts
   an idle queue.
 - Shuffle starts off. Shuffle upcoming entries once without changing the
   current track or history; turning it off restores the remaining order

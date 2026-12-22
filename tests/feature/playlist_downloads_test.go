@@ -32,9 +32,9 @@ func TestSyncDownloadsSharedIDsOnceAndKeepsFilesAfterMembershipRemoval(t *testin
 	one, two := client.Create(factories.Playlist), client.Create(factories.Playlist)
 	const shared, caseVariant = "SharedID_01", "sharedID_01"
 	processes.Respond("yt-dlp * --flat-playlist *", processtest.NewSequence(
-		playlistResult(t, one.YouTubePlaylistID, video(shared, "Title"), video(shared, "Duplicate"), video(caseVariant, "Title")),
-		playlistResult(t, two.YouTubePlaylistID, video(shared, "Renamed")),
-		playlistResult(t, one.YouTubePlaylistID),
+		playlistResult(t, *one.YouTubePlaylistID, video(shared, "Title"), video(shared, "Duplicate"), video(caseVariant, "Title")),
+		playlistResult(t, *two.YouTubePlaylistID, video(shared, "Renamed")),
+		playlistResult(t, *one.YouTubePlaylistID),
 	)).Respond("yt-dlp *", processtest.AnswerFunc(func(cmd *process.Command) processtest.Answer {
 		videoID := checkDownloadCommand(t, cmd, true)
 		if slices.Contains(cmd.Args, "--write-thumbnail") {

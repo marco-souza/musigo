@@ -2,14 +2,18 @@ import { Head, Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import EmptyState from '@/components/EmptyState';
 import TrackRow from '@/components/TrackRow';
+import { AddToPlaylistDialog, RemoveDownloadDialog } from '@/pages/Library/TrackDialogs';
 import type { Playlist, Track } from '@/types/library';
 
 interface Props {
     tracks: Track[];
     playlistsByTrack: Record<number, Pick<Playlist, 'id' | 'title'>[]>;
+    localPlaylists: Pick<Playlist, 'id' | 'title'>[];
 }
 
-export default function Index({ tracks, playlistsByTrack }: Props) {
+export default function Index({ tracks, playlistsByTrack, localPlaylists }: Props) {
+    const heading = useRef<HTMLHeadingElement>(null);
+    const [selection, setSelection] = useState<{ kind: 'add' | 'remove'; track: Track }>();
     const dialog = useRef<HTMLDialogElement>(null);
     const [selected, setSelected] = useState<Track>();
     const playbackTracks = tracks.map((track) => ({ ...track, playlists: playlistsByTrack[track.id] }));
@@ -46,7 +50,9 @@ export default function Index({ tracks, playlistsByTrack }: Props) {
     return (
         <div className="grid gap-6">
             <Head title="Local library · Musigo" />
-            <h1 className="text-2xl font-semibold">Local library</h1>
+            <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold">
+                Local library
+            </h1>
             {tracks.length === 0 ? (
                 <EmptyState
                     title="No downloaded tracks yet"
@@ -66,11 +72,56 @@ export default function Index({ tracks, playlistsByTrack }: Props) {
                                 track={track}
                                 queue={playbackTracks}
                                 index={index}
-                                action={playlistLinks(track)}
+                                action={
+                                    <div className="grid justify-items-start gap-2 sm:justify-items-end">
+                                        {playlistLinks(track)}
+                                        <div className="flex flex-wrap gap-2 sm:justify-end">
+                                            {track.playable && (
+                                                <button
+                                                    type="button"
+                                                    aria-haspopup="dialog"
+                                                    aria-label={`Add ${track.title} to a local playlist`}
+                                                    className="toolbar-action"
+                                                    onClick={() => setSelection({ kind: 'add', track })}
+                                                >
+                                                    Add to playlist
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                aria-haspopup="dialog"
+                                                aria-label={`Remove ${track.title} from library`}
+                                                className="toolbar-action"
+                                                onClick={() => setSelection({ kind: 'remove', track })}
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                }
                             />
                         </li>
                     ))}
                 </ul>
+            )}
+            {selection?.kind === 'add' && (
+                <AddToPlaylistDialog
+                    key={selection.track.id}
+                    track={selection.track}
+                    playlists={localPlaylists}
+                    onClose={() => setSelection(undefined)}
+                />
+            )}
+            {selection?.kind === 'remove' && (
+                <RemoveDownloadDialog
+                    key={selection.track.id}
+                    track={selection.track}
+                    onClose={() => setSelection(undefined)}
+                    onRemoved={() => {
+                        setSelection(undefined);
+                        heading.current?.focus({ preventScroll: true });
+                    }}
+                />
             )}
             <dialog
                 ref={dialog}

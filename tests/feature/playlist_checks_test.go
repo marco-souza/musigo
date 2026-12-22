@@ -59,7 +59,7 @@ func TestPlaylistCheckIsExplicitAndUsesOnlyTheSavedID(t *testing.T) {
 		t.Fatalf("unexpected media command: %+v", cmd)
 	}
 
-	invalid := client.Create(factories.Playlist, func(p *models.Playlist) { p.YouTubePlaylistID = "--invalid?id=two" })
+	invalid := client.Create(factories.Playlist, func(p *models.Playlist) { p.YouTubePlaylistID = new("--invalid?id=two") })
 	client.Post(client.Route("playlists.checks.store", &invalid), nil).AssertInertia("Playlists/Show").
 		AssertProp("playlist.check_error", "The saved YouTube playlist ID is invalid.")
 	if len(processes.Ran()) != 1 {
@@ -110,13 +110,13 @@ func TestPlaylistCheckReconcilesOrderedMembershipsWithoutDeletingTracks(t *testi
 	file := writeLocalMP3(t, library, removed.YouTubeVideoID, "removed audio fixture")
 
 	const newID, unavailableID = "NewVideo_01", "Unavailable"
-	first := playlistResult(t, playlist.YouTubePlaylistID,
+	first := playlistResult(t, *playlist.YouTubePlaylistID,
 		video(kept.YouTubeVideoID, kept.Title), video(removed.YouTubeVideoID, removed.Title))
-	next := playlistResult(t, playlist.YouTubePlaylistID,
+	next := playlistResult(t, *playlist.YouTubePlaylistID,
 		video(newID, "Same title"), video(kept.YouTubeVideoID, "Updated title"), video(newID, "Same title"),
 		video(unavailableID, "[Deleted video]"), video(failed.YouTubeVideoID, "Same title"))
-	unavailableOnly := playlistResult(t, playlist.YouTubePlaylistID, video(unavailableID, "[Deleted video]"))
-	failedOnly := playlistResult(t, playlist.YouTubePlaylistID, video(failed.YouTubeVideoID, "Same title"))
+	unavailableOnly := playlistResult(t, *playlist.YouTubePlaylistID, video(unavailableID, "[Deleted video]"))
+	failedOnly := playlistResult(t, *playlist.YouTubePlaylistID, video(failed.YouTubeVideoID, "Same title"))
 	processes.Respond("yt-dlp *", processtest.NewSequence(first, first, next, processtest.Result{ExitCode: 1}, unavailableOnly, failedOnly))
 	checkURL := client.Route("playlists.checks.store", &playlist)
 
@@ -166,9 +166,9 @@ func TestPlaylistCheckAcceptsHiddenVideosOnlyWhenRecoveredByID(t *testing.T) {
 	playlist := client.Create(factories.Playlist)
 	one := video("Hidden___01", "")
 	one["title"] = nil
-	recovered := playlistResult(t, playlist.YouTubePlaylistID, one, video("Example__01", "Available"), video("Hidden___02", "[Deleted video]"))
+	recovered := playlistResult(t, *playlist.YouTubePlaylistID, one, video("Example__01", "Available"), video("Hidden___02", "[Deleted video]"))
 	recovered.ErrorOutput = "WARNING: [youtube:tab] YouTube said: INFO - 2 unavailable videos are hidden"
-	partial := playlistResult(t, playlist.YouTubePlaylistID, one, video("Example__01", "Available"))
+	partial := playlistResult(t, *playlist.YouTubePlaylistID, one, video("Example__01", "Available"))
 	partial.ErrorOutput = recovered.ErrorOutput
 	processtest.New(client).PreventStrayProcesses().Respond("yt-dlp *", processtest.NewSequence(recovered, partial))
 
@@ -191,7 +191,7 @@ func TestFailedPlaylistCheckPreservesLastSuccessAndCanRetry(t *testing.T) {
 	track := client.Create(factories.Track, func(t *models.Track) { t.DownloadedAt = &previous })
 	writeLocalMP3(t, library, track.YouTubeVideoID, "local audio fixture")
 	membership := client.Create(factories.PlaylistMembership.For(playlist).For(track))
-	empty := playlistResult(t, playlist.YouTubePlaylistID)
+	empty := playlistResult(t, *playlist.YouTubePlaylistID)
 	const rawOutput = "never surface this process diagnostic"
 	processes.Respond("yt-dlp *", processtest.NewSequence(
 		processtest.Result{ExitCode: 1, Output: empty.Output, ErrorOutput: rawOutput},
@@ -229,7 +229,7 @@ func TestPlaylistCheckRollsBackIfSavingTheUpdateFails(t *testing.T) {
 	track := client.Create(factories.Track)
 	membership := client.Create(factories.PlaylistMembership.For(playlist).For(track))
 	const addedID = "Example__01"
-	processtest.New(client).PreventStrayProcesses().Respond("yt-dlp *", playlistResult(t, playlist.YouTubePlaylistID,
+	processtest.New(client).PreventStrayProcesses().Respond("yt-dlp *", playlistResult(t, *playlist.YouTubePlaylistID,
 		video(addedID, "New track"), video(track.YouTubeVideoID, "Changed title")))
 	if _, err := db.Exec(client.Context(), `CREATE TRIGGER reject_playlist_title BEFORE UPDATE OF title ON playlists
 		BEGIN SELECT RAISE(ABORT, 'fixture write failure'); END`); err != nil {

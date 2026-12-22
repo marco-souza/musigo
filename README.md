@@ -100,7 +100,7 @@ The signed-in path has not been verified end to end.
 
 ## Use Musigo
 
-1. Select **Add playlist** and paste a YouTube playlist URL. Saving it does
+1. Select **Add YouTube playlist** and paste a YouTube playlist URL. Saving it does
    not check YouTube.
 2. Open the playlist and select **Check for updates**. Select **Sync** when
    there are new tracks, or **Retry** next to a failed track. Checks and
@@ -152,18 +152,23 @@ idle queue or replay the last track.
 
 ## Manage playlists
 
-Open a playlist and use the actions beside **Tracks** when no check or
-sync is running. Neither action changes anything on YouTube.
+**Playlists** has separate rows for local and YouTube playlists. Select
+**Create local playlist**, then use **Add to playlist** next to a playable
+track in **Local library**. Tracks play in the order added, with no
+duplicates per local playlist. Removing a track from a playlist does not
+remove the download.
 
-- **Edit source** replaces the YouTube link and resets the track list, title,
-  artwork, and check status. Local downloads stay in your library. Select
-  **Check for updates** when you're ready to fetch the replacement.
-- **Delete playlist** lists the MP3s that belong only to this playlist.
-  Confirm to move those files to Trash and remove the playlist, or press
-  Escape to cancel. Shared and unrelated downloads stay in the library.
-  If the playlist or files change, review the updated list and confirm again.
-  If a move fails, the playlist stays available. Fix the problem and retry;
-  completed moves aren't repeated.
+- **Edit source** on a YouTube playlist replaces the link and resets the
+  track list, title, artwork, and check status. Check the new source when
+  ready. Local downloads stay in your library.
+- **Delete playlist** removes the playlist from Musigo only. All downloads
+  stay in the library, and nothing changes on YouTube.
+- **Local library → Remove** is the only action that moves the MP3 to OS
+  Trash. Confirm the track and affected local playlists. If the file or its
+  memberships change, review the track again before confirming. The track
+  stays listed in each YouTube playlist as **Not downloaded**. Sync from a
+  checked, eligible playlist to get the audio back without re-adding it to
+  local playlists.
 
 Musigo uses `/usr/bin/trash` on macOS and `gio trash` (GLib) on Linux. If Trash
 is unavailable, Musigo reports the failure instead of permanently deleting

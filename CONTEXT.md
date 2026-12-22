@@ -1,6 +1,6 @@
 # Musigo Context
 
-This glossary defines the shared terms for Musigo's V1 playlist and local
+This glossary defines the shared terms for Musigo's playlists and local
 music library.
 
 ## Library
@@ -16,6 +16,11 @@ music-library artwork.
 
 **OS Trash**: The host's recoverable place for removed files. It is not
 permanent deletion.
+
+**Remove from library**: The explicit action that moves a track's MP3 to the
+OS Trash and removes it from the library and local playlists. YouTube
+playlist entries remain as not downloaded. This is the only Musigo action
+that moves audio to Trash.
 
 ## Runtime
 
@@ -33,37 +38,38 @@ accessed over the network.
 
 **Playback queue**: The current track (when selected) and the ordered tracks
 waiting to play. Starting from a playlist track queues subsequent playable
-tracks in source order. **Play next** inserts at the front of **Up next**;
+tracks in playlist order: source order for YouTube playlists and order added
+for local playlists. **Play next** inserts at the front of **Up next**;
 **Add to queue** appends to it. Neither action starts playback.
 
 ## Playlists and Sync
 
-**Playlist**: A saved Musigo entry linked to one YouTube playlist. The entry
-and its YouTube source are distinct.
+**Playlist**: A saved collection of tracks in Musigo. A playlist is either a
+local playlist or a YouTube playlist.
 
-**Playlist source**: The YouTube playlist ID associated with a saved playlist.
-An **Edit source** action changes that association without removing local
+**Local playlist**: A named collection of library tracks managed in Musigo,
+with no YouTube source.
+
+**YouTube playlist**: A saved Musigo entry linked to one playlist on YouTube.
+The saved entry and its source are distinct.
+
+**Playlist source**: The YouTube playlist ID associated with a saved YouTube
+playlist. **Edit source** changes that association without removing local
 tracks.
 
 **Playlist membership**: The association between a playlist and a track. One
 track can belong to multiple playlists while using one local audio file.
 
-**Exclusive download**: A local MP3 whose track belongs to the selected saved
-playlist and no other saved playlist. A track without any playlist membership
-is not exclusive to any playlist.
-
-**Shared download**: A local MP3 whose track belongs to more than one saved
-playlist.
-
-**Delete playlist**: An explicit local action that removes a saved playlist
-and sends its exclusive downloads to the OS Trash. It does not modify
-YouTube, shared downloads, or tracks outside that playlist.
+**Delete playlist**: An explicit action that removes a saved playlist and
+its memberships from Musigo. It does not modify YouTube or remove audio
+from the library.
 
 **Check for updates**: A user-triggered comparison between a playlist's current
 online contents and the items already recorded locally.
 
-**Sync**: Downloading newly found playlist tracks into the local library. Sync
-never deletes local audio because a track was removed from its source playlist.
+**Sync**: Downloading pending YouTube playlist tracks into the library,
+including tracks previously removed from the library. Sync never deletes
+local audio or restores local playlist memberships.
 
 **Failed track**: A playlist track whose audio could not be downloaded during
 a sync attempt.

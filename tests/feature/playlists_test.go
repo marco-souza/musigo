@@ -165,7 +165,7 @@ func TestAddingEquivalentURLsSavesOneUncheckedPlaylistWithoutFetching(t *testing
 
 	client.AssertDatabaseCount("playlists", 1)
 	client.AssertDatabaseHas("playlists", db.Values{"youtube_playlist_id": playlistID, "last_checked_at": nil})
-	if err := model.Create(client.Context(), &models.Playlist{YouTubePlaylistID: playlistID, Title: "Duplicate"}); !db.IsUniqueViolation(err) {
+	if err := model.Create(client.Context(), &models.Playlist{YouTubePlaylistID: new(playlistID), Title: "Duplicate"}); !db.IsUniqueViolation(err) {
 		t.Fatalf("expected SQLite to reject duplicate playlist ID: %v", err)
 	}
 

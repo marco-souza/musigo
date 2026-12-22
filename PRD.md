@@ -1,9 +1,10 @@
-# Musigo V1 PRD
+# Musigo PRD
 
 **Status:** V1 approved, including playlist management, the PWA, the
 [player and queue redesign](#6-player-and-queue-redesign), the
 [frontend state refactor](#7-frontend-state-refactor), and
-[media keys](#8-media-keys).
+[media keys](#8-media-keys). The post-V1
+[Local playlists release](#9-local-playlists-post-v1) is also approved.
 
 ## Goal
 
@@ -63,6 +64,10 @@ playlist library, not an editor or a processing dashboard.
   sidebar navigation. The waveform is for seeking, not editing.
 
 ## 4. Playlist Management
+
+The deletion behavior below is V1 history. The
+[Local playlists release](#delete-playlists-and-remove-downloads) supersedes
+it; the source editing requirements still apply to YouTube playlists.
 
 - **Edit source** replaces a saved playlist's YouTube URL without contacting
   YouTube. Apply the same validation as **Add playlist**. Reject a source ID
@@ -231,12 +236,76 @@ keys without bringing Musigo to the foreground.
   unchanged. Unsupported browsers or actions must not break the dock.
   No global key listeners or native helper.
 
-**Acceptance:** Start a local playlist with at least three playable tracks.
-Switch to another tab or app, use physical media keys to pause, resume, skip
-forward, and go back, then return and check the dock and queue. Repeat in the
-installed PWA. Verify in Chrome on macOS and Chromium on a Linux desktop
-with the local server running, including without internet. Report any
-platform or browser limitations separately from automated action tests.
+**Acceptance:** Start playback from a playlist with at least three playable
+tracks. Switch to another tab or app, use physical media keys to pause,
+resume, skip forward, and go back, then return and check the dock and queue.
+Repeat in the installed PWA. Verify in Chrome on macOS and Chromium on a
+Linux desktop with the local server running, including without internet.
+Report any platform or browser limitations separately from automated action
+tests.
+
+## 9. Local playlists (post-V1)
+
+As a listener, I can organize downloaded tracks into playlists that don't
+follow a YouTube source. Upgrading preserves existing YouTube playlists,
+their memberships and check status, and all local downloads.
+
+### Browse, build, and play
+
+- On **Playlists**, show **Local playlists** and **YouTube playlists** as
+  separate artwork-led rows. Each row scrolls horizontally without making
+  the page scroll sideways. All cards must be reachable by touch and by
+  keyboard, with visible focus. Use cached artwork or the existing fallback.
+- Create a local playlist with a nonblank name. From the **Library**, add
+  playable tracks to a local playlist. Each track appears once per playlist;
+  adding it again changes nothing. Append tracks in the order added.
+- **Remove from playlist** changes only that local playlist's membership.
+  The MP3 stays in the Library, and all other playlists are unchanged.
+- Play local playlists in order added using the existing player and queue.
+  Skip unavailable audio and support **Play next** and **Add to queue**.
+  **Edit source**, **Check for updates**, and **Sync** remain YouTube-only.
+
+### Delete playlists and remove downloads
+
+- **Delete playlist** names the playlist before confirmation and removes
+  only that playlist and its memberships, regardless of type. Even if it is
+  a track's only playlist, the track and MP3 remain in the Library. Do not
+  contact or modify YouTube. Cancel changes nothing.
+- **Library → Remove** is the only action that can move audio to the host's
+  OS Trash. Confirm the selected track and explain that it will be removed
+  from local playlists. If the affected file or memberships change after
+  preview, ask for confirmation again. If a check or sync is active, ask
+  the user to wait and retry.
+- If the file cannot safely be moved to Trash, report the failure, leave the
+  track and its memberships intact, and allow retry. Never permanently
+  delete audio. On success, remove the download from the Library and all
+  local playlists.
+- Keep the removed track's YouTube playlist entries in source order and
+  show them as **Not downloaded**. An available entry in a playlist with a
+  current successful check is a pending download for the next explicit
+  **Sync**, without another check. Sync restores the download, not its
+  local playlist memberships.
+
+### Local playlists acceptance
+
+- Upgrade a library with existing YouTube playlists. Create a local
+  playlist, add two playable tracks and try adding one again. Confirm order,
+  no duplicate, and playback through the existing queue. Remove one from
+  the playlist and confirm it remains playable in the Library.
+- Reach the last card in each row with the keyboard at desktop and narrow
+  widths, and by touch on a narrow viewport. Verify visible keyboard focus
+  and no sideways page scrolling.
+- Delete a local playlist and a YouTube playlist. Verify every MP3 stays in
+  the Library, including tracks exclusive to either deleted playlist.
+- From the Library, remove a track shared by local and YouTube playlists.
+  Verify Cancel, stale confirmation, and a Trash failure leave the track
+  unchanged. On success, verify one recoverable Trash move, removal from
+  every local playlist, and intact YouTube entries. Sync from a successfully
+  checked source and verify the MP3 is playable again without being added
+  back to local playlists. Verify OS Trash on macOS and Linux.
+
+Manual ordering, page sorting and filters, search, track splitting, and stem
+separation are outside this release.
 
 ## Design system
 
@@ -274,10 +343,11 @@ mouse. No standalone component library.
   play flow on macOS and Linux.
 - Editing a source validates the URL, rejects duplicates, and resets the
   selected playlist without fetching or changing any downloaded files.
-- Verify deletion with exclusive, shared, repeated, missing, and unrelated
-  tracks. Cancel and stale confirmation do not move files. A partial Trash
-  failure leaves the playlist retryable and preserves failed downloads.
-  Verify the OS Trash integration on macOS and Linux.
+- For V1 only, verify playlist deletion with exclusive, shared, repeated,
+  missing, and unrelated tracks. Cancel and stale confirmation do not move
+  files. A partial Trash failure leaves the playlist retryable and preserves
+  failed downloads. The [post-V1 acceptance](#local-playlists-acceptance)
+  replaces this with separate playlist deletion and Library removal checks.
 - In Chrome on macOS and Chromium on Linux, install and relaunch Musigo.
   Verify the name, uncropped icon, and standalone **Playlists** window.
   Launch with the local server stopped, then start it and confirm **Retry**

@@ -1,6 +1,6 @@
 export interface Playlist {
     id: number;
-    youtube_playlist_id: string;
+    youtube_playlist_id: string | null;
     title: string;
     artwork_url: string | null;
     last_checked_at: string | null;
