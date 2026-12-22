@@ -56,13 +56,18 @@ export function usePlayerAudio(onEnded: () => boolean, onError: () => boolean) {
         [start],
     );
 
+    const isPlaying = useCallback(() => {
+        const audio = ref.current;
+        return Boolean(audio && !audio.paused && !audio.ended);
+    }, []);
+
     const pauseIfPlaying = useCallback(() => {
         const audio = ref.current;
-        if (!audio || audio.paused || audio.ended) return false;
+        if (!audio || !isPlaying()) return false;
         attempt.current++;
         audio.pause();
         return true;
-    }, []);
+    }, [isPlaying]);
 
     const seek = useCallback((seconds: number) => {
         const audio = ref.current;
@@ -93,6 +98,7 @@ export function usePlayerAudio(onEnded: () => boolean, onError: () => boolean) {
 
     return {
         play,
+        isPlaying,
         pauseIfPlaying,
         toggleMute,
         changeVolume,

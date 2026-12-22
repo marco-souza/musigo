@@ -226,6 +226,21 @@ app-wide store. Keep UI-only state such as dialog visibility and focus local.
       playback across navigation, queue edits, sync and retry, and playlist
       deletion behave as before.
 
+## Media keys
+
+See the [media keys requirements](PRD.md#8-media-keys).
+
+- [x] Add a Media Session hook for Play, Pause, Previous, and Next. Reuse
+      the persistent player's reducer and audio controls without duplicating
+      state. Synchronize system play/pause status and clean up handlers at
+      teardown. Leave OS volume, mute, and key routing alone.
+- [x] Test action routing, unsupported browsers and actions, no-op skips,
+      and queue behavior with Shuffle and Repeat. Keep the existing dock
+      controls working without Media Session support.
+- [ ] Verify physical media keys with the browser tab and installed PWA in
+      the background in Chrome on macOS and Chromium on Linux. See
+      [automated and Linux desktop verification](HANDOFF.md#media-keys).
+
 ## Editor
 
 TBD.

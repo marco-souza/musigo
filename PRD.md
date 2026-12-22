@@ -1,8 +1,9 @@
 # Musigo V1 PRD
 
-**Status:** V1 approved, including playlist management, the PWA, and the
-[player and queue redesign](#6-player-and-queue-redesign) and the
-[frontend state refactor](#7-frontend-state-refactor).
+**Status:** V1 approved, including playlist management, the PWA, the
+[player and queue redesign](#6-player-and-queue-redesign), the
+[frontend state refactor](#7-frontend-state-refactor), and
+[media keys](#8-media-keys).
 
 ## Goal
 
@@ -205,6 +206,37 @@ cleanup. In the browser, verify playback and queue edits across navigation,
 check and sync with retry, source replacement, and deletion with stale
 confirmation and retry after a partial Trash failure. Include keyboard and
 focus checks where the refactor touches those interactions.
+
+## 8. Media keys
+
+As a listener, I can control the current playlist with my keyboard's media
+keys without bringing Musigo to the foreground.
+
+- Support **Play/Pause**, **Previous track**, and **Next track** through the
+  browser's [Media Session API](https://developer.mozilla.org/en-US/docs/Web/API/Media_Session_API).
+  This applies to a browser tab and the installed PWA whenever the browser
+  and OS route media commands to Musigo, including in the background.
+- Start playback in Musigo first. Do not claim media keys for an idle queue
+  before playback has started or try to take them away from another app.
+  If the browser still routes commands to Musigo while paused or after the
+  queue ends, use the same resume and replay behavior as the dock.
+- Use a Media Session hook to route commands through the existing playback
+  reducer and audio controls. Do not add separate playback or queue state
+  for media keys. Play and Pause request their respective states, and
+  Previous and Next follow the dock's history, Shuffle, Repeat, and
+  availability rules. A skip with no eligible destination does nothing.
+  Keep the dock and system play/pause state in sync without moving focus or
+  starting a second audio element.
+- Leave system volume and mute, normal keyboard input, and in-app shortcuts
+  unchanged. Unsupported browsers or actions must not break the dock.
+  No global key listeners or native helper.
+
+**Acceptance:** Start a local playlist with at least three playable tracks.
+Switch to another tab or app, use physical media keys to pause, resume, skip
+forward, and go back, then return and check the dock and queue. Repeat in the
+installed PWA. Verify in Chrome on macOS and Chromium on a Linux desktop
+with the local server running, including without internet. Report any
+platform or browser limitations separately from automated action tests.
 
 ## Design system
 

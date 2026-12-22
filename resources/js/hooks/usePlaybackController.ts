@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useMediaSession } from '@/hooks/useMediaSession';
 import { usePlayerAudio } from '@/hooks/usePlayerAudio';
 import { queueFrom } from '@/services/playbackQueue';
 import { initialPlayback, reducePlayback } from '@/services/playbackState';
@@ -28,7 +29,7 @@ export function usePlaybackController() {
             return true;
         },
     );
-    const { play, pauseIfPlaying } = audio;
+    const { play, isPlaying, pauseIfPlaying } = audio;
     const send = useCallback(
         (action: Parameters<typeof reducePlayback>[1]) => {
             const previous = latest.current;
@@ -68,9 +69,21 @@ export function usePlaybackController() {
         [announce, send],
     );
 
+    const resume = useCallback(() => {
+        if (!isPlaying()) send({ type: 'play' });
+    }, [isPlaying, send]);
     const toggle = useCallback(() => {
-        if (!pauseIfPlaying()) send({ type: 'play' });
-    }, [pauseIfPlaying, send]);
+        if (!pauseIfPlaying()) resume();
+    }, [pauseIfPlaying, resume]);
+    const previous = useCallback(() => void send({ type: 'previous' }), [send]);
+    const next = useCallback(() => void send({ type: 'advance', reason: 'next' }), [send]);
+
+    useMediaSession(state.queue.index >= 0, audio.status === 'playing', {
+        play: resume,
+        pause: pauseIfPlaying,
+        previoustrack: previous,
+        nexttrack: next,
+    });
 
     const playQueued = useCallback((key: number) => void send({ type: 'upcoming', key }), [send]);
     const removeQueued = useCallback(
@@ -92,8 +105,8 @@ export function usePlaybackController() {
         toggle,
         playQueued,
         removeQueued,
-        previous: () => send({ type: 'previous' }),
-        next: () => send({ type: 'advance', reason: 'next' }),
+        previous,
+        next,
         cycleRepeat: () => send({ type: 'repeat' }),
         shuffle: () => {
             const { queue } = latest.current;

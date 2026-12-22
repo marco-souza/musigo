@@ -152,6 +152,17 @@ reuses it.
   **Retry check** succeeded with memberships and both MP3s intact. No live
   YouTube or Brave access.
 
+## Media keys
+
+- Chrome on macOS verified the Media Session action callbacks in an unfocused
+  tab and in the installed PWA. Chromium on Debian ARM64 under Xvfb verified
+  Play, Pause, Previous, and Next through the Linux desktop MPRIS interface
+  in both modes, with networking disabled except for loopback.
+- Both browsers verified queue and dock behavior, repeat and shuffle, replay
+  after the final track, and the dock fallback without Media Session. These
+  tests did not press physical media keys; that check remains open on both
+  platforms.
+
 ## Known gaps
 
 - Signed-in Brave access remains unverified on macOS and Linux. Linux ARM64

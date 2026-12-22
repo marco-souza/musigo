@@ -119,6 +119,12 @@ Click the progress line or focus it and use the arrow keys to seek. The
 playlist hero still offers a larger waveform. Press **Play** to start an
 idle queue or replay the last track.
 
+- **Media keys:** Start playback in Musigo first. Use your keyboard’s
+  **Play/Pause**, **Previous**, and **Next** keys when your browser and OS
+  route them to Musigo. This can work in a background tab or the installed
+  app, including offline while the local server is running. If another app
+  has the keys or your setup doesn’t support them, use the dock. System
+  volume and mute are unchanged.
 - **Queue:** Open it with the **Queue** button at the left end of the bar or
   by clicking an area of the bar outside its controls. It appears below the
   sidebar navigation on desktop and above the bar on narrow screens. Select

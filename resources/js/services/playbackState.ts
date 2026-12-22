@@ -57,6 +57,7 @@ export function reducePlayback(state: PlaybackState, action: Action): Transition
             // Track failures by occurrence, until completion or an explicit playback action.
             const failed = action.reason === 'error' ? new Set([...state.failed, current.key]) : noFailures;
             const next = advancePlayback(queue, repeat, action.reason, failed);
+            if (!next && action.reason === 'next') return { state };
             return {
                 state: { ...state, queue: next ?? queue, failed },
                 play: next && (next === queue ? 'resume' : 'load'),

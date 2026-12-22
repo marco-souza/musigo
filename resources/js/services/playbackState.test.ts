@@ -71,3 +71,14 @@ test('Repeat All stops when every occurrence fails and an explicit retry clears 
     expect(retry.state.failed.size).toBe(0);
     expect(currentKey(send({ type: 'advance', reason: 'error' }))).toBe(1);
 });
+
+test('a skip beyond either end of the queue does not change playback or retry state', () => {
+    const send = playback();
+    send({ type: 'source', queue: { entries: [entry(1)], index: 0 }, rolls: [] });
+    send({ type: 'repeat' }); // Repeat All does not skip a one-entry queue.
+    const { state } = send({ type: 'advance', reason: 'error' });
+    expect(send({ type: 'previous' })).toEqual({ state });
+    const next = send({ type: 'advance', reason: 'next' });
+    expect(next.play).toBeUndefined();
+    expect(next.state).toBe(state);
+});

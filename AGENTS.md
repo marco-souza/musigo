@@ -16,13 +16,15 @@
   fall back to permanent deletion, and keep user-visible failures retryable.
 - Use [DESIGN.md](DESIGN.md) for UI work. Keep the library first and make
   player and sync states accessible without depending on color alone.
-- Keep React state local to its owner. Pass nearby consumers props. Put
-  reusable React state and lifecycle adapters in `resources/js/hooks/`, and
-  put state transitions and request logic in `resources/js/services/`. Test
-  services without mounting React. Reserve context for playback shared across
-  pages, and keep clock updates separate from track and queue consumers. Keep
-  Inertia props authoritative for server data, and cancel or ignore requests
-  that outlive their owner.
+- Keep React state local to its owner. Pass nearby consumers props. Manage
+  feature state with `useReducer` in feature hooks under `resources/js/hooks/`,
+  not with coordinated `useState` setters. Keep pure reducers and request logic
+  in `resources/js/services/` and test them without mounting React. Reuse an
+  existing reducer when adding another way to trigger its actions. Keep simple
+  view-only state local and derive values instead of storing copies.
+- Reserve context for playback shared across pages. Keep clock updates
+  separate from track and queue consumers. Keep Inertia props authoritative
+  for server data, and cancel or ignore requests that outlive their owner.
 - Import frontend modules through `@/` (`resources/js/`) and stylesheets
   through `@css/` (`resources/css/`), including from tests. Do not use
   relative module imports.
