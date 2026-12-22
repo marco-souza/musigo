@@ -72,33 +72,25 @@ export default function Index({ tracks, playlistsByTrack, localPlaylists }: Prop
                                 track={track}
                                 queue={playbackTracks}
                                 index={index}
-                                action={
-                                    <div className="grid justify-items-start gap-2 sm:justify-items-end">
-                                        {playlistLinks(track)}
-                                        <div className="flex flex-wrap gap-2 sm:justify-end">
-                                            {track.playable && (
-                                                <button
-                                                    type="button"
-                                                    aria-haspopup="dialog"
-                                                    aria-label={`Add ${track.title} to a local playlist`}
-                                                    className="toolbar-action"
-                                                    onClick={() => setSelection({ kind: 'add', track })}
-                                                >
-                                                    Add to playlist
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
-                                                aria-haspopup="dialog"
-                                                aria-label={`Remove ${track.title} from library`}
-                                                className="toolbar-action"
-                                                onClick={() => setSelection({ kind: 'remove', track })}
-                                            >
-                                                Remove
-                                            </button>
-                                        </div>
-                                    </div>
-                                }
+                                action={playlistLinks(track)}
+                                additionalActions={[
+                                    ...(track.playable
+                                        ? [
+                                              {
+                                                  label: 'Add to playlist',
+                                                  icon: 'playlists' as const,
+                                                  opensDialog: true,
+                                                  onSelect: () => setSelection({ kind: 'add', track }),
+                                              },
+                                          ]
+                                        : []),
+                                    {
+                                        label: 'Remove from library',
+                                        icon: 'close',
+                                        opensDialog: true,
+                                        onSelect: () => setSelection({ kind: 'remove', track }),
+                                    },
+                                ]}
                             />
                         </li>
                     ))}

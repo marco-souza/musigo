@@ -67,6 +67,8 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   stack the composition on narrow screens. Put ordered tracks beneath it in
   compact, ruled rows. Align track number, artwork, title, and status; put
   playback beside the art, not in a separate column of large buttons.
+  On local playlists, show **Add from library** after the playlist tracks
+  with inline **Add** controls and an **Added** state for existing members.
 - **Sync controls:** Put **Check for updates** and **Sync** in a quiet toolbar
   below the hero. Check comes first. When a check finds new tracks, **Sync N
   new tracks** becomes the primary green action. Explain disabled Sync with
@@ -122,12 +124,13 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
 - Use named native buttons and range inputs. Seek with arrow keys. If the
   waveform cannot be decoded, keep the normal seek slider usable. A waveform
   shows playback position; it is not an editing surface.
-- Give playable rows one queue-actions button with **Play next** and **Add to
-  queue**. Insert first or append last in **Up next**, respectively, without
-  starting or interrupting playback. Keep these actions secondary to Play,
-  and announce additions. Playing a playlist track starts it immediately
-  and queues the remaining playable tracks in playlist order; **Play** starts
-  an idle queue.
+- Use one three-dot button for track actions. On playable tracks, **Play
+  next** and **Add to queue** insert first or append last in **Up next**
+  without starting or interrupting playback. In the Library, put **Add to
+  playlist** and **Remove from library** in the same menu. Keep these
+  actions secondary to Play and announce queue additions. Playing a playlist
+  track starts it immediately and queues the remaining playable tracks in
+  playlist order; **Play** starts an idle queue.
 - Shuffle starts off. Shuffle upcoming entries once without changing the
   current track or history; turning it off restores the remaining order
   while respecting edits. Repeat cycles **Off → All → One → Off**: stop on

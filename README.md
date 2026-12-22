@@ -153,22 +153,23 @@ idle queue or replay the last track.
 ## Manage playlists
 
 **Playlists** has separate rows for local and YouTube playlists. Select
-**Create local playlist**, then use **Add to playlist** next to a playable
-track in **Local library**. Tracks play in the order added, with no
-duplicates per local playlist. Removing a track from a playlist does not
-remove the download.
+**Create local playlist**, then scroll below its tracks to **Add from
+library**. Select **Add** beside a playable track. You can also choose
+**Add to playlist** from a track's three-dot menu in **Local library**.
+Tracks play in the order added, with no duplicates. Removing a track from
+its playlist does not remove the download.
 
 - **Edit source** on a YouTube playlist replaces the link and resets the
   track list, title, artwork, and check status. Check the new source when
   ready. Local downloads stay in your library.
 - **Delete playlist** removes the playlist from Musigo only. All downloads
   stay in the library, and nothing changes on YouTube.
-- **Local library → Remove** is the only action that moves the MP3 to OS
-  Trash. Confirm the track and affected local playlists. If the file or its
-  memberships change, review the track again before confirming. The track
-  stays listed in each YouTube playlist as **Not downloaded**. Sync from a
-  checked, eligible playlist to get the audio back without re-adding it to
-  local playlists.
+- In a Library track's three-dot menu, **Remove from library** is the only
+  action that moves the MP3 to OS Trash. Confirm the track and affected
+  local playlists. If the file or its memberships change, review the track
+  again before confirming. The track stays listed in each YouTube playlist
+  as **Not downloaded**. Sync from a checked, eligible playlist to get the
+  audio back without re-adding it to local playlists.
 
 Musigo uses `/usr/bin/trash` on macOS and `gio trash` (GLib) on Linux. If Trash
 is unavailable, Musigo reports the failure instead of permanently deleting

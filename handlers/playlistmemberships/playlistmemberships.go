@@ -16,7 +16,8 @@ import (
 )
 
 type AddTrack struct {
-	PlaylistID int64 `json:"playlist_id"`
+	PlaylistID       int64 `json:"playlist_id"`
+	ReturnToPlaylist bool  `json:"return_to_playlist"`
 }
 
 func (f *AddTrack) Rules() validation.Rules {
@@ -38,6 +39,9 @@ func Store(r *web.Request) *web.Response {
 			where not exists (select 1 from playlist_memberships where playlist_id = ? and track_id = ?)`,
 			playlist.ID, track.ID, playlist.ID, playlist.ID, track.ID); err != nil {
 			return web.Fail(err)
+		}
+		if form.ReturnToPlaylist {
+			return web.RedirectRoute("playlists.show", &playlist)
 		}
 		return web.RedirectRoute("library.index")
 	})

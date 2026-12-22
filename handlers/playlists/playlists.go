@@ -121,7 +121,13 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 	props := inertia.Props{"playlist": playlist, "memberships": memberships}
-	if !playlist.IsLocal() {
+	if playlist.IsLocal() {
+		tracks, err := actions.LibraryTracks(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		props["libraryTracks"] = tracks
+	} else {
 		props["sync"] = syncStatus(playlist, memberships, active)
 	}
 	return inertia.Render("Playlists/Show", props)

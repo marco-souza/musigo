@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
+	"app/database/factories"
 	"app/models"
 	"app/tests"
 )
@@ -21,11 +22,17 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 	path := writeLocalMP3(t, library, first.YouTubeVideoID, "first")
 	writeLocalMP3(t, library, second.YouTubeVideoID, "second")
 	addMembership(client, youtube, first, 1)
+	addMembership(client, youtube, client.Create(factories.Track), 2)
+	client.GetRoute("playlists.show", &youtube).AssertInertia("Playlists/Show").AssertPropMissing("libraryTracks")
 	client.GetRoute("playlists.local.create").AssertInertia("Playlists/Create").AssertProp("local", true)
 	client.From("/playlists/local/create").Post("/playlists/local", url.Values{"title": {"   "}}).AssertInvalid("title")
 	page := client.Post("/playlists/local", url.Values{"title": {"  Favorites  "}}).AssertInertia("Playlists/Show").
 		AssertProp("playlist.title", "Favorites").AssertProp("playlist.youtube_playlist_id", nil).
-		AssertPropMissing("sync").AssertPropCount("memberships", 0)
+		AssertPropMissing("sync").AssertPropCount("memberships", 0).
+		AssertPropCount("libraryTracks", 3).
+		AssertProp("libraryTracks.0.id", missing.ID).AssertProp("libraryTracks.0.playable", false).
+		AssertProp("libraryTracks.1.id", second.ID).AssertProp("libraryTracks.1.playable", true).
+		AssertProp("libraryTracks.2.id", first.ID)
 	local, err := model.Find[models.Playlist](client.Context(), page.Prop[int64]("playlist.id"))
 	if err != nil {
 		t.Fatal(err)
@@ -38,10 +45,15 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 	client.From("/library").Post(add(first), nil).AssertInvalid("playlist_id")
 	client.Post(add(first), form(youtube.ID)).AssertNotFound()
 	client.From("/library").Post(add(missing), form(local.ID)).AssertInvalidMessage("playlist_id", "playable")
-	for _, track := range []models.Track{first, second, first} {
-		client.Post(add(track), form(local.ID)).AssertRedirectToRoute("library.index")
+	client.Post(add(first), form(local.ID)).AssertRedirectToRoute("library.index")
+	fromPlaylist := form(local.ID)
+	fromPlaylist.Set("return_to_playlist", "1")
+	client.From(client.Route("playlists.show", &local)).Post(add(missing), fromPlaylist).AssertInvalidMessage("playlist_id", "playable")
+	for _, track := range []models.Track{second, first} {
+		client.Post(add(track), fromPlaylist).AssertRedirectToRoute("playlists.show", &local)
 	}
 	client.GetRoute("playlists.show", &local).AssertInertia("Playlists/Show").AssertPropCount("memberships", 2).
+		AssertPropCount("libraryTracks", 3).
 		AssertProp("memberships.0.track.id", first.ID).AssertProp("memberships.0.track.playable", true).
 		AssertProp("memberships.1.track.id", second.ID).AssertProp("memberships.1.track.playable", true)
 

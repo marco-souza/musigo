@@ -3,20 +3,13 @@ package library
 import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/actions"
-	"app/models"
-	"app/services"
 )
 
 func Index(r *web.Request) *web.Response {
-	tracks, err := model.Query[models.Track]().
-		WhereNotNull("downloaded_at").
-		OrderByDesc("downloaded_at").
-		OrderByDesc("id").
-		Get(r)
+	tracks, err := actions.LibraryTracks(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -46,10 +39,6 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	library := services.From(r).Library
-	for i := range tracks {
-		tracks[i].Playable = actions.TrackAudioPath(library, &tracks[i]) != ""
-	}
 	return inertia.Render("Library/Index", inertia.Props{
 		"tracks": tracks, "playlistsByTrack": byTrack, "localPlaylists": localPlaylists,
 	})

@@ -1,9 +1,11 @@
 import { useCallback, useId, useRef, type ReactNode } from 'react';
 import Artwork from '@/components/Artwork';
-import Icon from '@/components/Icon';
+import Icon, { type IconName } from '@/components/Icon';
 import StatusLabel from '@/components/StatusLabel';
 import { usePlayback } from '@/hooks/usePlayback';
 import type { Track } from '@/types/library';
+
+type TrackAction = { label: string; icon: IconName; onSelect: () => void; opensDialog?: boolean };
 
 export default function TrackRow({
     track,
@@ -14,6 +16,7 @@ export default function TrackRow({
     downloading = false,
     compactAction = false,
     action,
+    additionalActions = [],
 }: {
     track: Track;
     queue: (Track | null | undefined)[];
@@ -23,10 +26,21 @@ export default function TrackRow({
     downloading?: boolean;
     compactAction?: boolean;
     action?: ReactNode;
+    additionalActions?: TrackAction[];
 }) {
     const { currentTrackId, playFrom, addToQueue } = usePlayback();
-    const queueActionsId = useId();
-    const queueTrigger = useRef<HTMLButtonElement>(null);
+    const actionsId = useId();
+    const trigger = useRef<HTMLButtonElement>(null);
+    const popover = useRef<HTMLDivElement>(null);
+    const actionsTitle = additionalActions.length ? 'Track actions' : 'Queue actions';
+    const queueActions: TrackAction[] = track.playable
+        ? [
+              { label: 'Play next', icon: 'next', onSelect: () => addToQueue(track, 'next') },
+              { label: 'Add to queue', icon: 'plus', onSelect: () => addToQueue(track, 'end') },
+          ]
+        : [];
+    const actions = [...queueActions, ...additionalActions];
+    const hasMenu = actions.length > 0;
     const current = currentTrackId === track.id;
     const columns = compactAction
         ? 'sm:grid-cols-[auto_minmax(0,1fr)_4rem]'
@@ -45,7 +59,7 @@ export default function TrackRow({
     return (
         <div
             aria-current={current || undefined}
-            className={`grid items-center gap-2 border-b border-line/30 px-1 py-2 sm:gap-3 ${track.playable ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]'} ${columns} ${current ? 'bg-action/5' : ''}`}
+            className={`grid items-center gap-2 border-b border-line/30 px-1 py-2 sm:gap-3 ${hasMenu ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]'} ${columns} ${current ? 'bg-action/5' : ''}`}
         >
             <div className="grid grid-cols-[2.5rem_auto] items-center gap-1">
                 {track.playable && (
@@ -90,43 +104,39 @@ export default function TrackRow({
                     {sourceUnavailable && <StatusLabel icon="alert">Unavailable on YouTube</StatusLabel>}
                 </div>
             </div>
-            {(action || track.playable) && (
+            {(action || hasMenu) && (
                 <div className="contents sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:justify-end sm:gap-2">
                     {action && (
                         <div ref={actionRef} className="col-start-2 -col-end-1 min-w-0">
                             {action}
                         </div>
                     )}
-                    {track.playable && (
+                    {hasMenu && (
                         <>
                             <button
-                                ref={queueTrigger}
+                                ref={trigger}
                                 type="button"
-                                aria-label={`Queue actions for ${track.title}`}
-                                title="Queue actions"
-                                popoverTarget={queueActionsId}
+                                aria-label={`${actionsTitle} for ${track.title}`}
+                                title={actionsTitle}
+                                popoverTarget={actionsId}
                                 className="playback-action col-start-3 row-start-1"
                             >
                                 <Icon name="more" className="size-5" />
                             </button>
-                            <div id={queueActionsId} popover="auto" className="track-queue-actions">
-                                {(
-                                    [
-                                        ['next', 'Play next'],
-                                        ['end', 'Add to queue'],
-                                    ] as const
-                                ).map(([position, label]) => (
+                            <div ref={popover} id={actionsId} popover="auto" className="track-queue-actions">
+                                {actions.map(({ label, icon, onSelect, opensDialog }) => (
                                     <button
-                                        key={position}
+                                        key={label}
                                         type="button"
+                                        aria-haspopup={opensDialog ? 'dialog' : undefined}
                                         className="flex min-h-10 w-full items-center gap-2 rounded px-3 text-left font-medium hover:bg-raised"
-                                        onClick={(event) => {
-                                            addToQueue(track, position);
-                                            event.currentTarget.closest<HTMLDivElement>('[popover]')?.hidePopover();
-                                            queueTrigger.current?.focus();
+                                        onClick={() => {
+                                            popover.current?.hidePopover();
+                                            trigger.current?.focus();
+                                            onSelect();
                                         }}
                                     >
-                                        <Icon name={position === 'next' ? 'next' : 'plus'} /> {label}
+                                        <Icon name={icon} /> {label}
                                     </button>
                                 ))}
                             </div>

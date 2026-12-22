@@ -1,18 +1,20 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
+import PlaylistLibrary from '@/components/PlaylistLibrary';
 import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncToolbar, { type PlaylistSync } from '@/components/PlaylistSyncToolbar';
 import TrackRow from '@/components/TrackRow';
 import { usePlaylistPolling } from '@/hooks/usePlaylistPolling';
-import type { Playlist, PlaylistMembership } from '@/types/library';
+import type { Playlist, PlaylistMembership, Track } from '@/types/library';
 
 interface Props {
     playlist: Playlist;
     memberships: PlaylistMembership[];
     sync?: PlaylistSync;
+    libraryTracks?: Track[];
 }
 
-export default function Show({ playlist, memberships, sync }: Props) {
+export default function Show({ playlist, memberships, sync, libraryTracks }: Props) {
     const source = { id: playlist.id, title: playlist.title };
     const rows = memberships.map(({ track, ...membership }) => ({
         ...membership,
@@ -30,7 +32,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
                 emptyMessage={
                     sync
                         ? noAudioMessage(playlist, sync, memberships.length)
-                        : 'Add playable tracks from the local library.'
+                        : 'Add playable tracks from the library below.'
                 }
             />
             {sync && <PlaylistSyncToolbar playlist={playlist} sync={sync} />}
@@ -43,19 +45,9 @@ export default function Show({ playlist, memberships, sync }: Props) {
                 </div>
                 {memberships.length === 0 ? (
                     <p className="text-muted">
-                        {!sync ? (
-                            <>
-                                Add tracks from the{' '}
-                                <Link className="rounded text-action hover:underline" href="/library">
-                                    local library
-                                </Link>
-                                .
-                            </>
-                        ) : playlist.last_checked_at ? (
-                            'No tracks in this playlist.'
-                        ) : (
-                            'Tracks appear after the first successful check.'
-                        )}
+                        {!sync || playlist.last_checked_at
+                            ? 'No tracks in this playlist.'
+                            : 'Tracks appear after the first successful check.'}
                     </p>
                 ) : (
                     <ol className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8">
@@ -137,6 +129,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
                     </ol>
                 )}
             </section>
+            {libraryTracks && <PlaylistLibrary playlistId={playlist.id} tracks={libraryTracks} members={queue} />}
         </div>
     );
 }

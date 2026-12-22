@@ -259,6 +259,9 @@ their memberships and check status, and all local downloads.
 - Create a local playlist with a nonblank name. From the **Library**, add
   playable tracks to a local playlist. Each track appears once per playlist;
   adding it again changes nothing. Append tracks in the order added.
+- Below a local playlist's tracks, show the full Library in Library order.
+  Add playable tracks to the current playlist without leaving the page.
+  Mark already-added tracks and keep unavailable tracks visible.
 - **Remove from playlist** changes only that local playlist's membership.
   The MP3 stays in the Library, and all other playlists are unchanged.
 - Play local playlists in order added using the existing player and queue.
