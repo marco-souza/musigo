@@ -2,6 +2,7 @@ import { expect, test } from 'vite-plus/test';
 import {
     advancePlayback,
     enqueue,
+    moveUpcoming,
     queueFrom,
     removeUpcoming,
     selectEntry,
@@ -56,6 +57,43 @@ test('preserves the current track and removes only the selected upcoming occurre
     expect(removeUpcoming(queue, 2)).toBe(queue);
     expect(removeUpcoming(queue, 99)).toBe(queue);
     expect(keys(removeUpcoming(queue, 4))).toEqual([1, 2, 3, 5]);
+});
+
+test('moves one duplicate in Up next without changing history, the current entry, or the source', () => {
+    const queue = { entries: [entry(1), entry(2), entry(3, 2), entry(4), entry(5, 2)], index: 1 };
+    const moved = moveUpcoming(queue, 5, 0);
+    expect(keys(moved)).toEqual([1, 2, 5, 3, 4]);
+    expect(moved.index).toBe(1);
+    expect(keys(queue)).toEqual([1, 2, 3, 4, 5]);
+    expect(moveUpcoming(moved, 5, 2)).toEqual(queue);
+    for (const [key, to] of [
+        [1, 1],
+        [2, 1],
+        [99, 0],
+        [3, 0],
+        [3, -1],
+        [3, 3],
+    ]) {
+        expect(moveUpcoming(queue, key, to)).toBe(queue);
+    }
+});
+
+test('a shuffled move uses the same destination in restore order, including after Repeat All', () => {
+    const source = { entries: [entry(0), entry(1), entry(2), entry(3), entry(4)], index: 0 };
+    const rolls = [0.25, 0.5, 0];
+    const shuffled = toggleShuffle(source, () => rolls.shift()!);
+    expect(keys(shuffled)).toEqual([0, 3, 1, 4, 2]);
+    const moved = moveUpcoming(shuffled, 4, 1);
+    expect(keys(moved)).toEqual([0, 3, 4, 1, 2]);
+    expect(keys(toggleShuffle(moved))).toEqual([0, 1, 4, 2, 3]);
+    expect(toggleShuffle(shuffled)).toEqual(source);
+
+    const next = advancePlayback(moved, 'All', 'next', new Set())!;
+    expect(next.entries[next.index].key).toBe(3);
+    let edited = moveUpcoming(next, 2, 0);
+    expect(keys(toggleShuffle(edited))).toEqual([0, 3, 2, 1, 4]);
+    for (let i = 0; i < 4; i++) edited = advancePlayback(edited, 'All', 'ended', new Set())!;
+    expect(keys(toggleShuffle(edited))).toEqual([0, 2, 1, 4, 3]);
 });
 
 test('shuffles an idle queue once and leaves empty and single-entry queues usable', () => {

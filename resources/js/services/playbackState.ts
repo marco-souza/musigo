@@ -1,4 +1,11 @@
-import { advancePlayback, enqueue, removeUpcoming, selectEntry, toggleShuffle } from '@/services/playbackQueue';
+import {
+    advancePlayback,
+    enqueue,
+    moveUpcoming,
+    removeUpcoming,
+    selectEntry,
+    toggleShuffle,
+} from '@/services/playbackQueue';
 import type { Queue, QueueEntry, RepeatMode } from '@/services/playbackQueue';
 
 type PlaybackState = { queue: Queue; repeat: RepeatMode; failed: ReadonlySet<number> };
@@ -6,6 +13,7 @@ type Action =
     | { type: 'source'; queue: Queue; rolls: number[] }
     | { type: 'enqueue'; entry: QueueEntry; position: 'next' | 'end' }
     | { type: 'remove'; key: number }
+    | { type: 'move'; key: number; to: number }
     | { type: 'shuffle'; rolls: number[] }
     | { type: 'repeat' | 'previous' | 'play' }
     | { type: 'upcoming'; key: number }
@@ -39,6 +47,8 @@ export function reducePlayback(state: PlaybackState, action: Action): Transition
             return updateQueue(enqueue(queue, action.entry, action.position));
         case 'remove':
             return updateQueue(removeUpcoming(queue, action.key));
+        case 'move':
+            return updateQueue(moveUpcoming(queue, action.key, action.to));
         case 'shuffle':
             return updateQueue(shuffle(queue, action.rolls));
         case 'repeat':

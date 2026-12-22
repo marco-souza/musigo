@@ -131,10 +131,12 @@ idle queue or replay the last track.
   the playlist name in the Queue header to open it without interrupting
   playback. Use a track's **Queue actions** to **Play next** or **Add to
   queue** without starting or interrupting audio.
-  In **Up next**, play or remove individual entries, even duplicates. Close
-  with **×** or Escape to return focus to **Queue**. On desktop, use the
-  toggle by the logo to collapse navigation to icons. Opening Queue
-  temporarily expands a collapsed sidebar.
+  In **Up next**, play, remove, or reorder individual entries, even duplicates.
+  Drag a card (hold first on touch) or focus it and press **Alt+↑/↓**.
+  Drop outside the list or press Escape to cancel a drag. Reordering never
+  changes the saved playlist. Close with **×** or Escape to return focus
+  to **Queue**. On desktop, use the toggle by the logo to collapse navigation
+  to icons. Opening Queue temporarily expands a collapsed sidebar.
 - **Volume and modes:** The **Volume** slider turns gray while muted. Drag
   it or use the arrow keys to unmute at the new level. The mute button
   preserves the previous level. **Shuffle** reorders only upcoming tracks;

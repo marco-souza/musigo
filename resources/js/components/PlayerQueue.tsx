@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { memo, useCallback, useRef } from 'react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
+import { useQueueReorder } from '@/hooks/useQueueReorder';
 import type { QueueEntry } from '@/services/playbackQueue';
 import type { Playlist, Track } from '@/types/library';
 
@@ -15,6 +16,7 @@ export default memo(function PlayerQueue({
     onClose,
     onNavigate,
     onPlay,
+    onMove,
     onRemove,
 }: {
     id: string;
@@ -26,8 +28,10 @@ export default memo(function PlayerQueue({
     onClose: () => void;
     onNavigate: () => void;
     onPlay: (key: number) => void;
+    onMove: (key: number, to: number) => void;
     onRemove: (key: number) => void;
 }) {
+    const { scroller, startDrag, cancelDrag, dragged, move } = useQueueReorder(upcoming, open, onMove);
     const closeButton = useRef<HTMLButtonElement>(null);
     const focusClose = useCallback((button: HTMLButtonElement | null) => {
         closeButton.current = button;
@@ -43,7 +47,7 @@ export default memo(function PlayerQueue({
             onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                     event.preventDefault();
-                    onClose();
+                    if (!cancelDrag()) onClose();
                 }
             }}
         >
@@ -75,7 +79,10 @@ export default memo(function PlayerQueue({
                             <Icon name="close" />
                         </button>
                     </div>
-                    <div className="grid grid-cols-1 gap-3 overflow-y-auto overscroll-contain scroll-py-2 px-4 pt-1 pb-3 sm:px-8 lg:px-4">
+                    <div
+                        ref={scroller}
+                        className="grid grid-cols-1 gap-3 overflow-y-auto overscroll-contain scroll-py-2 px-4 pt-1 pb-3 sm:px-8 lg:px-4"
+                    >
                         <div className="grid grid-cols-1 gap-1">
                             <h3 className="text-xs font-semibold text-muted">Now playing</h3>
                             {current ? (
@@ -98,13 +105,32 @@ export default memo(function PlayerQueue({
                                 <p className="text-muted">No tracks up next.</p>
                             ) : (
                                 <ol className="divide-y divide-line/30">
-                                    {upcoming.map(({ key, track }) => (
-                                        <li key={key} className="flex items-center gap-2 py-1">
+                                    {upcoming.map(({ key, track }, index) => (
+                                        <li
+                                            key={key}
+                                            data-index={index}
+                                            className="queue-entry flex items-center gap-2 py-1 select-none"
+                                            onPointerDown={(event) => startDrag(event, index)}
+                                            onDragStart={(event) => event.preventDefault()}
+                                        >
                                             <button
                                                 type="button"
                                                 aria-label={`Play ${track.title} now`}
+                                                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                                                aria-description="Drag or use Alt plus Up or Down to reorder."
                                                 className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-raised"
-                                                onClick={() => {
+                                                onKeyDown={(event) => {
+                                                    if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key))
+                                                        return;
+                                                    event.preventDefault();
+                                                    move(
+                                                        index,
+                                                        index + (event.key === 'ArrowUp' ? -1 : 1),
+                                                        event.currentTarget,
+                                                    );
+                                                }}
+                                                onClick={(event) => {
+                                                    if (event.detail && dragged.current) return;
                                                     closeButton.current?.focus();
                                                     onPlay(key);
                                                 }}

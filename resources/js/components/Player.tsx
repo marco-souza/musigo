@@ -35,6 +35,7 @@ export default function Player({
         addToQueue,
         toggle,
         playQueued,
+        moveQueued,
         removeQueued,
         previous,
         next,
@@ -211,6 +212,7 @@ export default function Player({
                         onClose={closeQueue}
                         onNavigate={exitForNavigation}
                         onPlay={playQueued}
+                        onMove={moveQueued}
                         onRemove={removeFromQueue}
                     />
                 )}

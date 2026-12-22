@@ -3,8 +3,9 @@
 **Status:** V1 approved, including playlist management, the PWA, the
 [player and queue redesign](#6-player-and-queue-redesign), the
 [frontend state refactor](#7-frontend-state-refactor), and
-[media keys](#8-media-keys). The post-V1 [local playlists](#9-local-playlists-post-v1)
-and [playlist track counts](#10-playlist-track-counts) are also approved.
+[media keys](#8-media-keys). Approved post-V1 features include
+[local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
+and [queue reordering](#11-queue-reordering).
 
 ## Goal
 
@@ -320,6 +321,27 @@ separation are outside this release.
   error. Replacing the source resets the count to **Not checked**.
 - Verify both views show **0 tracks**, **1 track**, and **2 tracks** as
   local memberships change or a successful YouTube check updates the list.
+
+## 11. Queue reordering
+
+- Drag an **Up next** card directly, without a handle or extra buttons. On
+  touch, hold to drag and swipe to scroll. Clicking or tapping still plays
+  the track. Show the drop position. Dropping outside the list or pressing
+  Escape cancels the drag without closing Queue or applying a move.
+- Alt+↑/↓ moves the focused card one position. Keep focus on the moved entry
+  and announce its new position. Prevent moves past either end.
+- Move only the selected occurrence, even if the same track appears twice.
+  Never start or interrupt playback, change **Now playing**, rewrite history,
+  or reorder a saved playlist. If playback advances during a drag, cancel it.
+- Playback follows the displayed order. With Shuffle on, apply each move to
+  the unshuffled queue too: put that occurrence at the same destination
+  position and preserve the relative order of the other entries.
+
+**Acceptance:** Start with A, B, C, D in **Up next**. Shuffle to C, A, D, B
+and move D to second place. The queue shows C, D, A, B. Turn Shuffle off:
+expect A, D, B, C. Repeat with a duplicate, verify **Next** plays the first
+visible entry, and check drag cancellation and keyboard moves on desktop and
+narrow screens.
 
 ## Design system
 

@@ -149,6 +149,10 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
   **Up next** in actual playback order. Allow direct play and removal per
   upcoming occurrence, including duplicates. Label paused, finished, and
   empty states in text.
+- Drag the **Up next** card itself, without a handle or extra buttons. Mark
+  the drop position with a line. On touch, hold to drag and swipe to scroll.
+  Alt+↑/↓ moves the focused card. Keep focus and announce its new position.
+  Escape cancels a drag before it closes Queue.
 - Show only an **×** in the header for the close action, with the accessible
   name **Close queue**. Closing with × or Escape returns focus to the
   **Queue** button without changing playback or the list.

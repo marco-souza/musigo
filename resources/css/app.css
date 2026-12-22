@@ -87,6 +87,28 @@
         }
     }
 
+    .queue-entry:not(:only-child) {
+        @apply cursor-grab;
+        -webkit-touch-callout: none;
+    }
+
+    .queue-entry[data-dragging] {
+        @apply cursor-grabbing rounded-lg bg-raised outline outline-action;
+    }
+
+    .queue-entry[data-drop] {
+        @apply relative;
+    }
+
+    .queue-entry[data-drop]::before {
+        content: '';
+        @apply pointer-events-none absolute inset-x-0 top-0 border-t-2 border-action;
+    }
+
+    .queue-entry[data-drop='after']::before {
+        @apply top-auto bottom-0;
+    }
+
     .track-queue-actions {
         @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
     }

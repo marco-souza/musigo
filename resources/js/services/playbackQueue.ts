@@ -44,6 +44,33 @@ export function removeUpcoming(queue: Queue, key: number): Queue {
     };
 }
 
+export function moveUpcoming(queue: Queue, key: number, to: number): Queue {
+    const first = queue.index + 1;
+    const from = queue.entries.findIndex((entry) => entry.key === key);
+    const destination = first + to;
+    if (
+        from < first ||
+        !Number.isInteger(to) ||
+        to < 0 ||
+        destination >= queue.entries.length ||
+        from === destination
+    ) {
+        return queue;
+    }
+
+    const entries = queue.entries.toSpliced(from, 1);
+    entries.splice(destination, 0, queue.entries[from]);
+    if (!queue.originalUpcoming || !queue.originalOrder) return { ...queue, entries };
+
+    const originalUpcoming = queue.originalUpcoming.filter((item) => item !== key);
+    originalUpcoming.splice(to, 0, key);
+    // Repeat All also needs the edited restore order. Leave already played slots in place.
+    const upcoming = new Set(originalUpcoming);
+    let i = 0;
+    const originalOrder = queue.originalOrder.map((item) => (upcoming.has(item) ? originalUpcoming[i++] : item));
+    return { ...queue, entries, originalUpcoming, originalOrder };
+}
+
 export function toggleShuffle(queue: Queue, random = Math.random): Queue {
     const { entries, index, originalUpcoming } = queue;
     const prefix = entries.slice(0, index + 1);

@@ -260,25 +260,26 @@ See the [local playlists release](PRD.md#9-local-playlists-post-v1).
 - [x] Verify mise installation on Linux.
 - [x] Verify signed-in Brave profile access on macOS and Linux.
 
-## Epic: Show track counts on playlists
+## [DONE] Epic: Show track counts on playlists
 
-- [ ] Show the total on each local and YouTube playlist card. Match the
+- [x] Show the total on each local and YouTube playlist card. Match the
       detail page count, including entries not yet downloaded.
-- [ ] On cards and detail pages, show **Not checked** instead of **0 tracks**
+- [x] On cards and detail pages, show **Not checked** instead of **0 tracks**
       until the first successful YouTube check. Keep the last known count
       if a later check fails.
-- [ ] Verify counts update after local membership changes and successful
+- [x] Verify counts update after local membership changes and successful
       YouTube checks, including transitions between zero, one, and many tracks.
 
-## Epic: Reorder the queue with drag and drop
+## [DONE] Epic: Reorder the queue with drag and drop
 
-- [ ] Let listeners drag an **Up next** entry to a new position with a mouse
-      or touch. Show where it will land and offer keyboard-accessible
-      **Move up** and **Move down** controls.
-- [ ] Move only the selected occurrence, even when a track appears twice.
+See the [queue reordering requirements](PRD.md#11-queue-reordering).
+
+- [x] Drag an **Up next** card directly with a mouse or touch. Show where
+      it will land and support Alt+↑/↓ without adding buttons or a handle.
+- [x] Move only the selected occurrence, even when a track appears twice.
       Leave the current track, playback position, history, and original
       playlist order unchanged.
-- [ ] Verify playback follows the displayed order. Turning Shuffle off
+- [x] Verify playback follows the displayed order. Turning Shuffle off
       restores the order of untouched entries while preserving manual moves.
       Canceling a drag leaves the queue unchanged.
 

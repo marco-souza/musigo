@@ -42,6 +42,20 @@ test('queue edits never start playback; Play loads the first idle occurrence', (
     expect(send({ type: 'play' }).play).toBe('resume');
 });
 
+test('moves do not start or restart audio, and Play and Next follow the edited order', () => {
+    const send = playback();
+    for (const key of [1, 2, 3]) send({ type: 'enqueue', entry: entry(key), position: 'end' });
+    const idle = send({ type: 'move', key: 3, to: 0 });
+    expect(idle.play).toBeUndefined();
+    expect(currentKey(idle)).toBeUndefined();
+    expect(currentKey(send({ type: 'play' }))).toBe(3);
+    const moved = send({ type: 'move', key: 1, to: 1 });
+    expect(moved.play).toBeUndefined();
+    expect(currentKey(moved)).toBe(3);
+    expect(currentKey(send({ type: 'advance', reason: 'next' }))).toBe(2);
+    expect(currentKey(send({ type: 'previous' }))).toBe(3);
+});
+
 test('a shuffled source retains its selected occurrence and Repeat One does not reload it', () => {
     const send = playback();
     send({ type: 'shuffle', rolls: [] });

@@ -86,6 +86,19 @@ export function usePlaybackController() {
     });
 
     const playQueued = useCallback((key: number) => void send({ type: 'upcoming', key }), [send]);
+    const moveQueued = useCallback(
+        (key: number, to: number) => {
+            // Ignore a drop if playback advanced before the new queue rendered.
+            if (state.queue !== latest.current.queue) return;
+            const { queue } = send({ type: 'move', key, to }).state;
+            if (queue === state.queue) return;
+            const first = queue.index + 1;
+            announce(
+                `Moved ${queue.entries[first + to].track.title} to position ${to + 1} of ${queue.entries.length - first} in Up next.`,
+            );
+        },
+        [announce, send, state.queue],
+    );
     const removeQueued = useCallback(
         (key: number) => {
             const previous = latest.current;
@@ -104,6 +117,7 @@ export function usePlaybackController() {
         addToQueue,
         toggle,
         playQueued,
+        moveQueued,
         removeQueued,
         previous,
         next,
