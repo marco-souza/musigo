@@ -41,8 +41,9 @@
 
 ## [DONE] Playlist Management
 
-See the [playlist management requirements](PRD.md#4-playlist-management).
-Shared downloads and tracks outside the selected playlist stay in the library.
+The [V1 deletion behavior](PRD.md#4-playlist-management) below was superseded
+by [Local playlists](PRD.md#delete-playlists-and-remove-downloads). Deleting
+any playlist now keeps all audio. Only **Library → Remove** can trash an MP3.
 
 - [x] Add **Edit source** using the existing URL validation. Reject sources
       saved to another playlist; the same source is a no-op.
@@ -97,8 +98,8 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 
 ## [DONE] Sidebar Layout
 
-Use the MySpace layout as a reference: Musigo logo at the top, navigation
-below it, and the [player](DESIGN.md#player) at the bottom of the sidebar.
+The [player redesign](PRD.md#6-player-and-queue-redesign) later moved the
+player from the sidebar to a full-width bottom bar.
 
 - [x] Replace the desktop header in `LibraryLayout` with a persistent left
       sidebar. Let the main content scroll independently.
@@ -205,28 +206,25 @@ add a right sidebar, microphone, device picker, or mini-player.
       in Chrome on macOS and Chromium on Linux, including the installed PWA.
       Update [README.md](README.md#use-musigo) to match the verified controls.
 
-## Epic: Refactor frontend state and data lifecycles
+## [DONE] Epic: Refactor frontend state and data lifecycles
 
-Separate business logic from rendering without changing V1 behavior. Use
-feature-scoped React contexts for shared state and actions, not a single
-app-wide store. Keep UI-only state such as dialog visibility and focus local.
+Reserve context for shared playback state. Keep other state local to its
+owner, as specified in the [frontend refactor](PRD.md#7-frontend-state-refactor).
 
-- [ ] Map state ownership in `Player.tsx`, `PlaylistManagement.tsx`, and the
+- [x] Map state ownership in `Player.tsx`, `PlaylistManagement.tsx`, and the
       playlist pages. Identify coupled `useState` values, duplicated derived
       state, and effects that start, cancel, or retry work.
-- [ ] Move playback and queue transitions into a reducer behind the playback
+- [x] Move playback and queue transitions into a reducer behind the playback
       provider. Move audio events, waveform loading and cancellation, and
       retry handling into feature hooks. Keep playback clock updates separate
       from subscribers that only need track or queue state.
-- [ ] Move playlist polling, source replacement, and delete preview and retry
-      workflows into feature hooks. Keep Inertia props as the source of truth
-      for server data; use context only when multiple components need shared
-      state or actions. Derive display state rather than synchronizing copies.
-- [ ] Test transitions, stale responses, and effect cleanup directly. Verify
+- [x] Keep playlist polling, source replacement, and removal workflows local
+      to their owners. Derive display state from authoritative Inertia props.
+- [x] Test transitions, stale responses, and effect cleanup directly. Verify
       playback across navigation, queue edits, sync and retry, and playlist
       deletion behave as before.
 
-## Media keys
+## [DONE] Media keys
 
 See the [media keys requirements](PRD.md#8-media-keys).
 
@@ -237,22 +235,96 @@ See the [media keys requirements](PRD.md#8-media-keys).
 - [x] Test action routing, unsupported browsers and actions, no-op skips,
       and queue behavior with Shuffle and Repeat. Keep the existing dock
       controls working without Media Session support.
-- [ ] Verify physical media keys with the browser tab and installed PWA in
+- [x] Verify physical media keys with the browser tab and installed PWA in
       the background in Chrome on macOS and Chromium on Linux. See
       [automated and Linux desktop verification](HANDOFF.md#media-keys).
 
-## Editor
+## [DONE] Epic: Local playlists
 
-TBD.
+See the [local playlists release](PRD.md#9-local-playlists-post-v1).
 
-## Stem Separation
+- [x] Let users create a named local playlist, add playable tracks from the
+      library, and remove tracks from the playlist. Removing a track changes
+      only that membership; it does not delete audio or affect other playlists.
+- [x] Show **Local playlists** and **YouTube playlists** as separate sections
+      on the homepage. Use artwork-led cards in a single horizontally
+      scrollable row per section, like YouTube Music. Keep each row usable
+      with touch and keyboard navigation.
+- [x] Keep source editing, checks, and sync specific to YouTube playlists.
+      Play and queue tracks from local playlists through the existing player.
+- [x] Keep all downloads when deleting a playlist. Require confirmation in
+      **Library → Remove** before moving an MP3 to the OS Trash.
 
-TBD.
+## [DONE] Post-launch verification
 
-## Post-launch verification
+- [x] Verify mise installation on Linux.
+- [x] Verify signed-in Brave profile access on macOS and Linux.
 
-These checks do not block the V1 launch.
+## Epic: Show track counts on playlists
 
-- [ ] Multiple playlist syncing in parallel
-- [ ] Verify mise installation on Linux.
-- [ ] Verify signed-in Brave profile access on macOS and Linux.
+- [ ] Show the total on each local and YouTube playlist card. Match the
+      detail page count, including entries not yet downloaded.
+- [ ] On cards and detail pages, show **Not checked** instead of **0 tracks**
+      until the first successful YouTube check. Keep the last known count
+      if a later check fails.
+- [ ] Verify counts update after local membership changes and successful
+      YouTube checks, including transitions between zero, one, and many tracks.
+
+## Epic: Reorder the queue with drag and drop
+
+- [ ] Let listeners drag an **Up next** entry to a new position with a mouse
+      or touch. Show where it will land and offer keyboard-accessible
+      **Move up** and **Move down** controls.
+- [ ] Move only the selected occurrence, even when a track appears twice.
+      Leave the current track, playback position, history, and original
+      playlist order unchanged.
+- [ ] Verify playback follows the displayed order. Turning Shuffle off
+      restores the order of untouched entries while preserving manual moves.
+      Canceling a drag leaves the queue unchanged.
+
+## Epic: Search, sorting, and filters
+
+- [ ] Add search for playlists and library tracks.
+- [ ] Add sorting and filters to list pages without changing saved track order.
+
+## Epic: Manual track ordering in local playlists
+
+- [ ] Save the user's chosen track order in each local playlist. Use that
+      order when playing the playlist without changing the active queue.
+
+## Epic: Parallel playlist syncing
+
+- [ ] Allow multiple playlists to sync in parallel without downloading the
+      same YouTube video twice.
+
+## Epic: Editor
+
+Build the shared editor before adding either tool below.
+
+### Shared editor foundation
+
+- [ ] Open a playable track in the editor from the Library or a local playlist.
+- [ ] Show the track waveform and let the user play, pause, and seek to
+      preview the source without changing the original MP3.
+
+### Split tracks into songs
+
+Split long recordings, such as music compilations, into individually
+playable songs.
+
+- [ ] Offer splitting only from a local playlist. Let the user mark segments
+      in an existing track and save them as separate MP3s without modifying
+      the source audio.
+- [ ] Add the new tracks to the local playlist where the split was started,
+      in segment order. Leave YouTube playlist memberships unchanged.
+- [ ] Decide whether to store generated MP3s in a dedicated splits folder
+      under `Music/Musigo`.
+
+### Stem separation
+
+Stem separation does not require a local playlist.
+
+- [ ] Separate any playable library track into vocals, drums, and remaining
+      audio as individual MP3 stems. Leave the original track unchanged.
+- [ ] Save the stems under `Music/Musigo/stems/`, with one subfolder per
+      source track and one MP3 file per stem.
