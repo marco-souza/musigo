@@ -3,9 +3,20 @@ import type { ReactNode } from 'react';
 import type { Track } from '../types/library';
 import Artwork from './Artwork';
 import Icon, { type IconName } from './Icon';
-import { enqueue, queueFrom, removeUpcoming, type Queue } from './playbackQueue';
+import {
+    advancePlayback,
+    enqueue,
+    queueFrom,
+    removeUpcoming,
+    selectEntry,
+    toggleShuffle,
+    type Queue,
+    type RepeatMode,
+} from './playbackQueue';
 import PlayerQueue from './PlayerQueue';
 import WaveformSeek, { canDecodeWaveform, useWaveform } from './WaveformSeek';
+
+const nextRepeat = { Off: 'All', All: 'One', One: 'Off' } as const;
 
 const Playback = createContext<{
     currentTrackId: number | undefined;
@@ -50,6 +61,9 @@ export default function Player({
     const queueId = useId();
     const sequence = useRef(0);
     const attempt = useRef(0);
+    // Keep failures until a track completes or the user explicitly starts playback again.
+    const failed = useRef(new Set<number>());
+    const [repeat, setRepeat] = useState<RepeatMode>('Off');
     const [queue, setQueue] = useState<Queue>({ entries: [], index: -1 });
     // Media events and click handlers act on the latest queue, before React paints it.
     const queueRef = useRef(queue);
@@ -63,11 +77,14 @@ export default function Player({
     const [duration, setDuration] = useState(0);
     const [waveformSource, setWaveformSource] = useState<{ url: string } | null>(null);
     const [error, setError] = useState('');
+    const [volume, setVolume] = useState(100);
+    const [muted, setMuted] = useState(false);
     const current = queue.index < 0 ? undefined : queue.entries[queue.index];
+    const shuffled = queue.originalUpcoming !== undefined;
     const currentTrackId = current?.track.id;
     const currentPlaylistId = current?.playlistId;
     const upcoming = useMemo(() => queue.entries.slice(queue.index + 1), [queue]);
-    const canGoNext = current && upcoming.length > 0;
+    const canGoNext = current && (upcoming.length > 0 || (repeat === 'All' && queue.entries.length > 1));
     const dockTrack = (current ?? upcoming[0])?.track;
     const waveform = useWaveform(waveformSource);
 
@@ -93,12 +110,12 @@ export default function Player({
         });
     }, []);
 
-    const select = useCallback(
-        (next: Queue, index: number) => {
+    const playSelection = useCallback(
+        (next: Queue) => {
             const audio = audioRef.current;
-            const entry = next.entries[index];
+            const entry = next.entries[next.index];
             if (!audio || !entry) return;
-            commit({ ...next, index });
+            commit(next);
             setWaveformSource(null);
             setElapsed(0);
             setDuration(0);
@@ -111,10 +128,19 @@ export default function Player({
         [commit, start],
     );
 
+    const select = useCallback(
+        (next: Queue, index: number) => {
+            if (!next.entries[index]) return;
+            failed.current.clear();
+            playSelection(selectEntry(next, index));
+        },
+        [playSelection],
+    );
+
     const playFrom = useCallback(
         (ordered: (Track | null | undefined)[], index: number, playlistId?: number) => {
             const source = queueFrom(ordered, index, (track) => ({ key: ++sequence.current, track, playlistId }));
-            if (source) select(source, source.index);
+            if (source) select(queueRef.current.originalUpcoming ? toggleShuffle(source) : source, source.index);
         },
         [select],
     );
@@ -141,6 +167,7 @@ export default function Player({
             audio.pause();
             return;
         }
+        failed.current.clear();
         if (audio.error) {
             setElapsed(0);
             setDuration(0);
@@ -187,9 +214,16 @@ export default function Player({
         [commit],
     );
 
-    function move(step: number) {
+    function advance(reason: 'ended' | 'next' | 'error') {
+        const audio = audioRef.current;
         const latest = queueRef.current;
-        select(latest, latest.index + step);
+        if (reason !== 'error') failed.current.clear();
+        const next = advancePlayback(latest, repeat, reason, failed.current);
+        if (!audio || !next) return false;
+        // Playing an ended element restarts it without reloading its waveform or source.
+        if (next === latest) start(audio);
+        else playSelection(next);
+        return true;
     }
 
     function seek(seconds: number) {
@@ -231,6 +265,10 @@ export default function Player({
                     ref={audioRef}
                     hidden
                     preload="metadata"
+                    onVolumeChange={({ currentTarget: audio }) => {
+                        setVolume(Math.round(audio.volume * 100));
+                        setMuted(audio.muted);
+                    }}
                     onDurationChange={({ currentTarget: audio }) => {
                         const length = Number.isFinite(audio.duration) ? audio.duration : 0;
                         const url = audio.currentSrc;
@@ -245,22 +283,22 @@ export default function Player({
                     }}
                     onPause={({ currentTarget: audio }) => setPlaying(!audio.paused)}
                     onEnded={({ currentTarget: audio }) => {
-                        if (!audio.ended) return;
+                        if (!audio.ended || audio.error) return;
                         setPlaying(false);
-                        const latest = queueRef.current;
-                        if (latest.index + 1 < latest.entries.length) move(1);
-                        else setFinished(true);
+                        if (!advance('ended')) setFinished(true);
                     }}
                     onError={({ currentTarget: audio }) => {
                         if (!audio.error) return;
                         const latest = queueRef.current;
-                        const failed = latest.entries[latest.index];
-                        if (failed && latest.index + 1 < latest.entries.length) {
-                            announce(`Skipped ${failed.track.title}: could not play this track.`);
-                            select({ ...latest, entries: latest.entries.toSpliced(latest.index, 1) }, latest.index);
+                        const entry = latest.entries[latest.index];
+                        if (!entry) return;
+                        failed.current.add(entry.key);
+                        if (advance('error')) {
+                            announce(`Skipped ${entry.track.title}: could not play this track.`);
                         } else {
                             setDuration(0);
                             setPlaying(false);
+                            setFinished(false);
                             setError('Could not play this track. Press Play to retry.');
                         }
                     }}
@@ -332,11 +370,31 @@ export default function Player({
                                     role="group"
                                     aria-label="Playback controls"
                                 >
+                                    <button
+                                        type="button"
+                                        aria-label="Shuffle"
+                                        aria-pressed={shuffled}
+                                        title={shuffled ? 'Shuffle on' : 'Shuffle off'}
+                                        data-active={shuffled || undefined}
+                                        onClick={() => commit(toggleShuffle(queueRef.current))}
+                                        className="playback-action relative"
+                                    >
+                                        <Icon name="shuffle" className="size-5" />
+                                        {shuffled && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="absolute bottom-0.5 size-1 rounded-full bg-current"
+                                            />
+                                        )}
+                                    </button>
                                     <Control
                                         label="Previous track"
                                         icon="previous"
                                         disabled={queue.index <= 0}
-                                        onClick={() => move(-1)}
+                                        onClick={() => {
+                                            const latest = queueRef.current;
+                                            select(latest, latest.index - 1);
+                                        }}
                                     />
                                     <Control
                                         label={playing ? 'Pause' : 'Play'}
@@ -349,10 +407,53 @@ export default function Player({
                                         label="Next track"
                                         icon="next"
                                         disabled={!canGoNext}
-                                        onClick={() => move(1)}
+                                        onClick={() => advance('next')}
                                     />
+                                    <button
+                                        type="button"
+                                        aria-label={`Repeat: ${repeat}`}
+                                        title={`Repeat: ${repeat}`}
+                                        data-active={repeat !== 'Off' || undefined}
+                                        onClick={() => setRepeat((mode) => nextRepeat[mode])}
+                                        className="playback-action flex-col gap-0 text-[0.625rem] leading-none"
+                                    >
+                                        <Icon name="repeat" className="size-4" />
+                                        {repeat}
+                                    </button>
                                 </div>
                                 <PlaybackTimeline variant="dock" />
+                            </div>
+                            <div className="flex min-w-0 items-center justify-center gap-2 lg:justify-end">
+                                <button
+                                    type="button"
+                                    aria-label="Mute"
+                                    aria-pressed={muted}
+                                    title={muted ? 'Unmute' : 'Mute'}
+                                    onClick={() => {
+                                        const audio = audioRef.current;
+                                        if (audio) audio.muted = !audio.muted;
+                                    }}
+                                    className="playback-action"
+                                >
+                                    <Icon name={muted ? 'muted' : 'volume'} className="size-5" />
+                                </button>
+                                <input
+                                    type="range"
+                                    aria-label="Volume"
+                                    aria-valuetext={`${volume}%`}
+                                    min={0}
+                                    max={100}
+                                    value={volume}
+                                    onChange={(event) => {
+                                        const audio = audioRef.current;
+                                        if (audio) {
+                                            audio.volume = event.currentTarget.valueAsNumber / 100;
+                                            audio.muted = false;
+                                            setVolume(event.currentTarget.valueAsNumber);
+                                        }
+                                    }}
+                                    className={`h-9 w-24 min-w-0 cursor-pointer sm:h-8 ${muted ? 'accent-line' : 'accent-action'}`}
+                                />
                             </div>
                             <p role="status" className={error ? 'col-span-full text-xs text-error' : 'sr-only'}>
                                 {error}
