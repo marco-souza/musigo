@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type CSSProperties } from 'react';
 
 const maxWaveformDuration = 3600;
 
@@ -43,22 +43,23 @@ export default function WaveformSeek({
 }) {
     const id = useId();
     const wide = variant === 'playlist';
-    const path = canDecodeWaveform(duration) ? waveform : undefined;
-    const unavailable = path === null || duration > maxWaveformDuration;
+    const path = wide && canDecodeWaveform(duration) ? waveform : undefined;
+    const unavailable = wide && (path === null || duration > maxWaveformDuration);
     const position = Math.min(elapsed, duration);
     const percentage = duration > 0 ? (position / duration) * 100 : 0;
+    const seekClass = wide ? (path ? 'waveform-seek' : '') : 'progress-seek';
 
     return (
         <div className="grid min-w-0 gap-1">
             <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted tabular-nums">
                 <span>{formatTime(position)}</span>
-                <div className={`relative grid items-center ${wide ? 'h-20' : 'h-8'}`}>
+                <div className={`relative grid items-center ${wide ? 'h-20' : 'h-6'}`}>
                     {path && (
                         <svg
                             aria-hidden="true"
                             viewBox="0 0 96 36"
                             preserveAspectRatio="none"
-                            className={`pointer-events-none absolute inset-x-1.5 w-[calc(100%-0.75rem)] forced-colors:hidden ${wide ? 'h-18' : 'h-5'}`}
+                            className="pointer-events-none absolute inset-x-1.5 h-18 w-[calc(100%-0.75rem)] forced-colors:hidden"
                         >
                             <path d={path} className="fill-line" />
                             <path
@@ -76,19 +77,20 @@ export default function WaveformSeek({
                         aria-valuetext={duration > 0 ? `${formatTime(position)} of ${formatTime(duration)}` : undefined}
                         aria-describedby={unavailable ? `${id}-status` : undefined}
                         aria-disabled={duration <= 0 || undefined}
-                        disabled={!selected}
+                        disabled={!selected || (!wide && duration <= 0)}
                         min={0}
                         max={duration || 1}
                         step="any"
                         value={position}
                         onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
-                        className={`relative h-full w-full rounded accent-action aria-disabled:opacity-50 ${path ? 'waveform-seek' : ''}`}
+                        className={`relative h-full w-full rounded accent-action enabled:cursor-pointer aria-disabled:opacity-50 ${seekClass}`}
+                        style={wide ? undefined : ({ '--seek-progress': `${percentage}%` } as CSSProperties)}
                     />
                 </div>
                 <span>{duration > 0 ? formatTime(duration) : '—:—'}</span>
             </div>
             {unavailable && (
-                <p id={`${id}-status`} className={wide ? 'text-xs text-muted' : 'sr-only'}>
+                <p id={`${id}-status`} className="text-xs text-muted">
                     Waveform unavailable. Use the seek slider.
                 </p>
             )}
