@@ -77,8 +77,8 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 - [x] Serve local MP3s with seek support.
 - [x] Build the persistent player and keyboard-accessible waveform seek control.
 - [x] Queue playable playlist tracks in source order.
-- [x] Hide the dock until a track is selected or queued. Keep it visible
-      while paused and after playback finishes so the last track can replay.
+- [x] Keep the selected track visible while paused and after playback
+      finishes so the last track can replay.
 - [x] Validate live Add → Check → Sync → Play with the queue on macOS ARM64
       (Chrome) and Debian 13 ARM64 (Chromium in Docker). Verify waveform
       seeking, playback across navigation, automatic advancement, and replay
@@ -88,8 +88,7 @@ Shared downloads and tracks outside the selected playlist stay in the library.
 
 - [x] Put playable tracks first with **Play next** or last with **Add to queue**
       without starting or interrupting playback.
-- [x] Show the dock as soon as anything is queued and keep it when playback
-      finishes. Hide it when there is no selection and the queue is empty.
+- [x] Show the queued track in the dock before playback starts.
 - [x] Open the queue from the dock outside the transport and seek controls,
       or via the keyboard-accessible **Queue** button.
 - [x] Show the current and upcoming tracks and allow jumping to or removing
@@ -138,6 +137,73 @@ See the [PWA requirements](PRD.md#5-progressive-web-app-pwa) and
 - [x] With the server running but no internet, verify local browsing, playback,
       seeking, and queue navigation. Confirm failed YouTube checks can be
       retried after reconnecting without losing local tracks.
+
+## [DONE] Epic: Bottom player, left queue, and full-screen playback
+
+As a listener, I want to edit what plays next while browsing or viewing the
+cover art, with playback controls always in the same place. See the
+[player and queue redesign](PRD.md#6-player-and-queue-redesign).
+
+Use Spotify’s [Now Playing](https://support.spotify.com/us/article/now-playing/)
+and [Play Queue](https://support.spotify.com/us/article/play-queue/) as
+interaction references. Keep Musigo’s waveform and left navigation. Don’t
+add a right sidebar, microphone, device picker, or mini-player.
+
+### Layout and queue
+
+- [x] Update the navigation and player sections of [DESIGN.md](DESIGN.md).
+      Show the bottom bar, left Queue, and full-screen view at desktop and
+      narrow widths.
+- [x] In `LibraryLayout.tsx` and `Player.tsx`, move the existing player into
+      a full-width bottom row. Keep one audio element and a shared seek
+      position in the hero and dock.
+- [x] Arrange artwork and title on the left, transport above the timed
+      seek control in the center, and Queue, volume, and Full screen on the
+      right. Reflow controls on narrow screens without horizontal scrolling.
+- [x] Keep the dock visible with an empty placeholder and use a seekable
+      progress line instead of the dock waveform. Keep the hero waveform.
+- [x] Move Queue left, enlarge the cover, compact the dock controls, and
+      add space before the progress line. Show playlist links by the cover
+      and a reduced-motion-aware gradient in full-screen Now playing.
+- [x] Place `PlayerQueue.tsx` below the existing desktop navigation. Keep
+      the header and its playlist link reachable while the list scrolls.
+      On narrow screens keep the panel above the bar. Preserve toggle, count,
+      playback status, empty states, play, and remove actions.
+- [x] Replace the visible **Close queue** text with an × icon only. Keep
+      the accessible name, Escape dismissal, and focus return to **Queue**.
+- [x] Collapse desktop navigation to a labeled icon rail and temporarily
+      expand it for Queue. Leave narrow navigation unchanged, and exit the
+      expanded Now playing view when following an in-app navigation link.
+
+### Controls and playback order
+
+- [x] Add mute and a labeled volume slider to the existing audio element.
+      Gray out the slider while muted. Dragging or keyboard adjustment
+      unmutes at the new level without starting playback. The mute button
+      still preserves the previous level.
+- [x] Add Shuffle to `playbackQueue.ts` and the bar. Test that **Up next**
+      matches playback, Previous follows history, and toggling off preserves
+      edits, including duplicate entries and **Play next** priority.
+- [x] Add Repeat Off/All/One. Test automatic advance versus manual skips,
+      one-entry queues, wraparound with Shuffle, and unavailable tracks.
+      Ensure failures cannot trigger an endless retry loop.
+
+### Full screen and verification
+
+- [x] Add artwork-led **Now playing** with a title and missing-art fallback.
+      Keep the bottom bar and left Queue usable together. Handle browser
+      [full-screen requests](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen),
+      denied requests, and browser-initiated exit. Restore page, scroll, and
+      focus without restarting audio.
+- [x] Run the [PRD playback scenario](PRD.md#full-screen-now-playing) at
+      1280 × 900 and 320 × 600. Check long titles, a full queue, the last
+      focused row, keyboard-only use, and visible non-color mode indicators.
+- [x] Verify empty, queued, playing, paused, finished, and error states.
+      Resize and navigate during playback; confirm position, mode settings,
+      and edits survive. Check seeking with and without a decoded waveform.
+- [x] Verify playback and queue controls offline with the local server running
+      in Chrome on macOS and Chromium on Linux, including the installed PWA.
+      Update [README.md](README.md#use-musigo) to match the verified controls.
 
 ## Editor
 

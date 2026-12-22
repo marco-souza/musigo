@@ -66,6 +66,27 @@
         @apply size-4;
     }
 
+    .now-playing-gradient {
+        background:
+            radial-gradient(ellipse at 30% 18%, currentColor, transparent 58%),
+            radial-gradient(ellipse at 75% 80%, color-mix(in srgb, currentColor 70%, #542789), transparent 58%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .now-playing-gradient {
+            animation: now-playing-drift 18s ease-in-out infinite alternate;
+        }
+    }
+
+    @keyframes now-playing-drift {
+        from {
+            transform: translate3d(-6%, -4%, 0) scale(1.04);
+        }
+        to {
+            transform: translate3d(6%, 4%, 0) scale(1.16);
+        }
+    }
+
     .track-queue-actions {
         @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
     }

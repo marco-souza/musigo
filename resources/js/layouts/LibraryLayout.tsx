@@ -14,7 +14,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
 
     return (
         <Player
-            navigation={({ collapsed, onToggle }) => (
+            navigation={({ collapsed, onToggle, onNavigate }) => (
                 <header className="col-start-1 row-start-1 border-b border-line/30 lg:border-b-0">
                     <div
                         className={`mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:gap-x-8 sm:px-8 lg:flex-col lg:items-stretch lg:gap-4 ${collapsed ? 'lg:p-2' : 'lg:p-4'}`}
@@ -24,6 +24,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
                         >
                             <Link
                                 href="/"
+                                onStart={onNavigate}
                                 aria-label="Musigo — Playlists"
                                 className="inline-flex w-fit items-center gap-2 rounded-lg text-base font-bold lg:px-3 lg:py-2"
                             >
@@ -49,6 +50,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
                         >
                             <Link
                                 href="/"
+                                onStart={onNavigate}
                                 title="Playlists"
                                 aria-current={
                                     component === 'Playlists/Index'
@@ -64,6 +66,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
                             </Link>
                             <Link
                                 href="/library"
+                                onStart={onNavigate}
                                 title="Local library"
                                 aria-current={component === 'Library/Index' ? 'page' : undefined}
                                 className={`library-nav-link${collapsed ? ' lg:justify-center lg:px-0' : ''}`}

@@ -15,6 +15,7 @@ export interface Track {
     downloaded_at: string | null;
     download_error: string | null;
     playable: boolean;
+    playlists?: Pick<Playlist, 'id' | 'title'>[];
 }
 
 export interface PlaylistMembership {

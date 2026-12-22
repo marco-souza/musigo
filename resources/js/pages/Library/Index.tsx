@@ -12,6 +12,7 @@ interface Props {
 export default function Index({ tracks, playlistsByTrack }: Props) {
     const dialog = useRef<HTMLDialogElement>(null);
     const [selected, setSelected] = useState<Track>();
+    const playbackTracks = tracks.map((track) => ({ ...track, playlists: playlistsByTrack[track.id] }));
 
     function playlistLinks(track: Track) {
         const playlists = playlistsByTrack[track.id];
@@ -59,9 +60,14 @@ export default function Index({ tracks, playlistsByTrack }: Props) {
                 </EmptyState>
             ) : (
                 <ul role="list" className="border-t border-line/30">
-                    {tracks.map((track, index) => (
+                    {playbackTracks.map((track, index) => (
                         <li key={track.id}>
-                            <TrackRow track={track} queue={tracks} index={index} action={playlistLinks(track)} />
+                            <TrackRow
+                                track={track}
+                                queue={playbackTracks}
+                                index={index}
+                                action={playlistLinks(track)}
+                            />
                         </li>
                     ))}
                 </ul>

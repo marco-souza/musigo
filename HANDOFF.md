@@ -157,9 +157,9 @@ reuses it.
 - Signed-in Brave access remains unverified on macOS and Linux. Linux ARM64
   used checksum-verified release binaries, not `mise install`. Linux x64 and
   Intel macOS remain cross-compile only.
-- The player uses a plain seek slider when the waveform cannot be decoded
-  or the track exceeds one hour. Playback persists across in-app navigation,
-  not page reloads.
+- The playlist hero uses a plain seek slider when the waveform cannot be
+  decoded or the track exceeds one hour. The dock always uses a progress
+  line. Playback persists across in-app navigation, not page reloads.
 
 ## References
 

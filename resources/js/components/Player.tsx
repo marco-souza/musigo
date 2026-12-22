@@ -1,6 +1,18 @@
-import { createContext, useCallback, useContext, useId, useMemo, useRef, useState } from 'react';
+import { Link } from '@inertiajs/react';
+import {
+    createContext,
+    Fragment,
+    useCallback,
+    useContext,
+    useEffect,
+    useId,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
 import type { ReactNode } from 'react';
-import type { Track } from '../types/library';
+import type { Playlist, Track } from '../types/library';
 import Artwork from './Artwork';
 import Icon, { type IconName } from './Icon';
 import {
@@ -14,7 +26,7 @@ import {
     type RepeatMode,
 } from './playbackQueue';
 import PlayerQueue from './PlayerQueue';
-import WaveformSeek, { canDecodeWaveform, useWaveform } from './WaveformSeek';
+import WaveformSeek, { canDecodeWaveform, formatTime, useWaveform } from './WaveformSeek';
 
 const nextRepeat = { Off: 'All', All: 'One', One: 'Off' } as const;
 
@@ -52,10 +64,14 @@ export default function Player({
     navigation,
     children,
 }: {
-    navigation: (sidebar: { collapsed: boolean; onToggle: () => void }) => ReactNode;
+    navigation: (sidebar: { collapsed: boolean; onToggle: () => void; onNavigate: () => void }) => ReactNode;
     children: ReactNode;
 }) {
+    const rootRef = useRef<HTMLDivElement>(null);
     const browseRef = useRef<HTMLDivElement>(null);
+    const fullScreenButton = useRef<HTMLButtonElement>(null);
+    const restoreView = useRef<{ scrollTop: number; opener: HTMLElement | null; fromQueue: boolean } | null>(null);
+    const [expanded, setExpanded] = useState(false);
     const audioRef = useRef<HTMLAudioElement>(null);
     const queueButton = useRef<HTMLButtonElement>(null);
     const queueId = useId();
@@ -86,6 +102,8 @@ export default function Player({
     const upcoming = useMemo(() => queue.entries.slice(queue.index + 1), [queue]);
     const canGoNext = current && (upcoming.length > 0 || (repeat === 'All' && queue.entries.length > 1));
     const dockTrack = (current ?? upcoming[0])?.track;
+    const playlists = dockTrack?.playlists ?? [];
+    const sourcePlaylist = playlists[0];
     const waveform = useWaveform(waveformSource);
 
     const commit = useCallback((next: Queue) => {
@@ -186,9 +204,62 @@ export default function Player({
         queueButton.current?.focus();
     }, []);
 
+    const exitFullScreen = useCallback(() => {
+        if (document.fullscreenElement && document.fullscreenElement === rootRef.current) {
+            void document.exitFullscreen().catch(() => {});
+        } else {
+            setExpanded(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        const root = rootRef.current;
+        if (!root) return;
+        function onFullscreenChange() {
+            if (document.fullscreenElement !== root) setExpanded(false);
+            // The in-window view can be dismissed before a pending native request completes.
+            else if (!restoreView.current) exitFullScreen();
+        }
+        root.addEventListener('fullscreenchange', onFullscreenChange);
+        return () => root.removeEventListener('fullscreenchange', onFullscreenChange);
+    }, [exitFullScreen]);
+
+    useLayoutEffect(() => {
+        const view = restoreView.current;
+        if (expanded || !view) return;
+        restoreView.current = null;
+        // Viewport or Queue height changes can clamp the mounted scroll region.
+        const browse = browseRef.current;
+        if (browse) browse.scrollTop = view.scrollTop;
+        const opener = view.opener?.getClientRects().length && !view.opener.matches(':disabled') ? view.opener : null;
+        const target = opener ?? (view.fromQueue ? queueButton.current : fullScreenButton.current);
+        (target && !target.matches(':disabled') ? target : browse?.querySelector('main'))?.focus({
+            preventScroll: !(view.fromQueue && opener),
+        });
+    }, [expanded]);
+
     function toggleSidebar() {
         setSidebarCollapsed(!collapsed);
         if (!collapsed) setOpen(false);
+    }
+
+    const exitForNavigation = useCallback(() => {
+        if (!expanded) return;
+        restoreView.current = null;
+        exitFullScreen();
+    }, [expanded, exitFullScreen]);
+
+    function enterFullScreen() {
+        const root = rootRef.current;
+        if (!root) return;
+        const active = document.activeElement;
+        const opener = active instanceof HTMLElement && root.contains(active) ? active : fullScreenButton.current;
+        const fromQueue = Boolean(document.getElementById(queueId)?.contains(opener));
+        restoreView.current = { scrollTop: browseRef.current?.scrollTop ?? 0, opener, fromQueue };
+        if (!fromQueue) fullScreenButton.current?.focus({ preventScroll: true });
+        setExpanded(true);
+        // The layout is already expanded even if native full screen is unavailable or denied.
+        void root.requestFullscreen?.()?.catch(() => {});
     }
 
     const playQueued = useCallback(
@@ -207,11 +278,12 @@ export default function Player({
             if (latest === next) return;
             if (next.entries.length === 0) {
                 setOpen(false);
+                exitFullScreen();
                 browseRef.current?.querySelector('main')?.focus({ preventScroll: true });
             }
             commit(next);
         },
-        [commit],
+        [commit, exitFullScreen],
     );
 
     function advance(reason: 'ended' | 'next' | 'error') {
@@ -236,27 +308,76 @@ export default function Player({
 
     const layout = (
         <div
+            ref={rootRef}
             className={`grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto] bg-surface lg:grid-rows-[auto_minmax(0,1fr)_auto] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[18rem_minmax(0,1fr)]'}`}
+            onKeyDown={(event) => {
+                if (expanded && event.key === 'Escape' && !event.defaultPrevented) {
+                    event.preventDefault();
+                    exitFullScreen();
+                }
+            }}
         >
             <Timeline.Provider value={{ selected: Boolean(current), elapsed, duration, waveform, onSeek: seek }}>
-                {navigation({ collapsed, onToggle: toggleSidebar })}
+                {navigation({ collapsed, onToggle: toggleSidebar, onNavigate: exitForNavigation })}
                 <div className="relative col-start-1 row-start-2 min-w-0 bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
                     <div
                         ref={browseRef}
                         scroll-region=""
-                        className="absolute inset-0 overflow-y-auto overscroll-y-contain scroll-py-2"
+                        inert={expanded}
+                        className={`absolute inset-0 overflow-y-auto overscroll-y-contain scroll-py-2${expanded ? ' invisible' : ''}`}
                     >
                         {children}
                     </div>
+                    {expanded && dockTrack && (
+                        <>
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                                <div
+                                    className="now-playing-gradient absolute -inset-1/5"
+                                    style={{ color: `hsl(${(dockTrack.id * 137) % 360} 55% 27%)` }}
+                                />
+                            </div>
+                            <section
+                                aria-label="Now playing"
+                                className="absolute inset-0 flex overflow-y-auto px-4 py-2 sm:p-8"
+                            >
+                                <div className="m-auto flex min-w-0 max-w-2xl flex-col items-center gap-2 text-center sm:gap-5">
+                                    <div className="w-[min(36rem,78cqw,62cqh)]">
+                                        <Artwork url={dockTrack.artwork_url} size="cover" />
+                                    </div>
+                                    <div className="grid min-w-0 gap-1 wrap-anywhere">
+                                        <h1 className="line-clamp-2 text-xl font-semibold sm:line-clamp-none sm:text-3xl">
+                                            {dockTrack.title}
+                                        </h1>
+                                        <p className="text-muted sm:text-base">
+                                            {sourcePlaylist
+                                                ? playlists.map((playlist, index) => (
+                                                      <Fragment key={playlist.id}>
+                                                          {index > 0 && ' · '}
+                                                          <PlaylistLink
+                                                              playlist={playlist}
+                                                              onStart={exitForNavigation}
+                                                          />
+                                                      </Fragment>
+                                                  ))
+                                                : 'Local library'}
+                                            {duration > 0 && ` · ${formatTime(duration)}`}
+                                        </p>
+                                    </div>
+                                </div>
+                            </section>
+                        </>
+                    )}
                 </div>
                 {queue.entries.length > 0 && (
                     <PlayerQueue
                         id={queueId}
                         open={open}
                         current={current?.track}
+                        playlist={sourcePlaylist}
                         status={playing ? 'Playing' : error ? 'Playback unavailable' : finished ? 'Finished' : 'Paused'}
                         upcoming={upcoming}
                         onClose={closeQueue}
+                        onNavigate={exitForNavigation}
                         onPlay={playQueued}
                         onRemove={removeQueued}
                     />
@@ -310,7 +431,7 @@ export default function Player({
                     aria-label="Audio player"
                     className="player-dock col-span-full row-start-4 min-w-0 bg-surface lg:row-start-3"
                     onKeyDown={(event) => {
-                        if (open && event.key === 'Escape') {
+                        if (!expanded && open && event.key === 'Escape') {
                             event.preventDefault();
                             closeQueue();
                         }
@@ -362,6 +483,22 @@ export default function Player({
                                     >
                                         {dockTrack?.title ?? 'Nothing playing'}
                                     </p>
+                                    {dockTrack && (
+                                        <p className="flex min-w-0 items-baseline gap-1 text-xs text-muted">
+                                            {sourcePlaylist ? (
+                                                <PlaylistLink
+                                                    playlist={sourcePlaylist}
+                                                    onStart={exitForNavigation}
+                                                    compact
+                                                />
+                                            ) : (
+                                                'Local library'
+                                            )}
+                                            {playlists.length > 1 && (
+                                                <span title="More playlists">+{playlists.length - 1}</span>
+                                            )}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                             <div className="grid min-w-0 gap-2">
@@ -454,6 +591,17 @@ export default function Player({
                                     }}
                                     className={`h-9 w-24 min-w-0 cursor-pointer sm:h-8 ${muted ? 'accent-line' : 'accent-action'}`}
                                 />
+                                <button
+                                    ref={fullScreenButton}
+                                    type="button"
+                                    aria-label={expanded ? 'Exit full screen' : 'Full screen'}
+                                    title={expanded ? 'Exit full screen' : 'Full screen'}
+                                    disabled={!dockTrack}
+                                    onClick={expanded ? exitFullScreen : enterFullScreen}
+                                    className="playback-action shrink-0"
+                                >
+                                    <Icon name={expanded ? 'exitFullScreen' : 'fullScreen'} className="size-5" />
+                                </button>
                             </div>
                             <p role="status" className={error ? 'col-span-full text-xs text-error' : 'sr-only'}>
                                 {error}
@@ -466,6 +614,27 @@ export default function Player({
     );
 
     return <Playback.Provider value={playback}>{layout}</Playback.Provider>;
+}
+
+function PlaylistLink({
+    playlist,
+    onStart,
+    compact = false,
+}: {
+    playlist: Pick<Playlist, 'id' | 'title'>;
+    onStart: () => void;
+    compact?: boolean;
+}) {
+    return (
+        <Link
+            href={`/playlists/${playlist.id}`}
+            onStart={onStart}
+            title={playlist.title}
+            className={`rounded underline decoration-line underline-offset-2 hover:text-action${compact ? ' truncate' : ''}`}
+        >
+            {playlist.title}
+        </Link>
+    );
 }
 
 function Control({

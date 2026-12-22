@@ -8,6 +8,8 @@ const paths = {
     queue: 'M4 5h16M4 10h16M4 15h8m4-1v7l5-3.5z',
     volume: 'M3 9v6h4l5 4V5L7 9zM16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12',
     muted: 'M3 9v6h4l5 4V5L7 9zm13 0 6 6m0-6-6 6',
+    fullScreen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
+    exitFullScreen: 'M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5',
     more: 'M5 12h.01M12 12h.01M19 12h.01',
     close: 'm6 6 12 12M18 6 6 18',
     shuffle: 'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c5 0 7-12 12-12h3m-3-3 3 3-3 3',
