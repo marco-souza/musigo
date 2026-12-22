@@ -205,6 +205,27 @@ add a right sidebar, microphone, device picker, or mini-player.
       in Chrome on macOS and Chromium on Linux, including the installed PWA.
       Update [README.md](README.md#use-musigo) to match the verified controls.
 
+## Epic: Refactor frontend state and data lifecycles
+
+Separate business logic from rendering without changing V1 behavior. Use
+feature-scoped React contexts for shared state and actions, not a single
+app-wide store. Keep UI-only state such as dialog visibility and focus local.
+
+- [ ] Map state ownership in `Player.tsx`, `PlaylistManagement.tsx`, and the
+      playlist pages. Identify coupled `useState` values, duplicated derived
+      state, and effects that start, cancel, or retry work.
+- [ ] Move playback and queue transitions into a reducer behind the playback
+      provider. Move audio events, waveform loading and cancellation, and
+      retry handling into feature hooks. Keep playback clock updates separate
+      from subscribers that only need track or queue state.
+- [ ] Move playlist polling, source replacement, and delete preview and retry
+      workflows into feature hooks. Keep Inertia props as the source of truth
+      for server data; use context only when multiple components need shared
+      state or actions. Derive display state rather than synchronizing copies.
+- [ ] Test transitions, stale responses, and effect cleanup directly. Verify
+      playback across navigation, queue edits, sync and retry, and playlist
+      deletion behave as before.
+
 ## Editor
 
 TBD.
