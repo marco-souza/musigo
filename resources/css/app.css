@@ -58,6 +58,14 @@
         @apply border-action text-action enabled:not-aria-disabled:hover:bg-action/10;
     }
 
+    .player-dock .playback-action {
+        @apply size-9 min-h-9 shrink-0 sm:size-8 sm:min-h-8;
+    }
+
+    .player-dock .playback-action > svg {
+        @apply size-4;
+    }
+
     .track-queue-actions {
         @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
     }
@@ -83,6 +91,33 @@
     }
 
     @media not (forced-colors: active) {
+        .progress-seek {
+            --seek-thumb: transparent;
+            appearance: none;
+            background: linear-gradient(to right, var(--color-action) var(--seek-progress), var(--color-line) 0)
+                center / 100% 0.25rem no-repeat;
+        }
+
+        .progress-seek:enabled:is(:hover, :focus-visible, :active) {
+            --seek-thumb: var(--color-ink);
+        }
+
+        .progress-seek::-webkit-slider-thumb {
+            appearance: none;
+            width: 0.625rem;
+            height: 0.625rem;
+            border-radius: 50%;
+            background: var(--seek-thumb);
+        }
+
+        .progress-seek::-moz-range-thumb {
+            width: 0.625rem;
+            height: 0.625rem;
+            border: 0;
+            border-radius: 50%;
+            background: var(--seek-thumb);
+        }
+
         .waveform-seek {
             appearance: none;
             background: transparent;

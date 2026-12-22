@@ -34,16 +34,28 @@ export default memo(function PlayerQueue({
             id={id}
             hidden={!open}
             aria-labelledby={`${id}-title`}
-            className="flex min-h-0 flex-col border-t border-line/50"
+            className="col-start-1 row-start-3 flex max-h-[min(35dvh,24rem)] min-h-0 min-w-0 flex-col border-t border-line/50 lg:row-start-2 lg:max-h-none"
+            onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    onClose();
+                }
+            }}
         >
             {open && (
-                <div className="mx-auto flex max-h-[min(50dvh,24rem)] min-h-0 w-full max-w-5xl flex-col">
+                <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-col">
                     <div className="flex shrink-0 items-center justify-between gap-2 px-4 pt-3 pb-2 sm:px-8 lg:px-4">
                         <h2 id={`${id}-title`} className="text-base font-semibold">
                             Play queue
                         </h2>
-                        <button ref={focusClose} type="button" className="toolbar-action gap-2" onClick={onClose}>
-                            <Icon name="close" /> Close queue
+                        <button
+                            ref={focusClose}
+                            type="button"
+                            aria-label="Close queue"
+                            className="playback-action shrink-0"
+                            onClick={onClose}
+                        >
+                            <Icon name="close" />
                         </button>
                     </div>
                     <div className="grid grid-cols-1 gap-3 overflow-y-auto overscroll-contain scroll-py-2 px-4 pt-1 pb-3 sm:px-8 lg:px-4">

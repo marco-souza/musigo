@@ -37,7 +37,14 @@ export function usePlayback() {
     return playback;
 }
 
-export default function Player({ children }: { children: ReactNode }) {
+export default function Player({
+    navigation,
+    children,
+}: {
+    navigation: (sidebar: { collapsed: boolean; onToggle: () => void }) => ReactNode;
+    children: ReactNode;
+}) {
+    const browseRef = useRef<HTMLDivElement>(null);
     const audioRef = useRef<HTMLAudioElement>(null);
     const queueButton = useRef<HTMLButtonElement>(null);
     const queueId = useId();
@@ -47,6 +54,8 @@ export default function Player({ children }: { children: ReactNode }) {
     // Media events and click handlers act on the latest queue, before React paints it.
     const queueRef = useRef(queue);
     const [open, setOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+    const collapsed = sidebarCollapsed && !open;
     const [notice, setNotice] = useState({ count: 0, message: '' });
     const [playing, setPlaying] = useState(false);
     const [finished, setFinished] = useState(false);
@@ -58,6 +67,7 @@ export default function Player({ children }: { children: ReactNode }) {
     const currentTrackId = current?.track.id;
     const currentPlaylistId = current?.playlistId;
     const upcoming = useMemo(() => queue.entries.slice(queue.index + 1), [queue]);
+    const canGoNext = current && upcoming.length > 0;
     const dockTrack = (current ?? upcoming[0])?.track;
     const waveform = useWaveform(waveformSource);
 
@@ -149,6 +159,11 @@ export default function Player({ children }: { children: ReactNode }) {
         queueButton.current?.focus();
     }, []);
 
+    function toggleSidebar() {
+        setSidebarCollapsed(!collapsed);
+        if (!collapsed) setOpen(false);
+    }
+
     const playQueued = useCallback(
         (key: number) => {
             const latest = queueRef.current;
@@ -165,7 +180,7 @@ export default function Player({ children }: { children: ReactNode }) {
             if (latest === next) return;
             if (next.entries.length === 0) {
                 setOpen(false);
-                document.querySelector('main')?.focus();
+                browseRef.current?.querySelector('main')?.focus({ preventScroll: true });
             }
             commit(next);
         },
@@ -185,10 +200,33 @@ export default function Player({ children }: { children: ReactNode }) {
         if (audio.currentTime < duration) setFinished(false);
     }
 
-    return (
-        <Playback.Provider value={playback}>
+    const layout = (
+        <div
+            className={`grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto] bg-surface lg:grid-rows-[auto_minmax(0,1fr)_auto] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[18rem_minmax(0,1fr)]'}`}
+        >
             <Timeline.Provider value={{ selected: Boolean(current), elapsed, duration, waveform, onSeek: seek }}>
-                {children}
+                {navigation({ collapsed, onToggle: toggleSidebar })}
+                <div className="relative col-start-1 row-start-2 min-w-0 bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
+                    <div
+                        ref={browseRef}
+                        scroll-region=""
+                        className="absolute inset-0 overflow-y-auto overscroll-y-contain scroll-py-2"
+                    >
+                        {children}
+                    </div>
+                </div>
+                {queue.entries.length > 0 && (
+                    <PlayerQueue
+                        id={queueId}
+                        open={open}
+                        current={current?.track}
+                        status={playing ? 'Playing' : error ? 'Playback unavailable' : finished ? 'Finished' : 'Paused'}
+                        upcoming={upcoming}
+                        onClose={closeQueue}
+                        onPlay={playQueued}
+                        onRemove={removeQueued}
+                    />
+                )}
                 <audio
                     ref={audioRef}
                     hidden
@@ -230,39 +268,67 @@ export default function Player({ children }: { children: ReactNode }) {
                 <div role="status" className="sr-only">
                     <span key={notice.count}>{notice.message}</span>
                 </div>
-                {queue.entries.length > 0 && (
-                    <section
-                        aria-label="Audio player"
-                        className="row-start-3 flex min-w-0 flex-col-reverse bg-surface lg:col-start-1 lg:row-start-2 lg:max-h-full lg:self-end"
-                        onKeyDown={(event) => {
-                            if (open && event.key === 'Escape') {
-                                event.preventDefault();
-                                closeQueue();
-                            }
+                <section
+                    aria-label="Audio player"
+                    className="player-dock col-span-full row-start-4 min-w-0 bg-surface lg:row-start-3"
+                    onKeyDown={(event) => {
+                        if (open && event.key === 'Escape') {
+                            event.preventDefault();
+                            closeQueue();
+                        }
+                    }}
+                >
+                    <div
+                        className={`shrink-0 border-t border-line/50${dockTrack ? ' cursor-pointer' : ''}`}
+                        onClick={(event) => {
+                            if (
+                                !dockTrack ||
+                                !(event.target instanceof Element) ||
+                                event.target.closest('a, button, input')
+                            )
+                                return;
+                            if (open) closeQueue();
+                            else setOpen(true);
                         }}
                     >
-                        <div
-                            className="shrink-0 cursor-pointer border-t border-line/50"
-                            onClick={(event) => {
-                                if (!(event.target instanceof Element) || event.target.closest('button, input')) return;
-                                if (open) closeQueue();
-                                else setOpen(true);
-                            }}
-                        >
-                            <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,2fr)] sm:gap-x-6 sm:px-8 lg:grid-cols-1 lg:gap-y-2 lg:px-4 lg:pt-3">
-                                <div className="flex min-w-0 items-center gap-2" aria-live="polite">
-                                    <Artwork url={dockTrack?.artwork_url ?? null} size="compact" />
-                                    <div className="min-w-0">
-                                        {(!current || (finished && !error)) && (
-                                            <p className="text-xs text-muted">{current ? 'Finished' : 'Queued'}</p>
-                                        )}
-                                        <p title={dockTrack?.title} className="truncate font-medium">
-                                            {dockTrack?.title}
-                                        </p>
-                                    </div>
+                        <div className="grid grid-cols-1 items-center gap-2 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] lg:gap-x-6 lg:px-8">
+                            <div className="flex min-w-0 items-center gap-3">
+                                <button
+                                    ref={queueButton}
+                                    type="button"
+                                    aria-label="Queue"
+                                    aria-description={`${upcoming.length} up next`}
+                                    aria-expanded={open}
+                                    aria-controls={dockTrack ? queueId : undefined}
+                                    disabled={!dockTrack}
+                                    title="Queue"
+                                    data-active={open || undefined}
+                                    onClick={() => (open ? closeQueue() : setOpen(true))}
+                                    className="playback-action relative"
+                                >
+                                    <Icon name="queue" />
+                                    {upcoming.length > 0 && (
+                                        <span className="absolute -end-1 -top-1 rounded-full border border-line bg-surface px-1 text-[0.625rem] leading-4 tabular-nums">
+                                            {upcoming.length > 99 ? '99+' : upcoming.length}
+                                        </span>
+                                    )}
+                                </button>
+                                <Artwork url={dockTrack?.artwork_url ?? null} />
+                                <div className="min-w-0" aria-live="polite">
+                                    {dockTrack && (!current || (finished && !error)) && (
+                                        <p className="text-xs text-muted">{current ? 'Finished' : 'Queued'}</p>
+                                    )}
+                                    <p
+                                        title={dockTrack?.title}
+                                        className={dockTrack ? 'truncate font-medium' : 'text-muted'}
+                                    >
+                                        {dockTrack?.title ?? 'Nothing playing'}
+                                    </p>
                                 </div>
+                            </div>
+                            <div className="grid min-w-0 gap-2">
                                 <div
-                                    className="flex items-center gap-1 lg:justify-between"
+                                    className="flex items-center justify-center gap-1"
                                     role="group"
                                     aria-label="Playback controls"
                                 >
@@ -275,60 +341,30 @@ export default function Player({ children }: { children: ReactNode }) {
                                     <Control
                                         label={playing ? 'Pause' : 'Play'}
                                         icon={playing ? 'pause' : 'play'}
+                                        disabled={!dockTrack}
                                         onClick={toggle}
                                         primary
                                     />
                                     <Control
                                         label="Next track"
                                         icon="next"
-                                        disabled={!current || upcoming.length === 0}
+                                        disabled={!canGoNext}
                                         onClick={() => move(1)}
                                     />
-                                    <button
-                                        ref={queueButton}
-                                        type="button"
-                                        aria-label="Queue"
-                                        aria-description={`${upcoming.length} up next`}
-                                        aria-expanded={open}
-                                        aria-controls={queueId}
-                                        title="Queue"
-                                        data-active={open || undefined}
-                                        onClick={() => (open ? closeQueue() : setOpen(true))}
-                                        className="playback-action relative"
-                                    >
-                                        <Icon name="queue" className="size-5" />
-                                        {upcoming.length > 0 && (
-                                            <span className="absolute -end-1 -top-1 rounded-full border border-line bg-surface px-1 text-[0.625rem] leading-4 tabular-nums">
-                                                {upcoming.length > 99 ? '99+' : upcoming.length}
-                                            </span>
-                                        )}
-                                    </button>
                                 </div>
-                                <div className="col-span-2 min-w-0 sm:col-span-1">
-                                    <PlaybackTimeline variant="dock" />
-                                </div>
-                                <p role="status" className="col-span-full text-xs text-error">
-                                    {error}
-                                </p>
+                                <PlaybackTimeline variant="dock" />
                             </div>
+                            <p role="status" className={error ? 'col-span-full text-xs text-error' : 'sr-only'}>
+                                {error}
+                            </p>
                         </div>
-                        <PlayerQueue
-                            id={queueId}
-                            open={open}
-                            current={current?.track}
-                            status={
-                                playing ? 'Playing' : error ? 'Playback unavailable' : finished ? 'Finished' : 'Paused'
-                            }
-                            upcoming={upcoming}
-                            onClose={closeQueue}
-                            onPlay={playQueued}
-                            onRemove={removeQueued}
-                        />
-                    </section>
-                )}
+                    </div>
+                </section>
             </Timeline.Provider>
-        </Playback.Provider>
+        </div>
     );
+
+    return <Playback.Provider value={playback}>{layout}</Playback.Provider>;
 }
 
 function Control({
@@ -349,7 +385,7 @@ function Control({
             type="button"
             aria-label={label}
             aria-disabled={disabled || undefined}
-            data-prominent={primary || undefined}
+            data-prominent={(primary && !disabled) || undefined}
             tabIndex={disabled ? -1 : undefined}
             onClick={disabled ? undefined : onClick}
             className="playback-action aria-disabled:opacity-40"
