@@ -3,8 +3,8 @@
 **Status:** V1 approved, including playlist management, the PWA, the
 [player and queue redesign](#6-player-and-queue-redesign), the
 [frontend state refactor](#7-frontend-state-refactor), and
-[media keys](#8-media-keys). The post-V1
-[Local playlists release](#9-local-playlists-post-v1) is also approved.
+[media keys](#8-media-keys). The post-V1 [local playlists](#9-local-playlists-post-v1)
+and [playlist track counts](#10-playlist-track-counts) are also approved.
 
 ## Goal
 
@@ -309,6 +309,17 @@ their memberships and check status, and all local downloads.
 
 Manual ordering, page sorting and filters, search, track splitting, and stem
 separation are outside this release.
+
+## 10. Playlist track counts
+
+- Show the same total on each playlist card and detail page. Count every
+  playlist entry, including repeated, unavailable, and undownloaded tracks.
+  Use saved memberships only; browsing never triggers a YouTube check.
+- Show **Not checked** until the current YouTube source has a successful
+  check. If a later check fails, keep the last known count alongside the
+  error. Replacing the source resets the count to **Not checked**.
+- Verify both views show **0 tracks**, **1 track**, and **2 tracks** as
+  local memberships change or a successful YouTube check updates the list.
 
 ## Design system
 

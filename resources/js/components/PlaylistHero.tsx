@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
+import PlaylistTrackCount from '@/components/PlaylistTrackCount';
 import WaveformSeek from '@/components/WaveformSeek';
 import { usePlayback, usePlaylistTimeline } from '@/hooks/usePlayback';
 import type { Playlist, Track } from '@/types/library';
@@ -20,7 +21,8 @@ export default function PlaylistHero({
     const playable = queue.filter((track) => track?.playable).length;
     const canToggle = Boolean(active) && currentPlaylistId === playlist.id;
     const pausing = canToggle && playing;
-    const source = `https://www.youtube.com/playlist?list=${playlist.youtube_playlist_id}`;
+    const source =
+        playlist.youtube_playlist_id && `https://www.youtube.com/playlist?list=${playlist.youtube_playlist_id}`;
 
     return (
         <section
@@ -44,22 +46,23 @@ export default function PlaylistHero({
                         </button>
                     )}
                     <div className="grid min-w-0 gap-1">
-                        <p className="text-xs font-medium text-muted">YouTube playlist</p>
+                        <p className="text-xs font-medium text-muted">
+                            {source ? 'YouTube playlist' : 'Local playlist'}
+                        </p>
                         <h1 id="playlist-title" className="text-2xl font-semibold wrap-anywhere">
                             {playlist.title}
                         </h1>
-                        <a
-                            href={source}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="w-fit rounded text-xs wrap-anywhere text-action hover:underline"
-                        >
-                            {source}
-                        </a>
-                        <p className="text-xs text-muted">
-                            {queue.length} {queue.length === 1 ? 'track' : 'tracks'}
-                            {playable > 0 && playable < queue.length ? ` · ${playable} playable` : null}
-                        </p>
+                        {source && (
+                            <a
+                                href={source}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="w-fit rounded text-xs wrap-anywhere text-action hover:underline"
+                            >
+                                {source}
+                            </a>
+                        )}
+                        <PlaylistTrackCount playlist={playlist} count={queue.length} playable={playable} />
                     </div>
                 </div>
                 {active ? (

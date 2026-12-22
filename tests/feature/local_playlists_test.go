@@ -38,7 +38,8 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 		t.Fatal(err)
 	}
 	client.Post("/playlists/local", url.Values{"title": {"More"}}).AssertInertia("Playlists/Show")
-	client.Get("/").AssertInertia("Playlists/Index").AssertPropCount("playlists", 3)
+	client.Get("/").AssertInertia("Playlists/Index").AssertPropCount("playlists", 3).
+		AssertProp("playlists.1.track_count", 0).AssertProp("playlists.2.track_count", 2)
 
 	add := func(track models.Track) string { return client.Route("library.playlists.store", &track) }
 	form := func(id int64) url.Values { return url.Values{"playlist_id": {strconv.FormatInt(id, 10)}} }
@@ -57,6 +58,8 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 		AssertProp("memberships.0.track.id", first.ID).AssertProp("memberships.0.track.playable", true).
 		AssertProp("memberships.1.track.id", second.ID).AssertProp("memberships.1.track.playable", true)
 
+	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.1.track_count", 2)
+
 	client.Patch(client.Route("playlists.update", &local), url.Values{"url": {"https://youtube.com/playlist?list=" + playlistID}}).AssertNotFound()
 	client.Post(client.Route("playlists.checks.store", &local), nil).AssertNotFound()
 	client.Post(client.Route("playlists.downloads.store", &local), nil).AssertNotFound()
@@ -67,6 +70,7 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 	client.Delete(membership(youtube)).AssertNotFound()
 	client.Delete(membership(local)).AssertInertia("Playlists/Show").
 		AssertPropCount("memberships", 1).AssertProp("memberships.0.track.id", second.ID)
+	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.1.track_count", 1)
 	client.AssertDatabaseHas("playlist_memberships", db.Values{"playlist_id": youtube.ID, "track_id": first.ID})
 	client.GetRoute("library.index").AssertInertia("Library/Index").AssertPropCount("tracks", 3).AssertPropCount("localPlaylists", 2)
 	assertFixture(t, path, "first")

@@ -2,10 +2,13 @@ import { Head, Link } from '@inertiajs/react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
 import PlaylistCheckStatus from '@/components/PlaylistCheckStatus';
+import PlaylistTrackCount from '@/components/PlaylistTrackCount';
 import StatusLabel from '@/components/StatusLabel';
 import type { Playlist } from '@/types/library';
 
-export default function Index({ playlists }: { playlists: Playlist[] }) {
+type PlaylistCard = Playlist & { track_count: number };
+
+export default function Index({ playlists }: { playlists: PlaylistCard[] }) {
     return (
         <div className="grid min-w-0 gap-6">
             <Head title="Playlists · Musigo" />
@@ -23,7 +26,15 @@ export default function Index({ playlists }: { playlists: Playlist[] }) {
     );
 }
 
-function PlaylistRow({ title, playlists, local = false }: { title: string; playlists: Playlist[]; local?: boolean }) {
+function PlaylistRow({
+    title,
+    playlists,
+    local = false,
+}: {
+    title: string;
+    playlists: PlaylistCard[];
+    local?: boolean;
+}) {
     const heading = local ? 'local-playlists' : 'youtube-playlists';
     return (
         <section className="grid min-w-0 gap-2" aria-labelledby={heading}>
@@ -49,7 +60,7 @@ function PlaylistRow({ title, playlists, local = false }: { title: string; playl
                             <Link
                                 href={`/playlists/${playlist.id}`}
                                 aria-label={playlist.title}
-                                aria-describedby={local ? undefined : `playlist-${playlist.id}-status`}
+                                aria-describedby={`playlist-${playlist.id}-status`}
                                 onFocus={(event) =>
                                     event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
                                 }
@@ -60,21 +71,20 @@ function PlaylistRow({ title, playlists, local = false }: { title: string; playl
                                     <p className="text-base font-semibold wrap-anywhere group-hover:underline">
                                         {playlist.title}
                                     </p>
-                                    {!local && (
-                                        <div
-                                            id={`playlist-${playlist.id}-status`}
-                                            className="grid justify-items-start gap-1"
-                                        >
-                                            {(playlist.last_checked_at || !playlist.check_error) && (
-                                                <PlaylistCheckStatus checkedAt={playlist.last_checked_at} compact />
-                                            )}
-                                            {playlist.check_error && (
-                                                <StatusLabel tone="error" icon="alert">
-                                                    Check failed
-                                                </StatusLabel>
-                                            )}
-                                        </div>
-                                    )}
+                                    <div
+                                        id={`playlist-${playlist.id}-status`}
+                                        className="grid justify-items-start gap-1"
+                                    >
+                                        <PlaylistTrackCount playlist={playlist} count={playlist.track_count} />
+                                        {playlist.last_checked_at && (
+                                            <PlaylistCheckStatus checkedAt={playlist.last_checked_at} compact />
+                                        )}
+                                        {playlist.check_error && (
+                                            <StatusLabel tone="error" icon="alert">
+                                                Check failed
+                                            </StatusLabel>
+                                        )}
+                                    </div>
                                 </div>
                             </Link>
                         </li>

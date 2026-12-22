@@ -149,11 +149,14 @@ func TestPlaylistCheckReconcilesOrderedMembershipsWithoutDeletingTracks(t *testi
 	assertFixture(t, file, "removed audio fixture")
 	client.Post(checkURL, nil).AssertInertia("Playlists/Show").
 		AssertPropCount("memberships", 5).AssertProp("sync.pending_count", 1).AssertProp("sync.can_sync", false)
+	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.1.track_count", 5).
+		AssertPropMissing("playlists.1.memberships")
 	for _, status := range []string{"sync.unavailable_count", "sync.failed_count"} {
 		client.Post(checkURL, nil).AssertInertia("Playlists/Show").
 			AssertPropCount("memberships", 1).AssertProp(status, 1).AssertProp("sync.pending_count", 0).
 			AssertProp("sync.can_sync", false).AssertProp("sync.up_to_date", false)
 	}
+	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.1.track_count", 1)
 	for _, cmd := range processes.Ran() {
 		if slices.Contains(cmd.Args, "--cookies-from-browser") {
 			t.Fatal("the default check accessed cookies")

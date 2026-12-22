@@ -18,7 +18,7 @@ import (
 )
 
 func Index(r *web.Request) *web.Response {
-	playlists, err := model.Query[models.Playlist]().OrderByDesc("id").Get(r)
+	playlists, err := model.Query[models.Playlist]().WithCount("memberships").OrderByDesc("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}

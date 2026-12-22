@@ -17,6 +17,9 @@ type Playlist struct {
 	CheckError        *string    `json:"check_error"`
 	CreatedAt         *time.Time `json:"-"`
 	UpdatedAt         *time.Time `json:"-"`
+
+	Memberships      []PlaylistMembership `json:"memberships,omitzero" model:"has_many"`
+	MembershipsCount *int                 `json:"track_count,omitzero" model:"count"`
 }
 
 func (p Playlist) IsLocal() bool {
