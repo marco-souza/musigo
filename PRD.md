@@ -1,7 +1,8 @@
 # Musigo V1 PRD
 
 **Status:** V1 approved, including playlist management, the PWA, and the
-[player and queue redesign](#6-player-and-queue-redesign).
+[player and queue redesign](#6-player-and-queue-redesign) and the
+[frontend state refactor](#7-frontend-state-refactor).
 
 ## Goal
 
@@ -174,6 +175,36 @@ mode below changes it.
   the later copy and let playback advance to the inserted copy. Exit to the
   same library position with that track still playing, the edit intact, and
   no audio restart. Repeat on a narrow screen.
+
+## 7. Frontend state refactor
+
+Audit the entire React frontend, not just the player and playlist pages.
+Refactor where state ownership is unclear, transitions are coupled, or
+asynchronous work can outlive its owner. Leave simple local state alone.
+
+- Keep state in the closest component that owns it. Use props for nearby
+  consumers and local hooks or reducers for complex transitions and cleanup.
+  Keep dialog visibility, focus, and layout controls local. Do not add new
+  contexts or an app-wide store.
+- Keep context only for playback state and actions that genuinely need to
+  reach distant components across in-app navigation. Keep one audio element
+  and separate clock updates from consumers that only need the current track
+  or queue. Move playback transitions into a reducer and media lifecycles
+  into hooks without changing queue, seek, or retry behavior.
+- Keep Inertia props as the source of truth for server data. Keep playlist
+  polling, source replacement, and delete preview and retry workflows local.
+  Derive display state instead of storing copies. A preview response from a
+  closed dialog, a different playlist, or a superseded request must not
+  populate the active confirmation. A stale confirmation still requires a
+  fresh preview and explicit confirmation before moving any files.
+- Preserve existing V1 behavior and UI. Fix bugs exposed by the audit when
+  they violate an existing V1 requirement; keep unrelated fixes separate.
+
+Test playback transitions and bounded recovery, stale responses, and effect
+cleanup. In the browser, verify playback and queue edits across navigation,
+check and sync with retry, source replacement, and deletion with stale
+confirmation and retry after a partial Trash failure. Include keyboard and
+focus checks where the refactor touches those interactions.
 
 ## Design system
 

@@ -1,4 +1,4 @@
-import Icon from './Icon';
+import Icon from '@/components/Icon';
 
 const sizes = { thumbnail: 'size-12', cover: 'w-full', compact: 'size-8' };
 

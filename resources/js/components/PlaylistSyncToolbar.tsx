@@ -1,8 +1,8 @@
 import { Form, usePage } from '@inertiajs/react';
 import { useId } from 'react';
-import type { Playlist } from '../types/library';
-import PlaylistCheckStatus from './PlaylistCheckStatus';
-import StatusLabel from './StatusLabel';
+import PlaylistCheckStatus from '@/components/PlaylistCheckStatus';
+import StatusLabel from '@/components/StatusLabel';
+import type { Playlist } from '@/types/library';
 
 export interface PlaylistSync {
     checking: boolean;

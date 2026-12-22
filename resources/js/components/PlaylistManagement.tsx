@@ -1,23 +1,18 @@
-import { Form, router } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import type { Playlist } from '../types/library';
-import PlaylistURL from './PlaylistURL';
-
-interface Preview {
-    title: string;
-    files: { title: string; name: string }[];
-    confirmation: string;
-    problem: string;
-}
+import PlaylistURL from '@/components/PlaylistURL';
+import { useDeletePreview } from '@/hooks/useDeletePreview';
+import type { Playlist } from '@/types/library';
 
 export default function PlaylistManagement({ playlist, busy }: { playlist: Playlist; busy: boolean }) {
     const edit = useRef<HTMLDialogElement>(null);
     const remove = useRef<HTMLDialogElement>(null);
     const cancel = useRef<HTMLButtonElement>(null);
     const [editing, setEditing] = useState(false);
-    const [preview, setPreview] = useState<Preview>();
-    const [loading, setLoading] = useState(false);
-    const [notice, setNotice] = useState('');
+    const { result, review, dismiss } = useDeletePreview(playlist.id);
+    const loading = result?.status === 'loading';
+    const preview = result?.status === 'ready' ? result.preview : undefined;
+    const notice = result?.notice;
     const action = `/playlists/${playlist.id}`;
     const panel =
         'm-auto w-[min(32rem,calc(100%-2rem))] rounded-lg border border-line bg-surface p-4 text-ink backdrop:bg-black/70 sm:p-6';
@@ -26,18 +21,13 @@ export default function PlaylistManagement({ playlist, busy }: { playlist: Playl
         if (editing) edit.current?.showModal();
     }, [editing]);
 
-    function review(message = '') {
-        setNotice(message);
-        setPreview(undefined);
-        setLoading(true);
-        router.reload({
-            only: ['deletion', 'errors', 'sync'],
-            onSuccess: ({ props }) => setPreview(props.deletion as Preview),
-            onFinish: () => {
-                setLoading(false);
-                if (remove.current?.open) cancel.current?.focus();
-            },
-        });
+    useEffect(() => {
+        if (result?.status === 'ready' && remove.current?.open) cancel.current?.focus();
+    }, [result]);
+
+    function closeDelete() {
+        dismiss();
+        remove.current?.close();
     }
 
     return (
@@ -109,6 +99,7 @@ export default function PlaylistManagement({ playlist, busy }: { playlist: Playl
                         aria-labelledby="delete-title"
                         onCancel={(event) => {
                             if (processing) event.preventDefault();
+                            else dismiss();
                         }}
                     >
                         <h2 id="delete-title" className="text-base font-semibold wrap-anywhere">
@@ -159,7 +150,7 @@ export default function PlaylistManagement({ playlist, busy }: { playlist: Playl
                                 type="button"
                                 className="secondary-action"
                                 disabled={processing}
-                                onClick={() => remove.current?.close()}
+                                onClick={closeDelete}
                             >
                                 Cancel
                             </button>

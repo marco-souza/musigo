@@ -16,5 +16,15 @@
   fall back to permanent deletion, and keep user-visible failures retryable.
 - Use [DESIGN.md](DESIGN.md) for UI work. Keep the library first and make
   player and sync states accessible without depending on color alone.
+- Keep React state local to its owner. Pass nearby consumers props. Put
+  reusable React state and lifecycle adapters in `resources/js/hooks/`, and
+  put state transitions and request logic in `resources/js/services/`. Test
+  services without mounting React. Reserve context for playback shared across
+  pages, and keep clock updates separate from track and queue consumers. Keep
+  Inertia props authoritative for server data, and cancel or ignore requests
+  that outlive their owner.
+- Import frontend modules through `@/` (`resources/js/`) and stylesheets
+  through `@css/` (`resources/css/`), including from tests. Do not use
+  relative module imports.
 - Test changed behavior and mark backlog tasks complete only once verified.
   Keep editing and stem separation out of V1.

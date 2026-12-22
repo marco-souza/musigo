@@ -1,10 +1,10 @@
-import { Form, Head, usePoll } from '@inertiajs/react';
-import { useEffect } from 'react';
-import PlaylistHero from '../../components/PlaylistHero';
-import PlaylistManagement from '../../components/PlaylistManagement';
-import PlaylistSyncToolbar, { type PlaylistSync } from '../../components/PlaylistSyncToolbar';
-import TrackRow from '../../components/TrackRow';
-import type { Playlist, PlaylistMembership } from '../../types/library';
+import { Form, Head } from '@inertiajs/react';
+import PlaylistHero from '@/components/PlaylistHero';
+import PlaylistManagement from '@/components/PlaylistManagement';
+import PlaylistSyncToolbar, { type PlaylistSync } from '@/components/PlaylistSyncToolbar';
+import TrackRow from '@/components/TrackRow';
+import { usePlaylistPolling } from '@/hooks/usePlaylistPolling';
+import type { Playlist, PlaylistMembership } from '@/types/library';
 
 interface Props {
     playlist: Playlist;
@@ -19,11 +19,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
         track: track && { ...track, playlists: [source] },
     }));
     const queue = rows.map(({ track }) => track);
-    const { start, stop } = usePoll(1000, { only: ['playlist', 'memberships', 'sync'] }, { autoStart: false });
-    useEffect(() => {
-        if (sync.media_busy) start();
-        else stop();
-    }, [sync.media_busy, start, stop]);
+    usePlaylistPolling(playlist.id, sync.media_busy);
 
     return (
         <div className="grid gap-4 sm:gap-6">

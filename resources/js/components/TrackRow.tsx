@@ -1,9 +1,9 @@
 import { useCallback, useId, useRef, type ReactNode } from 'react';
-import type { Track } from '../types/library';
-import Artwork from './Artwork';
-import Icon from './Icon';
-import { usePlayback } from './Player';
-import StatusLabel from './StatusLabel';
+import Artwork from '@/components/Artwork';
+import Icon from '@/components/Icon';
+import StatusLabel from '@/components/StatusLabel';
+import { usePlayback } from '@/hooks/usePlayback';
+import type { Track } from '@/types/library';
 
 export default function TrackRow({
     track,

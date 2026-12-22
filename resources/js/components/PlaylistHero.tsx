@@ -1,8 +1,9 @@
 import { Link } from '@inertiajs/react';
-import type { Playlist, Track } from '../types/library';
-import Artwork from './Artwork';
-import Icon from './Icon';
-import { PlaybackTimeline, usePlayback } from './Player';
+import Artwork from '@/components/Artwork';
+import Icon from '@/components/Icon';
+import WaveformSeek from '@/components/WaveformSeek';
+import { usePlayback, usePlaylistTimeline } from '@/hooks/usePlayback';
+import type { Playlist, Track } from '@/types/library';
 
 export default function PlaylistHero({
     playlist,
@@ -64,7 +65,7 @@ export default function PlaylistHero({
                 {active ? (
                     <div className="grid min-w-0 gap-1">
                         <p className="truncate text-sm font-medium text-action">Current track: {active.title}</p>
-                        <PlaybackTimeline variant="playlist" />
+                        <PlaylistTimeline />
                     </div>
                 ) : (
                     <p className="text-muted">
@@ -83,4 +84,9 @@ export default function PlaylistHero({
             </div>
         </section>
     );
+}
+
+function PlaylistTimeline() {
+    const timeline = usePlaylistTimeline();
+    return <WaveformSeek variant="playlist" {...timeline} />;
 }

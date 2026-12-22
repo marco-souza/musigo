@@ -1,64 +1,13 @@
 import { Link } from '@inertiajs/react';
-import {
-    createContext,
-    Fragment,
-    useCallback,
-    useContext,
-    useEffect,
-    useId,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Playlist, Track } from '../types/library';
-import Artwork from './Artwork';
-import Icon, { type IconName } from './Icon';
-import {
-    advancePlayback,
-    enqueue,
-    queueFrom,
-    removeUpcoming,
-    selectEntry,
-    toggleShuffle,
-    type Queue,
-    type RepeatMode,
-} from './playbackQueue';
-import PlayerQueue from './PlayerQueue';
-import WaveformSeek, { canDecodeWaveform, formatTime, useWaveform } from './WaveformSeek';
-
-const nextRepeat = { Off: 'All', All: 'One', One: 'Off' } as const;
-
-const Playback = createContext<{
-    currentTrackId: number | undefined;
-    currentPlaylistId: number | undefined;
-    playFrom: (tracks: (Track | null | undefined)[], index: number, playlistId?: number) => void;
-    addToQueue: (track: Track, position: 'next' | 'end') => void;
-    playing: boolean;
-    toggle: () => void;
-} | null>(null);
-
-// Only the timelines subscribe to the audio clock; track rows use Playback.
-const Timeline = createContext<{
-    selected: boolean;
-    elapsed: number;
-    duration: number;
-    waveform: string | null | undefined;
-    onSeek: (seconds: number) => void;
-} | null>(null);
-
-export function PlaybackTimeline({ variant }: { variant: 'playlist' | 'dock' }) {
-    const timeline = useContext(Timeline);
-    if (!timeline) throw new Error('Timeline requires the library layout.');
-    return <WaveformSeek variant={variant} {...timeline} />;
-}
-
-export function usePlayback() {
-    const playback = useContext(Playback);
-    if (!playback) throw new Error('Playback requires the library layout.');
-    return playback;
-}
+import Artwork from '@/components/Artwork';
+import Icon, { type IconName } from '@/components/Icon';
+import PlayerQueue from '@/components/PlayerQueue';
+import WaveformSeek, { formatTime } from '@/components/WaveformSeek';
+import { PlaybackContext, TimelineContext } from '@/hooks/usePlayback';
+import { usePlaybackController } from '@/hooks/usePlaybackController';
+import type { Playlist } from '@/types/library';
 
 export default function Player({
     navigation,
@@ -72,30 +21,34 @@ export default function Player({
     const fullScreenButton = useRef<HTMLButtonElement>(null);
     const restoreView = useRef<{ scrollTop: number; opener: HTMLElement | null; fromQueue: boolean } | null>(null);
     const [expanded, setExpanded] = useState(false);
-    const audioRef = useRef<HTMLAudioElement>(null);
     const queueButton = useRef<HTMLButtonElement>(null);
     const queueId = useId();
-    const sequence = useRef(0);
-    const attempt = useRef(0);
-    // Keep failures until a track completes or the user explicitly starts playback again.
-    const failed = useRef(new Set<number>());
-    const [repeat, setRepeat] = useState<RepeatMode>('Off');
-    const [queue, setQueue] = useState<Queue>({ entries: [], index: -1 });
-    // Media events and click handlers act on the latest queue, before React paints it.
-    const queueRef = useRef(queue);
     const [open, setOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const collapsed = sidebarCollapsed && !open;
-    const [notice, setNotice] = useState({ count: 0, message: '' });
-    const [playing, setPlaying] = useState(false);
-    const [finished, setFinished] = useState(false);
-    const [elapsed, setElapsed] = useState(0);
-    const [duration, setDuration] = useState(0);
-    const [waveformSource, setWaveformSource] = useState<{ url: string } | null>(null);
-    const [error, setError] = useState('');
-    const [volume, setVolume] = useState(100);
-    const [muted, setMuted] = useState(false);
-    const current = queue.index < 0 ? undefined : queue.entries[queue.index];
+    const {
+        audio,
+        queue,
+        repeat,
+        notice,
+        playFrom,
+        addToQueue,
+        toggle,
+        playQueued,
+        removeQueued,
+        previous,
+        next,
+        cycleRepeat,
+        shuffle,
+    } = usePlaybackController();
+    const {
+        error,
+        status,
+        level: { volume, muted },
+    } = audio;
+    const playing = status === 'playing';
+    const finished = status === 'finished';
+    const current = queue.entries[queue.index];
     const shuffled = queue.originalUpcoming !== undefined;
     const currentTrackId = current?.track.id;
     const currentPlaylistId = current?.playlistId;
@@ -104,95 +57,8 @@ export default function Player({
     const dockTrack = (current ?? upcoming[0])?.track;
     const playlists = dockTrack?.playlists ?? [];
     const sourcePlaylist = playlists[0];
-    const waveform = useWaveform(waveformSource);
-
-    const commit = useCallback((next: Queue) => {
-        queueRef.current = next;
-        setQueue(next);
-    }, []);
-
-    const announce = useCallback((message: string) => {
-        setNotice(({ count }) => ({ count: count + 1, message }));
-    }, []);
-
-    const start = useCallback((audio: HTMLAudioElement) => {
-        const request = ++attempt.current;
-        setError('');
-        void audio.play().catch((err: unknown) => {
-            if (request !== attempt.current || audio.error) return;
-            setError(
-                err instanceof DOMException && err.name === 'NotAllowedError'
-                    ? 'Playback was blocked. Press Play to resume.'
-                    : 'Could not play this track. Press Play to retry.',
-            );
-        });
-    }, []);
-
-    const playSelection = useCallback(
-        (next: Queue) => {
-            const audio = audioRef.current;
-            const entry = next.entries[next.index];
-            if (!audio || !entry) return;
-            commit(next);
-            setWaveformSource(null);
-            setElapsed(0);
-            setDuration(0);
-            setPlaying(false);
-            setFinished(false);
-            audio.src = `/tracks/${entry.track.id}/audio`;
-            audio.load();
-            start(audio);
-        },
-        [commit, start],
-    );
-
-    const select = useCallback(
-        (next: Queue, index: number) => {
-            if (!next.entries[index]) return;
-            failed.current.clear();
-            playSelection(selectEntry(next, index));
-        },
-        [playSelection],
-    );
-
-    const playFrom = useCallback(
-        (ordered: (Track | null | undefined)[], index: number, playlistId?: number) => {
-            const source = queueFrom(ordered, index, (track) => ({ key: ++sequence.current, track, playlistId }));
-            if (source) select(queueRef.current.originalUpcoming ? toggleShuffle(source) : source, source.index);
-        },
-        [select],
-    );
-
-    const addToQueue = useCallback(
-        (track: Track, position: 'next' | 'end') => {
-            if (!track.playable) return;
-            commit(enqueue(queueRef.current, { key: ++sequence.current, track }, position));
-            announce(position === 'next' ? `${track.title} will play next.` : `Added ${track.title} to the queue.`);
-        },
-        [announce, commit],
-    );
-
-    const toggle = useCallback(() => {
-        const audio = audioRef.current;
-        const latest = queueRef.current;
-        if (!audio) return;
-        if (latest.index < 0) {
-            select(latest, 0);
-            return;
-        }
-        if (!audio.paused && !audio.ended) {
-            attempt.current++;
-            audio.pause();
-            return;
-        }
-        failed.current.clear();
-        if (audio.error) {
-            setElapsed(0);
-            setDuration(0);
-            audio.load();
-        }
-        start(audio);
-    }, [select, start]);
+    const timeline = { selected: Boolean(current), ...audio.timeline };
+    const { duration } = timeline;
 
     const playback = useMemo(
         () => ({ currentTrackId, currentPlaylistId, playing, playFrom, addToQueue, toggle }),
@@ -262,49 +128,15 @@ export default function Player({
         void root.requestFullscreen?.()?.catch(() => {});
     }
 
-    const playQueued = useCallback(
+    const removeFromQueue = useCallback(
         (key: number) => {
-            const latest = queueRef.current;
-            const index = latest.entries.findIndex((entry) => entry.key === key);
-            if (index > latest.index) select(latest, index);
+            if (!removeQueued(key)) return;
+            setOpen(false);
+            exitFullScreen();
+            browseRef.current?.querySelector('main')?.focus({ preventScroll: true });
         },
-        [select],
+        [removeQueued, exitFullScreen],
     );
-
-    const removeQueued = useCallback(
-        (key: number) => {
-            const latest = queueRef.current;
-            const next = removeUpcoming(latest, key);
-            if (latest === next) return;
-            if (next.entries.length === 0) {
-                setOpen(false);
-                exitFullScreen();
-                browseRef.current?.querySelector('main')?.focus({ preventScroll: true });
-            }
-            commit(next);
-        },
-        [commit, exitFullScreen],
-    );
-
-    function advance(reason: 'ended' | 'next' | 'error') {
-        const audio = audioRef.current;
-        const latest = queueRef.current;
-        if (reason !== 'error') failed.current.clear();
-        const next = advancePlayback(latest, repeat, reason, failed.current);
-        if (!audio || !next) return false;
-        // Playing an ended element restarts it without reloading its waveform or source.
-        if (next === latest) start(audio);
-        else playSelection(next);
-        return true;
-    }
-
-    function seek(seconds: number) {
-        const audio = audioRef.current;
-        if (!audio || duration <= 0 || audio.error) return;
-        audio.currentTime = seconds;
-        setElapsed(audio.currentTime);
-        if (audio.currentTime < duration) setFinished(false);
-    }
 
     const layout = (
         <div
@@ -317,7 +149,7 @@ export default function Player({
                 }
             }}
         >
-            <Timeline.Provider value={{ selected: Boolean(current), elapsed, duration, waveform, onSeek: seek }}>
+            <TimelineContext.Provider value={timeline}>
                 {navigation({ collapsed, onToggle: toggleSidebar, onNavigate: exitForNavigation })}
                 <div className="relative col-start-1 row-start-2 min-w-0 bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
                     <div
@@ -379,51 +211,10 @@ export default function Player({
                         onClose={closeQueue}
                         onNavigate={exitForNavigation}
                         onPlay={playQueued}
-                        onRemove={removeQueued}
+                        onRemove={removeFromQueue}
                     />
                 )}
-                <audio
-                    ref={audioRef}
-                    hidden
-                    preload="metadata"
-                    onVolumeChange={({ currentTarget: audio }) => {
-                        setVolume(Math.round(audio.volume * 100));
-                        setMuted(audio.muted);
-                    }}
-                    onDurationChange={({ currentTarget: audio }) => {
-                        const length = Number.isFinite(audio.duration) ? audio.duration : 0;
-                        const url = audio.currentSrc;
-                        setDuration(length);
-                        // Queue edits and retries don't re-decode the current waveform.
-                        if (url && canDecodeWaveform(length)) setWaveformSource((source) => source ?? { url });
-                    }}
-                    onTimeUpdate={({ currentTarget: audio }) => setElapsed(audio.currentTime)}
-                    onPlay={({ currentTarget: audio }) => {
-                        setPlaying(!audio.paused);
-                        if (!audio.paused) setFinished(false);
-                    }}
-                    onPause={({ currentTarget: audio }) => setPlaying(!audio.paused)}
-                    onEnded={({ currentTarget: audio }) => {
-                        if (!audio.ended || audio.error) return;
-                        setPlaying(false);
-                        if (!advance('ended')) setFinished(true);
-                    }}
-                    onError={({ currentTarget: audio }) => {
-                        if (!audio.error) return;
-                        const latest = queueRef.current;
-                        const entry = latest.entries[latest.index];
-                        if (!entry) return;
-                        failed.current.add(entry.key);
-                        if (advance('error')) {
-                            announce(`Skipped ${entry.track.title}: could not play this track.`);
-                        } else {
-                            setDuration(0);
-                            setPlaying(false);
-                            setFinished(false);
-                            setError('Could not play this track. Press Play to retry.');
-                        }
-                    }}
-                />
+                <audio hidden preload="metadata" {...audio.element} />
                 <div role="status" className="sr-only">
                     <span key={notice.count}>{notice.message}</span>
                 </div>
@@ -513,7 +304,7 @@ export default function Player({
                                         aria-pressed={shuffled}
                                         title={shuffled ? 'Shuffle on' : 'Shuffle off'}
                                         data-active={shuffled || undefined}
-                                        onClick={() => commit(toggleShuffle(queueRef.current))}
+                                        onClick={shuffle}
                                         className="playback-action relative"
                                     >
                                         <Icon name="shuffle" className="size-5" />
@@ -528,10 +319,7 @@ export default function Player({
                                         label="Previous track"
                                         icon="previous"
                                         disabled={queue.index <= 0}
-                                        onClick={() => {
-                                            const latest = queueRef.current;
-                                            select(latest, latest.index - 1);
-                                        }}
+                                        onClick={previous}
                                     />
                                     <Control
                                         label={playing ? 'Pause' : 'Play'}
@@ -540,25 +328,20 @@ export default function Player({
                                         onClick={toggle}
                                         primary
                                     />
-                                    <Control
-                                        label="Next track"
-                                        icon="next"
-                                        disabled={!canGoNext}
-                                        onClick={() => advance('next')}
-                                    />
+                                    <Control label="Next track" icon="next" disabled={!canGoNext} onClick={next} />
                                     <button
                                         type="button"
                                         aria-label={`Repeat: ${repeat}`}
                                         title={`Repeat: ${repeat}`}
                                         data-active={repeat !== 'Off' || undefined}
-                                        onClick={() => setRepeat((mode) => nextRepeat[mode])}
+                                        onClick={cycleRepeat}
                                         className="playback-action flex-col gap-0 text-[0.625rem] leading-none"
                                     >
                                         <Icon name="repeat" className="size-4" />
                                         {repeat}
                                     </button>
                                 </div>
-                                <PlaybackTimeline variant="dock" />
+                                <WaveformSeek variant="dock" {...timeline} />
                             </div>
                             <div className="flex min-w-0 items-center justify-center gap-2 lg:justify-end">
                                 <button
@@ -566,10 +349,7 @@ export default function Player({
                                     aria-label="Mute"
                                     aria-pressed={muted}
                                     title={muted ? 'Unmute' : 'Mute'}
-                                    onClick={() => {
-                                        const audio = audioRef.current;
-                                        if (audio) audio.muted = !audio.muted;
-                                    }}
+                                    onClick={audio.toggleMute}
                                     className="playback-action"
                                 >
                                     <Icon name={muted ? 'muted' : 'volume'} className="size-5" />
@@ -581,14 +361,7 @@ export default function Player({
                                     min={0}
                                     max={100}
                                     value={volume}
-                                    onChange={(event) => {
-                                        const audio = audioRef.current;
-                                        if (audio) {
-                                            audio.volume = event.currentTarget.valueAsNumber / 100;
-                                            audio.muted = false;
-                                            setVolume(event.currentTarget.valueAsNumber);
-                                        }
-                                    }}
+                                    onChange={(event) => audio.changeVolume(event.currentTarget.valueAsNumber)}
                                     className={`h-9 w-24 min-w-0 cursor-pointer sm:h-8 ${muted ? 'accent-line' : 'accent-action'}`}
                                 />
                                 <button
@@ -609,11 +382,11 @@ export default function Player({
                         </div>
                     </div>
                 </section>
-            </Timeline.Provider>
+            </TimelineContext.Provider>
         </div>
     );
 
-    return <Playback.Provider value={playback}>{layout}</Playback.Provider>;
+    return <PlaybackContext.Provider value={playback}>{layout}</PlaybackContext.Provider>;
 }
 
 function PlaylistLink({

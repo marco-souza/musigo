@@ -1,5 +1,4 @@
 import { expect, test } from 'vite-plus/test';
-import type { Track } from '../types/library';
 import {
     advancePlayback,
     enqueue,
@@ -9,7 +8,8 @@ import {
     toggleShuffle,
     type Queue,
     type QueueEntry,
-} from './playbackQueue';
+} from '@/services/playbackQueue';
+import type { Track } from '@/types/library';
 
 function entry(key: number, id = key, playable = true): QueueEntry {
     return {

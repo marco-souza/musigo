@@ -1,8 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
-import EmptyState from '../../components/EmptyState';
-import TrackRow from '../../components/TrackRow';
-import type { Playlist, Track } from '../../types/library';
+import EmptyState from '@/components/EmptyState';
+import TrackRow from '@/components/TrackRow';
+import type { Playlist, Track } from '@/types/library';
 
 interface Props {
     tracks: Track[];

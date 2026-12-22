@@ -1,4 +1,4 @@
-import StatusLabel from './StatusLabel';
+import StatusLabel from '@/components/StatusLabel';
 
 const checkedAtFormat = new Intl.DateTimeFormat('en', {
     dateStyle: 'medium',

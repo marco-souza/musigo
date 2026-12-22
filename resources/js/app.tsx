@@ -1,6 +1,6 @@
-import '../css/app.css';
+import '@css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
-import LibraryLayout from './layouts/LibraryLayout';
+import LibraryLayout from '@/layouts/LibraryLayout';
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch((error) => {

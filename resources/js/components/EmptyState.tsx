@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Artwork from './Artwork';
+import Artwork from '@/components/Artwork';
 
 export default function EmptyState({
     title,

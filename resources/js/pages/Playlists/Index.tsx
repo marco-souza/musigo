@@ -1,10 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import Artwork from '../../components/Artwork';
-import EmptyState from '../../components/EmptyState';
-import Icon from '../../components/Icon';
-import PlaylistCheckStatus from '../../components/PlaylistCheckStatus';
-import StatusLabel from '../../components/StatusLabel';
-import type { Playlist } from '../../types/library';
+import Artwork from '@/components/Artwork';
+import EmptyState from '@/components/EmptyState';
+import Icon from '@/components/Icon';
+import PlaylistCheckStatus from '@/components/PlaylistCheckStatus';
+import StatusLabel from '@/components/StatusLabel';
+import type { Playlist } from '@/types/library';
 
 export default function Index({ playlists }: { playlists: Playlist[] }) {
     const addPlaylist = (

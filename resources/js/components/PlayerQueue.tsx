@@ -1,9 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { memo, useCallback, useRef } from 'react';
-import type { Playlist, Track } from '../types/library';
-import Artwork from './Artwork';
-import Icon from './Icon';
-import type { QueueEntry } from './playbackQueue';
+import Artwork from '@/components/Artwork';
+import Icon from '@/components/Icon';
+import type { QueueEntry } from '@/services/playbackQueue';
+import type { Playlist, Track } from '@/types/library';
 
 export default memo(function PlayerQueue({
     id,

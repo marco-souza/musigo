@@ -1,4 +1,4 @@
-import type { Track } from '../types/library';
+import type { Track } from '@/types/library';
 
 export type QueueEntry = { key: number; track: Track; playlistId?: number };
 // The prefix is playback history; the suffix is the displayed playback order.

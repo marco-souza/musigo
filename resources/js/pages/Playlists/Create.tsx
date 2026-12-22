@@ -1,6 +1,6 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import Icon from '../../components/Icon';
-import PlaylistURL from '../../components/PlaylistURL';
+import Icon from '@/components/Icon';
+import PlaylistURL from '@/components/PlaylistURL';
 
 export default function Create() {
     return (

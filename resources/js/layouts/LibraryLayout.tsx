@@ -1,8 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
-import Icon from '../components/Icon';
-import Player from '../components/Player';
-import type { Playlist } from '../types/library';
+import Icon from '@/components/Icon';
+import Player from '@/components/Player';
+import type { Playlist } from '@/types/library';
 
 export default function LibraryLayout({ children }: { children: ReactNode }) {
     const { component, props } = usePage<{ playlist?: Playlist }>();
