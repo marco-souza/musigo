@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"go.laravel.com/db"
-	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/models"
@@ -26,20 +25,22 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 	addMembership(client, youtube, first, 1)
 	addMembership(client, youtube, client.Create(factories.Track), 2)
 	client.GetRoute("playlists.show", &youtube).AssertInertia("Playlists/Show").AssertPropMissing("libraryTracks")
-	client.GetRoute("playlists.local.create").AssertInertia("Playlists/Create").AssertProp("local", true)
-	client.From("/playlists/local/create").Post("/playlists/local", url.Values{"title": {"   "}}).AssertInvalid("title")
-	page := client.Post("/playlists/local", url.Values{"title": {"  Favorites  "}}).AssertInertia("Playlists/Show").
-		AssertProp("playlist.title", "Favorites").AssertProp("playlist.youtube_playlist_id", nil).
+	client.From("/").Post("/playlists/local", url.Values{"title": {"   "}}).
+		AssertRedirectBackWithErrors("title").AssertInertia("Playlists/Index").
+		AssertProp("errors.title", "Enter a playlist name.")
+	page := client.Post("/playlists/local", url.Values{"title": {"  Favorites  "}}).
+		AssertRedirect("/").AssertInertia("Playlists/Index").
+		AssertFlash("playlist_notice", "Local playlist created.").
+		AssertProp("playlists.0.title", "Favorites").AssertProp("playlists.0.youtube_playlist_id", nil).
+		AssertProp("playlists.0.track_count", 0)
+	local := client.Find[models.Playlist](page.Prop[int64]("playlists.0.id"))
+	client.GetRoute("playlists.show", &local).AssertInertia("Playlists/Show").
 		AssertPropMissing("sync").AssertPropCount("memberships", 0).
 		AssertPropCount("libraryTracks", 3).
 		AssertProp("libraryTracks.0.id", missing.ID).AssertProp("libraryTracks.0.playable", false).
 		AssertProp("libraryTracks.1.id", second.ID).AssertProp("libraryTracks.1.playable", true).
 		AssertProp("libraryTracks.2.id", first.ID)
-	local, err := model.Find[models.Playlist](client.Context(), page.Prop[int64]("playlist.id"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	client.Post("/playlists/local", url.Values{"title": {"More"}}).AssertInertia("Playlists/Show")
+	client.Post("/playlists/local", url.Values{"title": {"More"}}).AssertInertia("Playlists/Index")
 	client.Get("/").AssertInertia("Playlists/Index").AssertPropCount("playlists", 3).
 		AssertProp("playlists.1.track_count", 0).AssertProp("playlists.2.track_count", 2)
 

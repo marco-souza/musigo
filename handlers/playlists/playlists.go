@@ -30,11 +30,13 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Create(r *web.Request) *web.Response {
-	return inertia.Render("Playlists/Create", inertia.Props{"local": false})
+	inertia.Flash(r, "playlist_form", "youtube")
+	return web.Redirect("/")
 }
 
 func CreateLocal(r *web.Request) *web.Response {
-	return inertia.Render("Playlists/Create", inertia.Props{"local": true})
+	inertia.Flash(r, "playlist_form", "local")
+	return web.Redirect("/")
 }
 
 type LocalPlaylistName struct {
@@ -54,7 +56,8 @@ func StoreLocal(r *web.Request) *web.Response {
 	if err := model.Create(r, &playlist); err != nil {
 		return web.Fail(err)
 	}
-	return web.RedirectRoute("playlists.show", &playlist)
+	inertia.Flash(r, "playlist_notice", "Local playlist created.")
+	return web.Redirect("/")
 }
 
 type PlaylistSource struct {
@@ -85,7 +88,7 @@ func Store(r *web.Request) *web.Response {
 		return failure
 	}
 
-	playlist, _, err := model.FirstOrCreate[models.Playlist](r,
+	_, created, err := model.FirstOrCreate[models.Playlist](r,
 		db.Values{"youtube_playlist_id": id},
 		db.Values{"title": "YouTube playlist · " + id},
 	)
@@ -93,7 +96,12 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.RedirectRoute("playlists.show", &playlist)
+	notice := "YouTube playlist added."
+	if !created {
+		notice = "That YouTube playlist is already saved."
+	}
+	inertia.Flash(r, "playlist_notice", notice)
+	return web.Redirect("/")
 }
 
 func Show(r *web.Request) *web.Response {

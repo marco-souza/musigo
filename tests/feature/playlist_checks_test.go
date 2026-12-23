@@ -32,12 +32,13 @@ func TestPlaylistCheckIsExplicitAndUsesOnlyTheSavedID(t *testing.T) {
 	}))
 
 	page := client.Post("/playlists", url.Values{"url": {"https://music.youtube.com/watch?list=" + playlistID + "&v=12345678901"}}).
-		AssertInertia("Playlists/Show").AssertProp("sync.up_to_date", false).AssertProp("sync.can_sync", false)
-	playlist := client.Find[models.Playlist](page.Prop[int64]("playlist.id"))
-	client.Post("/playlists", url.Values{"url": {"https://youtube.com/playlist?list=" + playlistID}}).AssertRedirectToRoute("playlists.show", &playlist)
+		AssertInertia("Playlists/Index")
+	playlist := client.Find[models.Playlist](page.Prop[int64]("playlists.0.id"))
+	client.Post("/playlists", url.Values{"url": {"https://youtube.com/playlist?list=" + playlistID}}).AssertRedirect("/")
 	client.Get("/").AssertOK()
 	client.GetRoute("library.index").AssertOK()
 	client.GetRoute("playlists.show", &playlist).AssertInertia("Playlists/Show").
+		AssertProp("sync.up_to_date", false).AssertProp("sync.can_sync", false).
 		ReloadOnly("playlist", "memberships", "sync").AssertProp("sync.checking", false)
 	client.GetRoute("playlists.checks.store", &playlist).AssertMethodNotAllowed()
 	client.Post("/playlists/99999/checks", nil).AssertNotFound()

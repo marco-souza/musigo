@@ -36,7 +36,15 @@ func TestPlaylistHomeShowsSavedPlaylistsAndTheirLastCheck(t *testing.T) {
 		AssertProp("playlists.0.last_checked_at", checked.LastCheckedAt).
 		AssertProp("playlists.1.id", unchecked.ID).
 		AssertProp("playlists.1.last_checked_at", nil)
-	client.GetRoute("playlists.create").AssertOK().AssertInertia("Playlists/Create")
+}
+
+func TestPlaylistCreationLinksOpenTheCorrespondingDialogOnPlaylists(t *testing.T) {
+	client := tests.New(t)
+	for route, kind := range map[string]string{"playlists.create": "youtube", "playlists.local.create": "local"} {
+		client.GetRoute(route).AssertRedirect("/").
+			AssertInertia("Playlists/Index").AssertFlash("playlist_form", kind)
+	}
+	client.Get("/").AssertInertia("Playlists/Index").AssertFlashMissing("playlist_form")
 }
 
 func TestPlaylistArtworkUsesFirstCachedCoverInSourceOrder(t *testing.T) {
@@ -122,17 +130,17 @@ func TestAddPlaylistRejectsInvalidURLsAndKeepsInlineErrorAndInput(t *testing.T) 
 	}
 	for name, rawURL := range invalid {
 		t.Run(name, func(t *testing.T) {
-			client.From("/playlists/create").Post("/playlists", url.Values{"url": {rawURL}}).
+			client.From("/").Post("/playlists", url.Values{"url": {rawURL}}).
 				AssertRedirectBackWithErrors("url").
 				AssertSessionHasInput("url", rawURL).
-				AssertInertia("Playlists/Create").
+				AssertInertia("Playlists/Index").
 				AssertProp("errors.url", "Enter a valid YouTube playlist URL.")
 		})
 	}
 
-	client.From("/playlists/create").Post("/playlists", url.Values{"url": {""}}).
+	client.From("/").Post("/playlists", url.Values{"url": {""}}).
 		AssertRedirectBackWithErrors("url").
-		AssertInertia("Playlists/Create").
+		AssertInertia("Playlists/Index").
 		AssertProp("errors.url", "Enter a YouTube playlist URL.")
 	client.AssertDatabaseEmpty("playlists")
 	http.AssertNothingSent()
@@ -145,22 +153,23 @@ func TestAddingEquivalentURLsSavesOneUncheckedPlaylistWithoutFetching(t *testing
 	processes := processtest.New(client)
 
 	page := client.Post("/playlists", url.Values{"url": {"https://www.youtube.com/playlist?list=" + playlistID + "&si=share"}}).
-		AssertOK().AssertInertia("Playlists/Show").
-		AssertProp("playlist.youtube_playlist_id", playlistID).
-		AssertProp("playlist.title", "YouTube playlist · "+playlistID).
-		AssertProp("playlist.artwork_url", nil).
-		AssertProp("playlist.last_checked_at", nil).
-		AssertProp("memberships", []models.PlaylistMembership{})
-	playlist := client.Find[models.Playlist](page.Prop[int64]("playlist.id"))
-	page.AssertRedirectToRoute("playlists.show", &playlist)
+		AssertRedirect("/").AssertInertia("Playlists/Index").
+		AssertFlash("playlist_notice", "YouTube playlist added.").
+		AssertPropCount("playlists", 1).
+		AssertProp("playlists.0.youtube_playlist_id", playlistID).
+		AssertProp("playlists.0.title", "YouTube playlist · "+playlistID).
+		AssertProp("playlists.0.artwork_url", nil).
+		AssertProp("playlists.0.last_checked_at", nil).
+		AssertProp("playlists.0.track_count", 0)
+	id := page.Prop[int64]("playlists.0.id")
 
 	for _, equivalent := range []string{
 		"https://m.youtube.com/watch?v=abcdefghijk&list=" + playlistID + "&index=2",
 		"http://YOUTUBE.COM/playlist?list=" + strings.Replace(playlistID, "_", "%5F", 1) + "#share",
 	} {
 		client.Post("/playlists", url.Values{"url": {equivalent}}).
-			AssertRedirectToRoute("playlists.show", &playlist).
-			AssertInertia("Playlists/Show").AssertProp("playlist.id", playlist.ID)
+			AssertRedirect("/").AssertInertia("Playlists/Index").
+			AssertFlash("playlist_notice", "That YouTube playlist is already saved.").AssertProp("playlists.0.id", id)
 	}
 
 	client.AssertDatabaseCount("playlists", 1)
@@ -169,7 +178,7 @@ func TestAddingEquivalentURLsSavesOneUncheckedPlaylistWithoutFetching(t *testing
 		t.Fatalf("expected SQLite to reject duplicate playlist ID: %v", err)
 	}
 
-	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.0.id", playlist.ID)
+	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.0.id", id)
 	client.Get("/playlists/not-an-id").AssertNotFound()
 	http.AssertNothingSent()
 	processes.AssertNothingRan()

@@ -461,7 +461,10 @@ layouts, with Musigo’s colors and outlined controls.
 
 - **Playlists** (`/`): Replace the two row-level creation links with one
   **+ Add playlist** dropdown. **Add YouTube playlist** and **Create local
-  playlist** open the existing URL and name forms respectively.
+  playlist** open the URL and name forms in dialogs over Playlists. Keep
+  input and show validation errors in the dialog. Cancel or Escape closes
+  it without saving. A successful save closes the dialog, refreshes the
+  cards on Playlists, and leaves playback unchanged.
 - **YouTube playlist:** Move **Check for updates** (or **Retry check**) and
   **Sync** from below the hero to the topbar, in that order. Preserve the
   [sync rules](#2-check-updates--sync-new-tracks), pending count, and disabled

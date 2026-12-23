@@ -68,9 +68,11 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   playlist order or the music-note tile. Browsing never fetches art from
   YouTube.
 - **Add playlist:** Open one dropdown from the Playlists topbar for **Add
-  YouTube playlist** and **Create local playlist**. In the YouTube form, use
-  one labeled URL field. Keep errors inline and preserve the entered URL
-  after validation fails. Adding does not check YouTube.
+  YouTube playlist** and **Create local playlist**. Open the selected form
+  in a dialog and focus its URL or name field. Keep validation errors inline
+  without clearing input. Cancel, Escape, and a successful save return
+  focus to **Add playlist**. Saving refreshes the cards in place and does
+  not check YouTube.
 - **Playlist detail:** Lead with a hero: title, a round outlined Play control,
   and large square artwork. Place the artwork beside the title on desktop and
   stack the composition on narrow screens. Put ordered tracks beneath it in

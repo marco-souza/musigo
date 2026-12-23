@@ -101,7 +101,8 @@ The signed-in path has not been verified end to end.
 ## Use Musigo
 
 1. In **Playlists**, open **Add playlist → Add YouTube playlist** and paste a
-   YouTube playlist URL. Saving it does not check YouTube.
+   YouTube playlist URL. Saving closes the dialog and adds the card to
+   **Playlists** without checking YouTube.
 2. Open the playlist and select **Check for updates** in the topbar. Select **Sync** when
    there are new tracks, or **Retry** next to a failed track. Checks and
    downloads run one at a time in the app process while you browse. If the
@@ -161,8 +162,8 @@ idle queue or replay the last track.
 ## Manage playlists
 
 **Playlists** has separate rows for local and YouTube playlists. Choose
-**Add playlist → Create local playlist**. In the new playlist, open
-**Add tracks** to search and select playable tracks from the Library.
+**Add playlist → Create local playlist**. After saving, open the new card
+and choose **Add tracks** to search and select playable tracks from the Library.
 Selections persist as you search and append in selection order, without
 duplicates. You can also choose **Add to playlist** from a track's three-dot
 menu in **Local library**. Removing a track from its playlist

@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import Artwork from '@/components/Artwork';
 import PlaylistCheckStatus from '@/components/PlaylistCheckStatus';
 import PlaylistTrackCount from '@/components/PlaylistTrackCount';
@@ -8,10 +8,16 @@ import type { Playlist } from '@/types/library';
 type PlaylistCard = Playlist & { track_count: number };
 
 export default function Index({ playlists }: { playlists: PlaylistCard[] }) {
+    const notice = usePage().flash.playlist_notice;
     return (
         <div className="grid min-w-0 gap-6">
             <Head title="Playlists · Musigo" />
-            <h1 className="text-2xl font-semibold">Playlists</h1>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="text-2xl font-semibold">Playlists</h1>
+                <span role="status" className="text-success">
+                    {typeof notice === 'string' && notice}
+                </span>
+            </div>
             <PlaylistRow
                 title="Local playlists"
                 playlists={playlists.filter((p) => p.youtube_playlist_id === null)}

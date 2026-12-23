@@ -129,8 +129,8 @@
         }
     }
 
-    .playlist-create-link {
-        @apply flex min-h-11 items-center rounded px-3 hover:bg-raised focus-visible:-outline-offset-2;
+    .playlist-create-option {
+        @apply flex min-h-11 w-full items-center rounded px-3 text-start hover:bg-raised focus-visible:-outline-offset-2;
     }
 
     .library-nav-link {

@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
-import { useId, useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import AddPlaylistTracks from '@/components/AddPlaylistTracks';
+import CreatePlaylistAction from '@/components/CreatePlaylistAction';
 import Icon from '@/components/Icon';
 import OmniSearch from '@/components/OmniSearch';
 import Player from '@/components/Player';
@@ -10,7 +11,6 @@ import type { Playlist, PlaylistMembership, Track } from '@/types/library';
 export default function LibraryLayout({ children }: { children: ReactNode }) {
     const { component, props, url } = usePage<{
         playlist?: Playlist;
-        local?: boolean;
         sync?: PlaylistSync;
         memberships?: PlaylistMembership[];
         libraryTracks?: Track[];
@@ -43,7 +43,6 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
             'Library/Index': 'page=library',
         }[component] ?? '';
     const current = {
-        'Playlists/Create': props.local ? 'Create local playlist' : 'Add YouTube playlist',
         'Playlists/Show': props.playlist?.title,
         'Library/Index': 'Local library',
     }[component];
@@ -149,34 +148,5 @@ function HomeLink({ onNavigate, className }: { onNavigate: () => void; className
             <Icon name="waveform" className="size-5 text-action" />
             <span>Musigo</span>
         </Link>
-    );
-}
-
-function CreatePlaylistAction() {
-    const id = useId();
-    const menu = useRef<HTMLDivElement>(null);
-    return (
-        <>
-            <button type="button" popoverTarget={id} className="primary-action min-h-11 lg:min-h-10 lg:rounded-full">
-                <Icon name="plus" />
-                Add playlist
-            </button>
-            <div ref={menu} id={id} popover="auto" className="action-popover">
-                <Link
-                    href="/playlists/create"
-                    onStart={() => menu.current?.hidePopover()}
-                    className="playlist-create-link"
-                >
-                    Add YouTube playlist
-                </Link>
-                <Link
-                    href="/playlists/local/create"
-                    onStart={() => menu.current?.hidePopover()}
-                    className="playlist-create-link"
-                >
-                    Create local playlist
-                </Link>
-            </div>
-        </>
     );
 }

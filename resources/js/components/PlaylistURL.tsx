@@ -15,7 +15,7 @@ export default function PlaylistURL({ source, error }: { source?: string; error?
                 required
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? 'playlist-url-error playlist-help' : 'playlist-help'}
-                className="min-h-10 w-full min-w-0 rounded-lg border border-line bg-canvas px-3 placeholder:text-muted aria-invalid:border-error"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-line bg-canvas px-3 text-base placeholder:text-muted aria-invalid:border-error sm:text-sm"
             />
             {error && (
                 <p id="playlist-url-error" role="alert" className="text-error">
