@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import { memo, useCallback, useRef } from 'react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
-import { useQueueReorder } from '@/hooks/useQueueReorder';
+import { useReorder } from '@/hooks/useReorder';
 import type { QueueEntry } from '@/services/playbackQueue';
 import type { Playlist, Track } from '@/types/library';
 
@@ -31,7 +31,7 @@ export default memo(function PlayerQueue({
     onMove: (key: number, to: number) => void;
     onRemove: (key: number) => void;
 }) {
-    const { scroller, startDrag, cancelDrag, dragged, move } = useQueueReorder(upcoming, open, onMove);
+    const reorder = useReorder(upcoming, open, (from, to) => onMove(upcoming[from].key, to));
     const closeButton = useRef<HTMLButtonElement>(null);
     const focusClose = useCallback((button: HTMLButtonElement | null) => {
         closeButton.current = button;
@@ -47,7 +47,7 @@ export default memo(function PlayerQueue({
             onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                     event.preventDefault();
-                    if (!cancelDrag()) onClose();
+                    onClose();
                 }
             }}
         >
@@ -80,7 +80,7 @@ export default memo(function PlayerQueue({
                         </button>
                     </div>
                     <div
-                        ref={scroller}
+                        data-reorder-scroll
                         className="grid grid-cols-1 gap-3 overflow-y-auto overscroll-contain scroll-py-2 px-4 pt-1 pb-3 sm:px-8 lg:px-4"
                     >
                         <div className="grid grid-cols-1 gap-1">
@@ -104,33 +104,20 @@ export default memo(function PlayerQueue({
                             {upcoming.length === 0 ? (
                                 <p className="text-muted">No tracks up next.</p>
                             ) : (
-                                <ol className="divide-y divide-line/30">
+                                <ol ref={reorder.list} className="divide-y divide-line/30">
                                     {upcoming.map(({ key, track }, index) => (
                                         <li
                                             key={key}
-                                            data-index={index}
-                                            className="queue-entry flex items-center gap-2 py-1 select-none"
-                                            onPointerDown={(event) => startDrag(event, index)}
-                                            onDragStart={(event) => event.preventDefault()}
+                                            {...reorder.rowProps(index)}
+                                            className="flex items-center gap-2 py-1 select-none"
                                         >
                                             <button
                                                 type="button"
                                                 aria-label={`Play ${track.title} now`}
-                                                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                                                aria-description="Drag or use Alt plus Up or Down to reorder."
+                                                data-reorder-focus
+                                                {...reorder.controls(index)}
                                                 className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-raised"
-                                                onKeyDown={(event) => {
-                                                    if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key))
-                                                        return;
-                                                    event.preventDefault();
-                                                    move(
-                                                        index,
-                                                        index + (event.key === 'ArrowUp' ? -1 : 1),
-                                                        event.currentTarget,
-                                                    );
-                                                }}
-                                                onClick={(event) => {
-                                                    if (event.detail && dragged.current) return;
+                                                onClick={() => {
                                                     closeButton.current?.focus();
                                                     onPlay(key);
                                                 }}

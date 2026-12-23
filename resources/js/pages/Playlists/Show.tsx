@@ -1,10 +1,12 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 import PlaylistLibrary from '@/components/PlaylistLibrary';
 import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncToolbar, { type PlaylistSync } from '@/components/PlaylistSyncToolbar';
 import TrackRow from '@/components/TrackRow';
 import { usePlaylistPolling } from '@/hooks/usePlaylistPolling';
+import { useReorder } from '@/hooks/useReorder';
 import type { Playlist, PlaylistMembership, Track } from '@/types/library';
 
 interface Props {
@@ -22,6 +24,22 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
     }));
     const queue = rows.map(({ track }) => track);
     usePlaylistPolling(playlist.id, sync?.media_busy ?? false);
+    const order = useForm();
+    const [notice, setNotice] = useState('');
+    const reorder = useReorder(memberships, !order.processing && !sync?.media_busy, (from, to) => {
+        const { id, track, position } = memberships[from];
+        if (!track) return;
+        order.transform(() => ({
+            membership_id: id,
+            track_id: track.id,
+            from: position,
+            to: memberships[to].position,
+        }));
+        order.patch(`/playlists/${playlist.id}/order`, {
+            preserveScroll: true,
+            onSuccess: () => setNotice(`Moved ${track.title} to position ${to + 1} of ${memberships.length}.`),
+        });
+    });
 
     return (
         <div className="grid gap-4 sm:gap-6">
@@ -43,6 +61,14 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
                     </h2>
                     <PlaylistManagement key={playlist.id} playlist={playlist} busy={sync?.media_busy ?? false} />
                 </div>
+                <p role="status" className="sr-only">
+                    {order.processing ? 'Saving track order…' : order.wasSuccessful && notice}
+                </p>
+                {order.hasErrors && (
+                    <p className="text-error" role="alert">
+                        {Object.values(order.errors).join(' ')}
+                    </p>
+                )}
                 {memberships.length === 0 ? (
                     <p className="text-muted">
                         {!sync || playlist.last_checked_at
@@ -50,9 +76,18 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
                             : 'Tracks appear after the first successful check.'}
                     </p>
                 ) : (
-                    <ol className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8">
+                    <ol
+                        ref={reorder.list}
+                        className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8"
+                    >
                         {rows.map(({ id, track, source_unavailable }, index) => (
-                            <li key={id} data-track-id={track?.id} tabIndex={-1}>
+                            <li
+                                key={id}
+                                data-track-id={track?.id}
+                                tabIndex={reorder.movable ? 0 : -1}
+                                {...reorder.rowProps(index)}
+                                {...reorder.controls(index)}
+                            >
                                 {track ? (
                                     <TrackRow
                                         track={track}

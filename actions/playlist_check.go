@@ -27,7 +27,7 @@ func CheckPlaylist(ctx context.Context, playlist models.Playlist) error {
 
 	writeCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	if err := reconcilePlaylist(writeCtx, playlist.ID, source); err != nil {
+	if err := reconcilePlaylist(writeCtx, playlist, source); err != nil {
 		if recordErr := recordCheckError(ctx, playlist.ID, "Could not save the playlist update. Retry the check."); recordErr != nil {
 			return recordErr
 		}
@@ -46,7 +46,8 @@ func recordCheckError(ctx context.Context, playlistID int64, message string) err
 	return nil
 }
 
-func reconcilePlaylist(ctx context.Context, playlistID int64, source media.Playlist) error {
+func reconcilePlaylist(ctx context.Context, playlist models.Playlist, source media.Playlist) error {
+	playlistID := playlist.ID
 	titles := make(map[string]string)
 	for _, entry := range source.Entries {
 		if titles[entry.VideoID] == "" && entry.Title != "" {
@@ -55,6 +56,15 @@ func reconcilePlaylist(ctx context.Context, playlistID int64, source media.Playl
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
+		if playlist.ManualOrder {
+			previous, err := db.Select[string](ctx, `select t.youtube_video_id from playlist_memberships m
+				join tracks t on t.id = m.track_id where m.playlist_id = ? order by m.position`, playlistID)
+			if err != nil {
+				return err
+			}
+			source.Entries = keepPlaylistOrder(previous, source.Entries)
+		}
+
 		trackIDs := make(map[string]int64)
 		positions := make([]db.Values, 0, len(source.Entries))
 		for i, entry := range source.Entries {
@@ -86,6 +96,30 @@ func reconcilePlaylist(ctx context.Context, playlistID int64, source media.Playl
 		})
 		return err
 	})
+}
+
+// Match each saved occurrence to one fresh entry, then append unmatched entries in source order.
+func keepPlaylistOrder(previous []string, entries []media.Entry) []media.Entry {
+	indices := make(map[string][]int)
+	for i, entry := range entries {
+		indices[entry.VideoID] = append(indices[entry.VideoID], i)
+	}
+	ordered := make([]media.Entry, 0, len(entries))
+	used := make([]bool, len(entries))
+	for _, id := range previous {
+		if remaining := indices[id]; len(remaining) > 0 {
+			i := remaining[0]
+			ordered = append(ordered, entries[i])
+			used[i] = true
+			indices[id] = remaining[1:]
+		}
+	}
+	for i, entry := range entries {
+		if !used[i] {
+			ordered = append(ordered, entry)
+		}
+	}
+	return ordered
 }
 
 func reconcileTrack(ctx context.Context, videoID, title string) (models.Track, error) {

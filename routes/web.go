@@ -27,6 +27,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/playlists/local", playlists.StoreLocal).Name("playlists.local.store")
 	route.Get("/playlists/{playlist}", playlists.Show).Name("playlists.show")
 	route.Patch("/playlists/{playlist}", playlists.Update).Name("playlists.update")
+	route.Patch("/playlists/{playlist}/order", playlists.UpdateOrder).Name("playlists.order.update")
 	route.Delete("/playlists/{playlist}", playlists.Destroy).Name("playlists.destroy")
 	route.Post("/playlists/{playlist}/checks", playlistchecks.Store).Name("playlists.checks.store")
 	route.Post("/playlists/{playlist}/downloads", downloads.Store).Name("playlists.downloads.store")

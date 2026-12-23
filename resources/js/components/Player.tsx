@@ -160,7 +160,7 @@ export default function Player({
                         ref={browseRef}
                         scroll-region=""
                         inert={expanded}
-                        className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain scroll-py-2${expanded ? ' invisible' : ''}`}
+                        className={`relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain scroll-py-2${expanded ? ' invisible' : ''}`}
                     >
                         {children}
                     </div>

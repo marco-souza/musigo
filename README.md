@@ -164,8 +164,15 @@ idle queue or replay the last track.
 **Create local playlist**, then scroll below its tracks to **Add from
 library**. Select **Add** beside a playable track. You can also choose
 **Add to playlist** from a track's three-dot menu in **Local library**.
-Tracks play in the order added, with no duplicates. Removing a track from
-its playlist does not remove the download.
+New tracks append without duplicates. Removing a track from its playlist
+does not remove the download.
+
+Drag a track in a local or YouTube playlist (hold first on touch), or focus
+its row and press **Alt+↑/↓**. Escape cancels a drag. Musigo saves the order
+for the next time you play the playlist, without changing the current queue
+or YouTube. After the first move, checks keep the remaining tracks in your
+order and append new tracks in YouTube order. Replacing the source resets
+this preference.
 
 - **Edit source** on a YouTube playlist replaces the link and resets the
   track list, title, artwork, and check status. Check the new source when

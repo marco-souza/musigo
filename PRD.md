@@ -5,7 +5,8 @@
 [frontend state refactor](#7-frontend-state-refactor), and
 [media keys](#8-media-keys). Approved post-V1 features include
 [local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
-[queue reordering](#11-queue-reordering), and [omni search](#12-omni-search).
+[queue reordering](#11-queue-reordering), [omni search](#12-omni-search), and
+[playlist reordering](#13-playlist-reordering).
 
 ## Goal
 
@@ -418,6 +419,19 @@ changes what comes first, never where Musigo looks.
 - With internet disconnected and the local server running, test keyboard and
   pointer use with both sidebar widths, Queue open, and touch at 320 px.
   Check focus, scrolling, and uninterrupted playback through selection.
+
+## 13. Playlist reordering
+
+- Reuse Queue’s drag, touch hold, drop indicators, cancellation, and Alt+↑/↓
+  controls on the Tracks list of local and YouTube playlists. Move one
+  occurrence at a time, keep controls usable, and announce the new position.
+- Save the order in Musigo for the next playback. Never change YouTube, the
+  current playback queue, other playlists, or downloaded files. Local additions
+  append as before. Do not reorder the Library or Add from library.
+- YouTube playlists follow source order until manually reordered. Subsequent
+  checks retain surviving occurrences in saved order and append new occurrences
+  in source order. Replacing the source resets manual ordering. These rules
+  supersede the earlier source-order and order-added requirements.
 
 ## Design system
 

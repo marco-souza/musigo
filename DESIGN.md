@@ -69,6 +69,9 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   playback beside the art, not in a separate column of large buttons.
   On local playlists, show **Add from library** after the playlist tracks
   with inline **Add** controls and an **Added** state for existing members.
+  Reorder the main Tracks list on either playlist type with the same drag,
+  touch hold, drop line, cancellation, and Alt+↑/↓ behavior as Queue. Keep
+  row controls separate from dragging and announce saved positions.
 - **Sync controls:** Put **Check for updates** and **Sync** in a quiet toolbar
   below the hero. Check comes first. When a check finds new tracks, **Sync N
   new tracks** becomes the primary green action. Explain disabled Sync with

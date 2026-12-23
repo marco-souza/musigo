@@ -30,7 +30,7 @@ func Update(r *web.Request) *web.Response {
 		err := db.Transaction(r, func(ctx context.Context) error {
 			if err := model.Update(ctx, &playlist, db.Values{
 				"youtube_playlist_id": id, "title": "YouTube playlist · " + id,
-				"last_checked_at": nil, "check_error": nil, "artwork_url": nil,
+				"last_checked_at": nil, "check_error": nil, "artwork_url": nil, "manual_order": false,
 			}); err != nil {
 				return err
 			}

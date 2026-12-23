@@ -62,9 +62,11 @@ accessed over the network.
 
 **Playback queue**: The current track (when selected) and the ordered tracks
 waiting to play. Starting from a playlist track queues subsequent playable
-tracks in playlist order: source order for YouTube playlists and order added
-for local playlists. **Play next** inserts at the front of **Up next**;
-**Add to queue** appends to it. Neither action starts playback.
+tracks in saved playlist order. YouTube playlists follow source order until
+manually reordered; new tracks then append, as in local playlists. Reordering
+a playlist does not change the active queue. **Play next** inserts at the
+front of **Up next**; **Add to queue** appends to it. Neither action starts
+playback.
 
 ## Playlists and Sync
 

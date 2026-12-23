@@ -15,6 +15,7 @@ type Playlist struct {
 	ArtworkURL        *string    `json:"artwork_url"`
 	LastCheckedAt     *time.Time `json:"last_checked_at"`
 	CheckError        *string    `json:"check_error"`
+	ManualOrder       bool       `json:"-" db:",default"`
 	CreatedAt         *time.Time `json:"-"`
 	UpdatedAt         *time.Time `json:"-"`
 
