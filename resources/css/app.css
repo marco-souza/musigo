@@ -73,8 +73,20 @@
     }
 
     @media (prefers-reduced-motion: no-preference) {
+        .queue-track:is(:hover, :focus-visible, :has(:focus-visible)) .queue-title > span {
+            display: block;
+            width: max-content;
+            animation: queue-title-scroll 5s linear 0.4s forwards;
+        }
+
         .now-playing-gradient {
             animation: now-playing-drift 18s ease-in-out infinite alternate;
+        }
+    }
+
+    @keyframes queue-title-scroll {
+        to {
+            transform: translateX(min(0px, 100cqw - 100%));
         }
     }
 

@@ -3,10 +3,12 @@ package feature_test
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"strconv"
 	"testing"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 
 	"app/database/factories"
 	"app/models"
@@ -72,8 +74,72 @@ func TestLocalPlaylistBuildsAnOrderedUniqueQueueFromPlayableLibraryTracks(t *tes
 		AssertPropCount("memberships", 1).AssertProp("memberships.0.track.id", second.ID)
 	client.Get("/").AssertInertia("Playlists/Index").AssertProp("playlists.1.track_count", 1)
 	client.AssertDatabaseHas("playlist_memberships", db.Values{"playlist_id": youtube.ID, "track_id": first.ID})
-	client.GetRoute("library.index").AssertInertia("Library/Index").AssertPropCount("tracks", 3).AssertPropCount("localPlaylists", 2)
+	client.GetRoute("library.index").AssertInertia("Library/Index").AssertPropCount("tracks", 3)
 	assertFixture(t, path, "first")
+	processes.AssertNothingRan()
+}
+
+func TestSaveToPlaylistsReturnsCurrentLocalMembershipsAndCreatesWithFirstTrack(t *testing.T) {
+	client := tests.New(t)
+	library, processes := installDownloadFixtures(t, client)
+	track, other := downloadedTrack(client), downloadedTrack(client)
+	track.Title = other.Title
+	track.ArtworkURL = new(fmt.Sprintf("/tracks/%d/cover", track.ID))
+	if err := model.Save(client.Context(), &track); err != nil {
+		t.Fatal(err)
+	}
+	path := writeLocalMP3(t, library, track.YouTubeVideoID, "playable")
+	if err := os.MkdirAll(library.CoverDirectory, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	cover, err := library.CoverPath(track.YouTubeVideoID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeJPEG(t, cover)
+	source := checkedPlaylist(client)
+	addMembership(client, source, track, 1)
+	addMembership(client, source, track, 2)
+	url := client.Route("library.playlists.index", &track)
+	client.GetJSON(url).AssertOK().AssertJSONCount("", 0)
+	local := func() models.Playlist {
+		return client.Create(factories.Playlist, func(p *models.Playlist) { p.YouTubePlaylistID = nil })
+	}
+	a, b := local(), local()
+	addMembership(client, a, track, 1)
+	addMembership(client, b, other, 3)
+	client.GetJSON(url).AssertOK().AssertJSONCount("", 2).
+		AssertJSONPath("0.id", b.ID).AssertJSONPath("0.saved", false).AssertJSONPath("0.artwork_url", nil).
+		AssertJSONPath("1.id", a.ID).AssertJSONPath("1.saved", true).AssertJSONPath("1.artwork_url", *track.ArtworkURL)
+	save := func(p models.Playlist) map[string]int64 { return map[string]int64{"playlist_id": p.ID} }
+	for range 2 {
+		client.PostJSON(url, save(b)).AssertOK().AssertJSONPath("0.saved", true).AssertJSONPath("0.track_count", 2)
+	}
+	client.AssertDatabaseHas("playlist_memberships", db.Values{"playlist_id": b.ID, "track_id": track.ID, "position": 4})
+	create := url + "/local"
+	client.PostJSON(create, map[string]string{"title": "  "}).AssertInvalid("title")
+	client.PostJSON(create, map[string]string{"title": "  C  "}).AssertOK().AssertJSONCount("", 3).
+		AssertJSONPath("0.title", "C").AssertJSONPath("0.saved", true).AssertJSONPath("0.track_count", 1)
+	c, err := model.Query[models.Playlist]().WhereEq("title", "C").First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.AssertDatabaseHas("playlist_memberships", db.Values{"playlist_id": c.ID, "track_id": track.ID, "position": 1})
+	deleted := local()
+	if err := model.Delete(client.Context(), &deleted); err != nil {
+		t.Fatal(err)
+	}
+	client.PostJSON(url, save(deleted)).AssertNotFound()
+	client.PostJSON(url, save(source)).AssertNotFound()
+	assertFixture(t, path, "playable")
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	client.PostJSON(url, save(a)).AssertInvalidMessage("playlist_id", "playable")
+	client.PostJSON(create, map[string]string{"title": "No empty playlist"}).AssertInvalidMessage("title", "no longer playable")
+	client.AssertDatabaseCount("playlists", 4)
+	client.AssertDatabaseCount("playlist_memberships", 6)
+	client.GetJSON(url).AssertJSONPath("0.saved", true).AssertJSONPath("1.saved", true).AssertJSONPath("2.saved", true)
 	processes.AssertNothingRan()
 }
 

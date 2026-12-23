@@ -2,6 +2,8 @@ import { Form } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
+import { SaveTrackButton } from '@/components/PlaylistPicker';
+import { usePlaylistPicker } from '@/hooks/usePlaylistPicker';
 import { usePlaylistTrackPicker } from '@/hooks/usePlaylistTrackPicker';
 import type { PlaylistMembership, Track } from '@/types/library';
 
@@ -40,6 +42,7 @@ function TrackPicker({ playlistId, tracks, members, onClose }: Props & { onClose
     const dialog = useRef<HTMLDialogElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const form = useRef<ComponentRef<typeof Form<TrackSelection>>>(null);
+    const { open, picker } = usePlaylistPicker(search);
     const { query, dispatch, remaining, matches, selected } = usePlaylistTrackPicker(tracks, members);
     useEffect(() => {
         dialog.current?.showModal();
@@ -100,8 +103,8 @@ function TrackPicker({ playlistId, tracks, members, onClose }: Props & { onClose
                                 className="min-h-16 grow overflow-y-auto overscroll-contain divide-y divide-line/30 border-y border-line/30 px-1 py-1"
                             >
                                 {matches.map((track) => (
-                                    <li key={track.id}>
-                                        <label className="flex min-h-12 items-center gap-3 rounded-lg px-2 py-1 hover:bg-raised has-checked:bg-action/10 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-action">
+                                    <li key={track.id} className="flex items-center">
+                                        <label className="flex min-h-12 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-1 hover:bg-raised has-checked:bg-action/10 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-action">
                                             <input
                                                 type="checkbox"
                                                 checked={selected.includes(track.id)}
@@ -117,6 +120,9 @@ function TrackPicker({ playlistId, tracks, members, onClose }: Props & { onClose
                                                 )}
                                             </span>
                                         </label>
+                                        {track.playable && (
+                                            <SaveTrackButton track={track} open={open} disabled={processing} />
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -155,6 +161,7 @@ function TrackPicker({ playlistId, tracks, members, onClose }: Props & { onClose
                     </>
                 )}
             </Form>
+            {picker}
         </dialog>
     );
 }

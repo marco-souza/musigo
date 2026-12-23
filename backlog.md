@@ -307,6 +307,31 @@ all saved playlists and tracks. The current page affects priority only.
 - [ ] Run the [search acceptance checks](PRD.md#search-acceptance) offline
       with the local server running, including both sidebar widths and touch.
 
+## [DONE] Epic: Add to playlists from any track list
+
+**Approved** (post-V1). See the
+[Add to playlists requirements](PRD.md#16-add-to-playlists-from-any-track-list).
+
+- [x] Document the YouTube-inspired layout in `DESIGN.md` and build one
+      shared picker: scrollable local playlist artwork, titles and counts,
+      accessible bookmark states, and a persistent **+ New playlist** footer.
+      Check missing artwork, no playlists, long lists, and focus return.
+- [x] Replace the Library dropdown. Expose the same action in local and
+      YouTube playlists, Queue’s current and upcoming tracks, search results,
+      and the **Add tracks** picker. Test unavailable audio and preserve row
+      play, reorder, search navigation, and eligible bulk selections.
+- [x] Save one destination at a time without closing the picker. Verify
+      append order, updated counts and membership, duplicate occurrences,
+      same-title tracks, stale destinations or audio, and inline failure
+      without rolling back successful saves. Keep saved rows non-destructive.
+- [x] Add the inline **New playlist** form. Test cancel, retained input on
+      error, and creation with the first track in one operation, with no
+      empty playlist left behind if adding the track fails.
+- [x] Run the [acceptance scenario](PRD.md#16-add-to-playlists-from-any-track-list)
+      on each surface with keyboard and touch at desktop and 320 px widths.
+      Verify offline saves with the local server running and no changes to
+      playback, queue order, source playlists, or audio files.
+
 ## Epic: Sorting and filters
 
 Deferred. These controls are outside the omni search release.

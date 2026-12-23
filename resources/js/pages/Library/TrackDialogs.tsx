@@ -1,91 +1,12 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
 import { useRemovalPreview } from '@/hooks/useRemovalPreview';
-import type { Playlist, Track } from '@/types/library';
+import type { Track } from '@/types/library';
 
 const panel =
     'm-auto w-[min(28rem,calc(100%-2rem))] rounded-lg border border-line bg-surface p-4 text-ink backdrop:bg-black/70 sm:p-6';
 
 type DialogProps = { track: Track; onClose: () => void };
-
-export function AddToPlaylistDialog({
-    track,
-    playlists,
-    onClose,
-}: DialogProps & { playlists: Pick<Playlist, 'id' | 'title'>[] }) {
-    const dialog = useRef<HTMLDialogElement>(null);
-    useEffect(() => dialog.current?.showModal(), []);
-
-    return (
-        <dialog ref={dialog} className={panel} aria-labelledby="add-track-title" onClose={onClose}>
-            <h2 id="add-track-title" className="mb-4 text-base font-semibold wrap-anywhere">
-                Add “{track.title}” to a playlist
-            </h2>
-            {playlists.length === 0 ? (
-                <div className="grid gap-4">
-                    <p>You don’t have a local playlist yet.</p>
-                    <div className="flex flex-wrap justify-end gap-2">
-                        <button type="button" className="secondary-action" onClick={() => dialog.current?.close()}>
-                            Cancel
-                        </button>
-                        <Link href="/playlists/local/create" className="primary-action">
-                            Create local playlist
-                        </Link>
-                    </div>
-                </div>
-            ) : (
-                <Form
-                    action={`/library/${track.id}/playlists`}
-                    method="post"
-                    options={{ preserveScroll: true }}
-                    onSuccess={() => dialog.current?.close()}
-                >
-                    {({ errors, processing }) => (
-                        <div className="grid gap-2">
-                            <label htmlFor="add-track-playlist">Local playlist</label>
-                            <select
-                                id="add-track-playlist"
-                                name="playlist_id"
-                                required
-                                defaultValue={playlists.length === 1 ? String(playlists[0].id) : ''}
-                                aria-invalid={Boolean(errors.playlist_id)}
-                                aria-describedby={errors.playlist_id ? 'add-track-error' : undefined}
-                                className="min-h-10 min-w-0 rounded-lg border border-line bg-canvas px-2"
-                            >
-                                <option value="" disabled>
-                                    Choose a playlist
-                                </option>
-                                {playlists.map(({ id, title }) => (
-                                    <option key={id} value={id}>
-                                        {title}
-                                    </option>
-                                ))}
-                            </select>
-                            {errors.playlist_id && (
-                                <p id="add-track-error" role="alert" className="text-error">
-                                    {errors.playlist_id}
-                                </p>
-                            )}
-                            <div className="mt-4 flex flex-wrap justify-end gap-2">
-                                <button
-                                    type="button"
-                                    disabled={processing}
-                                    className="secondary-action"
-                                    onClick={() => dialog.current?.close()}
-                                >
-                                    Cancel
-                                </button>
-                                <button type="submit" disabled={processing} className="primary-action">
-                                    {processing ? 'Adding…' : 'Add to playlist'}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </Form>
-            )}
-        </dialog>
-    );
-}
 
 export function RemoveDownloadDialog({ track, onClose, onRemoved }: DialogProps & { onRemoved: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);

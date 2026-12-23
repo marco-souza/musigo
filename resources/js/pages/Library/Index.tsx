@@ -4,7 +4,8 @@ import EmptyState from '@/components/EmptyState';
 import StatusLabel from '@/components/StatusLabel';
 import TrackRow from '@/components/TrackRow';
 import { useMediaPolling } from '@/hooks/useMediaPolling';
-import { AddToPlaylistDialog, RemoveDownloadDialog } from '@/pages/Library/TrackDialogs';
+import { usePlaylistPicker } from '@/hooks/usePlaylistPicker';
+import { RemoveDownloadDialog } from '@/pages/Library/TrackDialogs';
 import type { Playlist, Track } from '@/types/library';
 
 interface Props {
@@ -13,22 +14,15 @@ interface Props {
     downloadFailures: Record<string, string>;
     tracks: Track[];
     playlistsByTrack: Record<number, Pick<Playlist, 'id' | 'title'>[]>;
-    localPlaylists: Pick<Playlist, 'id' | 'title'>[];
 }
 
-export default function Index({
-    tracks,
-    playlistsByTrack,
-    localPlaylists,
-    mediaBusy,
-    downloadingVideo,
-    downloadFailures,
-}: Props) {
+export default function Index({ tracks, playlistsByTrack, mediaBusy, downloadingVideo, downloadFailures }: Props) {
     useMediaPolling('library', mediaBusy);
     const { media_notice } = usePage().flash;
     const notice = typeof media_notice === 'string' ? media_notice : null;
     const heading = useRef<HTMLHeadingElement>(null);
-    const [selection, setSelection] = useState<{ kind: 'add' | 'remove'; track: Track }>();
+    const { open, picker } = usePlaylistPicker(heading);
+    const [selection, setSelection] = useState<Track>();
     const dialog = useRef<HTMLDialogElement>(null);
     const [selected, setSelected] = useState<Track>();
     const playbackTracks = tracks.map((track) => ({ ...track, playlists: playlistsByTrack[track.id] }));
@@ -131,22 +125,13 @@ export default function Index({
                                 queue={playbackTracks}
                                 index={index}
                                 action={playlistLinks(track)}
+                                onSave={open}
                                 additionalActions={[
-                                    ...(track.playable
-                                        ? [
-                                              {
-                                                  label: 'Add to playlist',
-                                                  icon: 'playlists' as const,
-                                                  opensDialog: true,
-                                                  onSelect: () => setSelection({ kind: 'add', track }),
-                                              },
-                                          ]
-                                        : []),
                                     {
                                         label: 'Remove from library',
                                         icon: 'close',
                                         opensDialog: true,
-                                        onSelect: () => setSelection({ kind: 'remove', track }),
+                                        onSelect: () => setSelection(track),
                                     },
                                 ]}
                             />
@@ -154,18 +139,11 @@ export default function Index({
                     ))}
                 </ul>
             )}
-            {selection?.kind === 'add' && (
-                <AddToPlaylistDialog
-                    key={selection.track.id}
-                    track={selection.track}
-                    playlists={localPlaylists}
-                    onClose={() => setSelection(undefined)}
-                />
-            )}
-            {selection?.kind === 'remove' && (
+            {picker}
+            {selection && (
                 <RemoveDownloadDialog
-                    key={selection.track.id}
-                    track={selection.track}
+                    key={selection.id}
+                    track={selection}
                     onClose={() => setSelection(undefined)}
                     onRemoved={() => {
                         setSelection(undefined);

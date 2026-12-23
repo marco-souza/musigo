@@ -8,6 +8,8 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/web"
+
+	"app/services"
 )
 
 type query struct {
@@ -22,6 +24,8 @@ type result struct {
 	Title       string `json:"title"`
 	PlaylistID  int64  `json:"playlist_id"`
 	Destination string `json:"destination"`
+	Playable    bool   `json:"playable"`
+	VideoID     string `json:"-" db:"video_id"`
 
 	priority int
 	match    int
@@ -49,7 +53,7 @@ func Index(r *web.Request) *web.Response {
 	// preferring the current playlist, then Library (0), then the oldest membership.
 	rows, err := db.Select[result](r, `
 		WITH targets AS (
-			SELECT t.id, t.title, COALESCE(
+			SELECT t.id, t.title, CASE WHEN t.downloaded_at IS NOT NULL THEN t.youtube_video_id ELSE '' END AS video_id, COALESCE(
 				MAX(CASE WHEN m.playlist_id = ? THEN m.playlist_id END),
 				CASE WHEN t.downloaded_at IS NOT NULL THEN 0 END,
 				MIN(m.playlist_id)
@@ -58,22 +62,24 @@ func Index(r *web.Request) *web.Response {
 			GROUP BY t.id
 		)
 		SELECT id, 'playlist' AS kind, title, id AS playlist_id,
-			CASE WHEN youtube_playlist_id IS NULL THEN 'Local playlist' ELSE 'YouTube playlist' END AS destination
+			CASE WHEN youtube_playlist_id IS NULL THEN 'Local playlist' ELSE 'YouTube playlist' END AS destination, '' AS video_id
 		FROM playlists
 		UNION ALL
-		SELECT t.id, 'track', t.title, t.playlist_id, COALESCE(p.title, 'Local library')
+		SELECT t.id, 'track', t.title, t.playlist_id, COALESCE(p.title, 'Local library'), t.video_id
 		FROM targets t LEFT JOIN playlists p ON p.id = t.playlist_id
 		WHERE t.playlist_id IS NOT NULL`, params.PlaylistID)
 	if err != nil {
 		return web.Fail(err)
 	}
 
+	library := services.From(r).Library
 	matches := rows[:0]
 	for _, row := range rows {
 		span := pattern.FindStringIndex(row.Title)
 		if span == nil {
 			continue
 		}
+		row.Playable = row.VideoID != "" && library.LocalMP3(row.VideoID) != ""
 		if !params.onPage(row) {
 			row.priority = 1
 		}

@@ -142,14 +142,18 @@ idle queue or replay the last track.
   by clicking an area of the bar outside its controls. It appears below the
   sidebar navigation on desktop and above the bar on narrow screens. Select
   the playlist name in the Queue header to open it without interrupting
-  playback. Use a track's **Queue actions** to **Play next** or **Add to
+  playback. Use a track's **Track actions** menu to **Play next** or **Add to
   queue** without starting or interrupting audio.
-  In **Up next**, play, remove, or reorder individual entries, even duplicates.
+  In **Up next**, select a track to play it. Its three-dot menu offers
+  **Add to playlists** and **Remove from queue** for that occurrence.
   Drag a card (hold first on touch) or focus it and press **Alt+↑/↓**.
   Drop outside the list or press Escape to cancel a drag. Reordering never
   changes the saved playlist. Close with **×** or Escape to return focus
   to **Queue**. On desktop, use the hamburger beside the Musigo logo to
   collapse navigation to icons. Opening Queue temporarily expands the sidebar.
+  Drag its right edge or focus the divider and press ←/→ to resize. Musigo
+  remembers your width in this browser. Double-click the divider or press
+  Enter to reset. Hover or focus a queue row to scroll a long title.
 - **Volume and modes:** The **Volume** slider turns gray while muted. Drag
   it or use the arrow keys to unmute at the new level. The mute button
   preserves the previous level. **Shuffle** reorders only upcoming tracks;
@@ -171,9 +175,15 @@ idle queue or replay the last track.
 **Add playlist → Create local playlist**. After saving, open the new card
 and choose **Add tracks** to search and select playable tracks from the Library.
 Selections persist as you search and append in selection order, without
-duplicates. You can also choose **Add to playlist** from a track's three-dot
-menu in **Local library**. Removing a track from its playlist
-does not remove the download.
+duplicates.
+
+Choose **Add to playlists** from a playable track’s three-dot menu in the
+Library, either playlist type, or Up next. In Queue’s Now playing, Search,
+or Add tracks, use the bookmark button. In Search, **Alt+Enter** opens the
+picker for the highlighted track; **Enter** still navigates. Select as many local playlists as you like.
+Each save takes effect immediately. **+ New playlist → Create and add**
+starts a playlist with that track. Close or Escape keeps your saves. To undo
+a save, use **Remove** in that playlist. This keeps the download.
 
 Drag a track in a local or YouTube playlist (hold first on touch), or focus
 its row and press **Alt+↑/↓**. Escape cancels a drag. Musigo saves the order

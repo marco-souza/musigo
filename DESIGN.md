@@ -51,7 +51,9 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   pill up to 36 rem wide, and the current page’s actions on the right. The
   bar stays visible while the library scrolls. Neither the toggle nor search
   shifts when the sidebar changes width. Keep the icons aligned in both
-  layouts, with text labels in the expanded sidebar and tooltips on hover
+  layouts. Start the expanded sidebar at 320 px. Let users drag its right
+  edge or use the arrow keys to choose 224–448 px. Remember the width locally
+  and reset it on double-click or Enter. Use labels there and tooltips on hover
   and keyboard focus in the rail. Keep **Playlists** and **Local library**
   above the independently scrolling **Queue**. Queue temporarily expands
   the sidebar; closing it restores the rail. At narrow widths, keep compact
@@ -100,6 +102,19 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 See the [source editing requirements](PRD.md#4-playlist-management) and
 [local playlists requirements](PRD.md#9-local-playlists-post-v1).
 
+- **Add to playlists:** Use one compact, YouTube-inspired Save to dialog.
+  Show the track title and Close above a scrolling list of local playlists,
+  newest first. Put cached square artwork or a music-note tile on the left,
+  then title and track count. Use an outlined **Not saved** bookmark or a
+  filled **Saved** bookmark on the right. The whole row saves immediately;
+  a saved row never toggles membership off. Keep **+ New playlist** below
+  the scroll area, even when empty. Swap the list for a name field, inline
+  errors, **Cancel**, and **Create and add** without opening another dialog.
+  Return focus to the trigger or the list if its row disappeared.
+- In Queue’s Now playing, Search, and Add tracks, use a 44 px bookmark button
+  beside the existing play, navigation, or checkbox control. Keep buttons
+  outside search options. **Alt+Enter** opens the picker for the highlighted
+  playable result; **Enter** still navigates.
 - Place **Edit source** and **Delete playlist** among secondary playlist
   actions. Keep the hero and topbar focused on playback and updates.
 - Reuse the labeled URL field and inline errors for **Edit source**. Explain
@@ -143,8 +158,9 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
   shows playback position; it is not an editing surface.
 - Use one three-dot button for track actions. On playable tracks, **Play
   next** and **Add to queue** insert first or append last in **Up next**
-  without starting or interrupting playback. In the Library, put **Add to
-  playlist** and **Remove from library** in the same menu. Keep these
+  without starting or interrupting playback. Include **Add to playlists**
+  in this menu in the Library and both playlist types. Keep **Remove from
+  library** in the Library only. Keep these
   actions secondary to Play and announce queue additions. Playing a playlist
   track starts it immediately and queues the remaining playable tracks in
   playlist order; **Play** starts an idle queue.
@@ -163,9 +179,14 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
   reachable while the list scrolls independently of the page and player.
   Put the playlist name beneath the header title as a link when known.
 - Show **Now playing** with artwork, title, and playback state, then
-  **Up next** in actual playback order. Allow direct play and removal per
-  upcoming occurrence, including duplicates. Label paused, finished, and
-  empty states in text.
+  **Up next** in actual playback order. Keep each title on one line with
+  the related playlist or **Local library** below. Scroll clipped titles to
+  the end on hover or keyboard focus unless reduced motion is requested.
+  Use the artwork and title as the play
+  target without a play icon. Put **Add to playlists** and **Remove from
+  queue** in one three-dot dropdown per occurrence, including duplicates.
+  On narrow screens, open track menus above the row so the last visible
+  item’s menu clears the player. Label paused, finished, and empty states in text.
 - Drag the **Up next** card itself, without a handle or extra buttons. Mark
   the drop position with a line. On touch, hold to drag and swipe to scroll.
   Alt+↑/↓ moves the focused card. Keep focus and announce its new position.

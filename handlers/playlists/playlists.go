@@ -1,7 +1,9 @@
 package playlists
 
 import (
+	"maps"
 	"net/url"
+	"slices"
 	"strings"
 
 	"go.laravel.com/db"
@@ -27,6 +29,37 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	return inertia.Render("Playlists/Index", inertia.Props{"playlists": playlists})
+}
+
+func LocalDestinations(r *web.Request, trackID int64) *web.Response {
+	local, err := model.Query[models.Playlist]().WhereNull("youtube_playlist_id").
+		WithCount("memberships").OrderByDesc("id").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := fillPlaylistArtwork(r, local); err != nil {
+		return web.Fail(err)
+	}
+	ids, err := db.Select[int64](r, "select playlist_id from playlist_memberships where track_id = ?", trackID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	saved := make(map[int64]bool, len(ids))
+	for _, id := range ids {
+		saved[id] = true
+	}
+	type destination struct {
+		ID         int64   `json:"id"`
+		Title      string  `json:"title"`
+		ArtworkURL *string `json:"artwork_url"`
+		TrackCount *int    `json:"track_count"`
+		Saved      bool    `json:"saved"`
+	}
+	choices := make([]destination, 0, len(local))
+	for _, p := range local {
+		choices = append(choices, destination{p.ID, p.Title, p.ArtworkURL, p.MembershipsCount, saved[p.ID]})
+	}
+	return web.JSON(choices)
 }
 
 func Create(r *web.Request) *web.Response {
@@ -160,6 +193,7 @@ func fillPlaylistArtwork(r *web.Request, playlists []models.Playlist) error {
 	candidates, err := db.Table("playlist_memberships").
 		Join("tracks", "tracks.id", "=", "playlist_memberships.track_id").
 		Select("playlist_id", "tracks.id", "tracks.youtube_video_id", "tracks.artwork_url", "tracks.downloaded_at").
+		WhereIn("playlist_id", slices.Collect(maps.Keys(missing))).
 		WhereNe("tracks.artwork_url", "").
 		WhereNotNull("tracks.downloaded_at").
 		OrderBy("playlist_id").OrderBy("position").

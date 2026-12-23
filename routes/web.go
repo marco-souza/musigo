@@ -38,7 +38,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/tracks/{track}/audio", trackaudio.Show).Name("tracks.audio.show")
 	route.Get("/library", library.Index).Name("library.index")
 	route.Post("/library", library.Store).Name("library.store")
+	route.Get("/library/{track}/playlists", playlistmemberships.Index).Name("library.playlists.index")
 	route.Post("/library/{track}/playlists", playlistmemberships.Store).Name("library.playlists.store")
+	route.Post("/library/{track}/playlists/local", playlistmemberships.StoreLocal).Name("library.playlists.local.store")
 	route.Get("/library/{track}/removal", libraryremovals.Show).Name("library.removal.show")
 	route.Delete("/library/{track}/removal", libraryremovals.Destroy).Name("library.removal.destroy")
 

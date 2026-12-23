@@ -1,7 +1,14 @@
 import { afterEach, expect, test, vi } from 'vite-plus/test';
 import { closedSearch, scheduleSearch, searchReducer, type SearchResult } from '@/services/search';
 
-const result: SearchResult = { id: 2, title: 'Mix', kind: 'playlist', destination: 'Local playlist', playlist_id: 2 };
+const result: SearchResult = {
+    id: 2,
+    title: 'Mix',
+    kind: 'playlist',
+    destination: 'Local playlist',
+    playlist_id: 2,
+    playable: false,
+};
 
 afterEach(() => {
     vi.useRealTimers();

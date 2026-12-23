@@ -5,6 +5,7 @@ import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncStatus, { type PlaylistSync } from '@/components/PlaylistSyncStatus';
 import TrackRow from '@/components/TrackRow';
 import { useMediaPolling } from '@/hooks/useMediaPolling';
+import { usePlaylistPicker } from '@/hooks/usePlaylistPicker';
 import { useReorder } from '@/hooks/useReorder';
 import type { Playlist, PlaylistMembership } from '@/types/library';
 
@@ -22,6 +23,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
     }));
     const queue = rows.map(({ track }) => track);
     useMediaPolling(playlist.id, sync?.media_busy ?? false);
+    const { open, picker } = usePlaylistPicker();
     const order = useForm();
     const [notice, setNotice] = useState('');
     const reorder = useReorder(memberships, !order.processing && !sync?.media_busy, (from, to) => {
@@ -89,6 +91,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
                                 {track ? (
                                     <TrackRow
                                         track={track}
+                                        onSave={open}
                                         queue={queue}
                                         index={index}
                                         playlistId={playlist.id}
@@ -162,6 +165,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
                     </ol>
                 )}
             </section>
+            {picker}
         </div>
     );
 }

@@ -4,6 +4,7 @@ export type SearchResult = {
     title: string;
     playlist_id: number;
     destination: string;
+    playable: boolean;
 };
 
 type State = {

@@ -14,7 +14,7 @@ import (
 
 func TestSearchRanksAllSavedMatchesAndChoosesOneDestinationPerTrack(t *testing.T) {
 	client := tests.New(t)
-	_, processes := installDownloadFixtures(t, client)
+	library, processes := installDownloadFixtures(t, client)
 	mix := client.Create(factories.Playlist, func(p *models.Playlist) { p.Title = "Mix" })
 	road := client.Create(factories.Playlist, func(p *models.Playlist) {
 		p.Title, p.YouTubePlaylistID = "Road trip", nil
@@ -26,6 +26,7 @@ func TestSearchRanksAllSavedMatchesAndChoosesOneDestinationPerTrack(t *testing.T
 		})
 	}
 	mi, midnight := local("Mi"), local("Midnight")
+	writeLocalMP3(t, library, midnight.YouTubeVideoID, "playable")
 	mist := client.Create(factories.Track, func(track *models.Track) { track.Title = "Mist" })
 	client.Create(factories.Track, func(track *models.Track) { track.Title = "Missing orphan" })
 	addMembership(client, mix, midnight, 1)
@@ -35,6 +36,8 @@ func TestSearchRanksAllSavedMatchesAndChoosesOneDestinationPerTrack(t *testing.T
 	addMembership(client, mix, mist, 3)
 
 	client.GetJSON("/search?q=mi&page=playlists").AssertOK().AssertJSONCount("", 4).
+		AssertJSONPath("0.playable", false).AssertJSONPath("1.playable", false).
+		AssertJSONPath("2.playable", true).AssertJSONPath("3.playable", false).
 		AssertJSONPath("0.title", "Mix").AssertJSONPath("0.kind", "playlist").
 		AssertJSONPath("0.destination", "YouTube playlist").AssertJSONPath("0.playlist_id", mix.ID).
 		AssertJSONPath("1.id", mi.ID).AssertJSONPath("2.title", "Midnight").

@@ -1,13 +1,17 @@
 import { useEffect, useId } from 'react';
 import Icon from '@/components/Icon';
+import { SaveTrackButton } from '@/components/PlaylistPicker';
 import { useOmniSearch } from '@/hooks/useOmniSearch';
+import { usePlaylistPicker } from '@/hooks/usePlaylistPicker';
 
 export default function OmniSearch({ context }: { context: string }) {
     const { state, dispatch, input, previous, mac, dismiss, select } = useOmniSearch(context);
     const { status, query, results, active } = state;
+    const { open: save, picker } = usePlaylistPicker(input);
     const open = status !== 'closed';
+    const current = results[active];
     const listId = useId();
-    const activeId = results[active] ? `${listId}-${active}` : undefined;
+    const activeId = current ? `${listId}-${active}` : undefined;
     const message = {
         closed: '',
         composing: '',
@@ -39,17 +43,21 @@ export default function OmniSearch({ context }: { context: string }) {
                     aria-expanded={open}
                     aria-controls={open ? listId : undefined}
                     aria-activedescendant={activeId}
-                    aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
+                    aria-keyshortcuts={`${mac ? 'Meta+K' : 'Control+K'}${current?.playable ? ' Alt+Enter' : ''}`}
+                    aria-description={current?.playable ? 'Alt+Enter to add to playlists.' : undefined}
                     placeholder="Search Musigo"
                     autoComplete="off"
                     spellCheck={false}
                     className="h-full min-w-0 flex-1 text-base text-ink outline-none placeholder:text-muted sm:text-sm"
                     value={query}
                     onFocus={(event) => {
+                        if (open) return;
                         previous.current = event.relatedTarget instanceof HTMLElement ? event.relatedTarget : null;
                         dispatch({ type: 'edit', query: '' });
                     }}
-                    onBlur={() => dispatch({ type: 'close' })}
+                    onBlur={(event) => {
+                        if (!picker || !event.relatedTarget?.closest('dialog')) dispatch({ type: 'close' });
+                    }}
                     onChange={(event) =>
                         dispatch({
                             type: 'edit',
@@ -70,7 +78,8 @@ export default function OmniSearch({ context }: { context: string }) {
                         } else if (event.key === 'Enter') {
                             event.preventDefault();
                             if (status === 'error') retry();
-                            else if (results[active]) select(results[active]);
+                            else if (event.altKey && current?.playable) save(current);
+                            else if (current) select(current);
                         }
                     }}
                 />
@@ -101,27 +110,33 @@ export default function OmniSearch({ context }: { context: string }) {
                     )}
                     <ul id={listId} role="listbox" aria-label="Search results">
                         {results.map((result, index) => (
-                            <li
-                                key={`${result.kind}-${result.id}`}
-                                id={`${listId}-${index}`}
-                                role="option"
-                                aria-selected={index === active}
-                                className="flex cursor-pointer items-center gap-3 rounded border-s-2 border-transparent px-3 py-2 hover:bg-raised aria-selected:border-action aria-selected:bg-raised"
-                                onClick={() => select(result)}
-                            >
-                                <Icon name={result.kind === 'playlist' ? 'playlists' : 'music'} />
-                                <div className="grid min-w-0 gap-1 wrap-anywhere">
-                                    <span className="font-medium">{result.title}</span>
-                                    <span className="text-xs text-muted">
-                                        {result.kind === 'track' && 'Track · '}
-                                        {result.destination}
-                                    </span>
+                            <li key={`${result.kind}-${result.id}`} role="presentation" className="flex items-center">
+                                <div
+                                    id={`${listId}-${index}`}
+                                    role="option"
+                                    aria-selected={index === active}
+                                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded border-s-2 border-transparent px-3 py-2 hover:bg-raised aria-selected:border-action aria-selected:bg-raised"
+                                    onClick={() => select(result)}
+                                >
+                                    <Icon name={result.kind === 'playlist' ? 'playlists' : 'music'} />
+                                    <div className="grid min-w-0 gap-1 wrap-anywhere">
+                                        <span className="font-medium">{result.title}</span>
+                                        <span className="text-xs text-muted">
+                                            {result.kind === 'track' && 'Track · '}
+                                            {result.destination}
+                                        </span>
+                                        {index === active && result.playable && (
+                                            <span className="text-xs text-muted">Alt+Enter · Add to playlists</span>
+                                        )}
+                                    </div>
                                 </div>
+                                {result.playable && <SaveTrackButton track={result} open={save} search />}
                             </li>
                         ))}
                     </ul>
                 </div>
             )}
+            {picker}
         </div>
     );
 }

@@ -1,11 +1,10 @@
-import { useCallback, useId, useRef, type ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import Artwork from '@/components/Artwork';
-import Icon, { type IconName } from '@/components/Icon';
+import Icon from '@/components/Icon';
 import StatusLabel from '@/components/StatusLabel';
+import TrackActions, { type TrackAction } from '@/components/TrackActions';
 import { usePlayback } from '@/hooks/usePlayback';
 import type { Track } from '@/types/library';
-
-type TrackAction = { label: string; icon: IconName; onSelect: () => void; opensDialog?: boolean };
 
 export default function TrackRow({
     track,
@@ -17,6 +16,7 @@ export default function TrackRow({
     compactAction = false,
     action,
     additionalActions = [],
+    onSave,
 }: {
     track: Track;
     queue: (Track | null | undefined)[];
@@ -27,19 +27,17 @@ export default function TrackRow({
     compactAction?: boolean;
     action?: ReactNode;
     additionalActions?: TrackAction[];
+    onSave: (track: Track) => void;
 }) {
     const { currentTrackId, playFrom, addToQueue } = usePlayback();
-    const actionsId = useId();
-    const trigger = useRef<HTMLButtonElement>(null);
-    const popover = useRef<HTMLDivElement>(null);
-    const actionsTitle = additionalActions.length ? 'Track actions' : 'Queue actions';
-    const queueActions: TrackAction[] = track.playable
+    const playableActions: TrackAction[] = track.playable
         ? [
               { label: 'Play next', icon: 'next', onSelect: () => addToQueue(track, 'next') },
               { label: 'Add to queue', icon: 'plus', onSelect: () => addToQueue(track, 'end') },
+              { label: 'Add to playlists', icon: 'bookmark', opensDialog: true, onSelect: () => onSave(track) },
           ]
         : [];
-    const actions = [...queueActions, ...additionalActions];
+    const actions = [...playableActions, ...additionalActions];
     const hasMenu = actions.length > 0;
     const current = currentTrackId === track.id;
     const columns = compactAction
@@ -112,35 +110,7 @@ export default function TrackRow({
                         </div>
                     )}
                     {hasMenu && (
-                        <>
-                            <button
-                                ref={trigger}
-                                type="button"
-                                aria-label={`${actionsTitle} for ${track.title}`}
-                                title={actionsTitle}
-                                popoverTarget={actionsId}
-                                className="playback-action col-start-3 row-start-1"
-                            >
-                                <Icon name="more" className="size-5" />
-                            </button>
-                            <div ref={popover} id={actionsId} popover="auto" className="action-popover">
-                                {actions.map(({ label, icon, onSelect, opensDialog }) => (
-                                    <button
-                                        key={label}
-                                        type="button"
-                                        aria-haspopup={opensDialog ? 'dialog' : undefined}
-                                        className="flex min-h-10 w-full items-center gap-2 rounded px-3 text-left font-medium hover:bg-raised"
-                                        onClick={() => {
-                                            popover.current?.hidePopover();
-                                            trigger.current?.focus();
-                                            onSelect();
-                                        }}
-                                    >
-                                        <Icon name={icon} /> {label}
-                                    </button>
-                                ))}
-                            </div>
-                        </>
+                        <TrackActions title={track.title} actions={actions} className="col-start-3 row-start-1" />
                     )}
                 </div>
             )}

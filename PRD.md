@@ -7,8 +7,9 @@
 [local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
 [queue reordering](#11-queue-reordering), [omni search](#12-omni-search),
 [playlist reordering](#13-playlist-reordering), the
-[contextual playlist topbar](#14-contextual-playlist-topbar), and
-[single-track downloads](#15-add-a-youtube-track-to-local-library).
+[contextual playlist topbar](#14-contextual-playlist-topbar),
+[single-track downloads](#15-add-a-youtube-track-to-local-library), and
+[Add to playlists from any track list](#16-add-to-playlists-from-any-track-list).
 
 ## Goal
 
@@ -523,6 +524,57 @@ As a listener, I can paste a YouTube video URL and download its audio to
 Verify one playable MP3 marked **No playlist** and no new playlist. Start
 playback, then submit the same video via `youtu.be`. Expect **Already in
 library**, one row, no second download, and uninterrupted playback.
+
+## 16. Add to playlists from any track list
+
+**Approved** (post-V1)
+
+As a listener, I can save a playable track to one or more local playlists
+without leaving the list where I found it. This replaces the Library-only
+single-destination picker kept by [Contextual playlist topbar](#playlist-actions)
+and extends the [local playlist rules](#browse-build-and-play) to more lists.
+
+- Offer **Add to playlists** for playable tracks in **Local library**, local
+  and YouTube playlist details, Queue’s **Now playing** and **Up next**,
+  **Search Musigo** results, and the **Add tracks** picker. Use existing
+  row actions where available. Keep normal search-result activation
+  [navigational](#opening-a-result) and its listbox options free of nested
+  buttons. In **Add tracks**, offer a separate action without toggling the
+  checkbox or submitting the bulk form. If a save makes a track ineligible
+  for that bulk form, refresh the list and keep other selections.
+- Follow the supplied YouTube **Save to…** layout using Musigo’s design
+  tokens: a compact dialog with a scrollable list of local playlists,
+  showing cached artwork (or a fallback), title, and track count on the
+  left and a bookmark on the right. Keep **+ New playlist** reachable in
+  the footer even when the list scrolls or is empty. Never list YouTube
+  playlists as destinations or show YouTube privacy labels.
+- Activating an unsaved playlist row saves the track to that playlist
+  immediately and keeps the picker open so the listener can choose more.
+  Use distinct bookmark icons and accessible labels for **Saved** and
+  **Not saved**. Saved rows show current membership and cannot remove it;
+  removal stays a separate playlist action. **Close** or Escape returns focus
+  to the opener (or the originating list if the row is gone) and does not undo
+  confirmed saves. Keep the dialog keyboard- and touch-accessible at 320 px.
+- **+ New playlist** opens an inline name form. **Create and add** creates
+  a local playlist with the selected track as its first member and returns to
+  the picker with that playlist marked **Saved**. Cancel returns without
+  creating anything. Keep the entered name and show errors inline on failure.
+- Recheck playability and destination eligibility on save. Append the track
+  once by identity, not title or row occurrence; repeated saves leave its
+  position unchanged. Update membership and counts after success. If a
+  destination was deleted or local audio went missing, explain the failure
+  inline and keep successful saves intact. Do not download, contact YouTube,
+  change files or source playlists, or interrupt playback or edit the queue.
+
+**Acceptance:** While a track plays, open **Add to playlists** from its
+YouTube playlist row. With the track already in A, verify A is **Saved**
+and cannot be removed. Add it to B, then create C with the track as its
+first member. Open the picker from a duplicate **Up next** occurrence and
+verify A, B, and C are **Saved**, with exactly one membership in each.
+If another destination is deleted while the picker is open, selecting it
+shows an inline error without undoing those saves. Verify the queue order
+and playback are unchanged. Repeat picker access from each listed surface
+with keyboard and touch, including a long playlist list at 320 px.
 
 ## Design system
 

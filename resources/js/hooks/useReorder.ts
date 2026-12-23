@@ -149,11 +149,11 @@ export function useReorder(items: readonly unknown[], enabled: boolean, onMove: 
         };
     }
 
-    function controls(index: number) {
-        if (!movable) return {};
+    function controls(index: number, description?: string) {
+        if (!movable) return { 'aria-description': description };
         return {
             'aria-keyshortcuts': 'Alt+ArrowUp Alt+ArrowDown',
-            'aria-description': 'Drag or use Alt plus Up or Down to reorder.',
+            'aria-description': `${description ? `${description}. ` : ''}Drag or use Alt plus Up or Down to reorder.`,
             onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
                 if (!event.altKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
                 event.preventDefault();

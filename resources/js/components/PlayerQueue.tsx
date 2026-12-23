@@ -2,9 +2,30 @@ import { Link } from '@inertiajs/react';
 import { memo, useCallback, useRef } from 'react';
 import Artwork from '@/components/Artwork';
 import Icon from '@/components/Icon';
+import { SaveTrackButton } from '@/components/PlaylistPicker';
+import TrackActions from '@/components/TrackActions';
+import { usePlaylistPicker } from '@/hooks/usePlaylistPicker';
 import { useReorder } from '@/hooks/useReorder';
 import type { QueueEntry } from '@/services/playbackQueue';
 import type { Playlist, Track } from '@/types/library';
+
+function playlistTitle(track: Track) {
+    return track.playlists?.[0]?.title ?? 'Local library';
+}
+
+function QueueTrack({ track }: { track: Track }) {
+    return (
+        <>
+            <Artwork url={track.artwork_url} size="compact" />
+            <span className="min-w-0 flex-1 @container">
+                <span className="queue-title block truncate font-medium">
+                    <span>{track.title}</span>
+                </span>
+                <span className="block truncate text-xs text-muted">{playlistTitle(track)}</span>
+            </span>
+        </>
+    );
+}
 
 export default memo(function PlayerQueue({
     id,
@@ -33,10 +54,18 @@ export default memo(function PlayerQueue({
 }) {
     const reorder = useReorder(upcoming, open, (from, to) => onMove(upcoming[from].key, to));
     const closeButton = useRef<HTMLButtonElement>(null);
+    const { open: save, picker } = usePlaylistPicker(closeButton);
     const focusClose = useCallback((button: HTMLButtonElement | null) => {
         closeButton.current = button;
         button?.focus();
     }, []);
+
+    function remove(index: number) {
+        const row = reorder.list.current?.children[index];
+        const next = row?.nextElementSibling ?? row?.previousElementSibling;
+        (next?.querySelector<HTMLButtonElement>('[popovertarget]') ?? closeButton.current)?.focus();
+        onRemove(upcoming[index].key);
+    }
 
     return (
         <section
@@ -46,6 +75,10 @@ export default memo(function PlayerQueue({
             className="col-start-1 row-start-4 flex max-h-[clamp(8rem,100dvh-28rem,min(35dvh,24rem))] min-h-0 min-w-0 flex-col border-t border-line/50 lg:row-start-3 lg:max-h-none"
             onKeyDown={(event) => {
                 if (event.key === 'Escape') {
+                    if (event.currentTarget.querySelector(':popover-open')) {
+                        event.stopPropagation();
+                        return;
+                    }
                     event.preventDefault();
                     onClose();
                 }
@@ -84,16 +117,14 @@ export default memo(function PlayerQueue({
                         className="grid grid-cols-1 gap-3 overflow-y-auto overscroll-contain scroll-py-2 px-4 pt-1 pb-3 sm:px-8 lg:px-4"
                     >
                         <div className="grid grid-cols-1 gap-1">
-                            <h3 className="text-xs font-semibold text-muted">Now playing</h3>
+                            <div className="flex items-center justify-between gap-2 text-xs text-muted">
+                                <h3 className="font-semibold">Now playing</h3>
+                                {current && <span>{status}</span>}
+                            </div>
                             {current ? (
-                                <div className="flex items-center gap-2 rounded-lg bg-raised p-2">
-                                    <Artwork url={current.artwork_url} size="compact" />
-                                    <div className="min-w-0">
-                                        <p title={current.title} className="line-clamp-2 font-medium wrap-anywhere">
-                                            {current.title}
-                                        </p>
-                                        <p className="text-xs text-muted">{status}</p>
-                                    </div>
+                                <div className="queue-track flex items-center gap-2 rounded-lg bg-raised p-2">
+                                    <QueueTrack key={current.id} track={current} />
+                                    {current.playable && <SaveTrackButton track={current} open={save} />}
                                 </div>
                             ) : (
                                 <p className="text-muted">Nothing playing. Press Play to start the queue.</p>
@@ -109,46 +140,38 @@ export default memo(function PlayerQueue({
                                         <li
                                             key={key}
                                             {...reorder.rowProps(index)}
-                                            className="flex items-center gap-2 py-1 select-none"
+                                            className="flex items-center py-1 select-none"
                                         >
                                             <button
                                                 type="button"
                                                 aria-label={`Play ${track.title} now`}
                                                 data-reorder-focus
-                                                {...reorder.controls(index)}
-                                                className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-raised"
+                                                {...reorder.controls(index, playlistTitle(track))}
+                                                className="queue-track flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-left hover:bg-raised lg:px-0"
                                                 onClick={() => {
                                                     closeButton.current?.focus();
                                                     onPlay(key);
                                                 }}
                                             >
-                                                <Icon name="play" />
-                                                <Artwork url={track.artwork_url} size="compact" />
-                                                <span
-                                                    title={track.title}
-                                                    className="truncate font-medium lg:line-clamp-2 lg:wrap-anywhere lg:whitespace-normal"
-                                                >
-                                                    {track.title}
-                                                </span>
+                                                <QueueTrack track={track} />
                                             </button>
-                                            <button
-                                                type="button"
-                                                aria-label={`Remove ${track.title} from queue`}
-                                                title="Remove from queue"
-                                                data-queue-remove
-                                                className="playback-action shrink-0"
-                                                onClick={(event) => {
-                                                    const row = event.currentTarget.parentElement;
-                                                    const next = row?.nextElementSibling ?? row?.previousElementSibling;
-                                                    (
-                                                        next?.querySelector<HTMLButtonElement>('[data-queue-remove]') ??
-                                                        closeButton.current
-                                                    )?.focus();
-                                                    onRemove(key);
-                                                }}
-                                            >
-                                                <Icon name="close" />
-                                            </button>
+                                            <TrackActions
+                                                title={track.title}
+                                                className="size-11 shrink-0 border-0"
+                                                actions={[
+                                                    {
+                                                        label: 'Add to playlists',
+                                                        icon: 'bookmark',
+                                                        opensDialog: true,
+                                                        onSelect: () => save(track),
+                                                    },
+                                                    {
+                                                        label: 'Remove from queue',
+                                                        icon: 'close',
+                                                        onSelect: () => remove(index),
+                                                    },
+                                                ]}
+                                            />
                                         </li>
                                     ))}
                                 </ol>
@@ -157,6 +180,7 @@ export default memo(function PlayerQueue({
                     </div>
                 </div>
             )}
+            {picker}
         </section>
     );
 });

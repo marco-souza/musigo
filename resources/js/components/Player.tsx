@@ -1,12 +1,13 @@
 import { Link } from '@inertiajs/react';
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import Artwork from '@/components/Artwork';
 import Icon, { type IconName } from '@/components/Icon';
 import PlayerQueue from '@/components/PlayerQueue';
 import WaveformSeek, { formatTime } from '@/components/WaveformSeek';
 import { PlaybackContext, TimelineContext } from '@/hooks/usePlayback';
 import { usePlaybackController } from '@/hooks/usePlaybackController';
+import { useSidebarWidth } from '@/hooks/useSidebarWidth';
 import type { Playlist } from '@/types/library';
 
 export default function Player({
@@ -33,6 +34,7 @@ export default function Player({
     const [open, setOpen] = useState(false);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const collapsed = sidebarCollapsed && !open;
+    const { width, divider } = useSidebarWidth();
     const {
         audio,
         queue,
@@ -149,7 +151,8 @@ export default function Player({
     const layout = (
         <div
             ref={rootRef}
-            className={`grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] bg-canvas @container-size lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:[reading-flow:grid-rows] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[14rem_minmax(0,1fr)]'}`}
+            style={{ '--sidebar-width': collapsed ? '4rem' : `${width}px` } as CSSProperties}
+            className="grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] bg-canvas @container-size lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:[reading-flow:grid-rows]"
             onKeyDown={(event) => {
                 if (expanded && event.key === 'Escape' && !event.defaultPrevented) {
                     event.preventDefault();
@@ -159,6 +162,18 @@ export default function Player({
         >
             <TimelineContext.Provider value={timeline}>
                 {navigation({ collapsed, onNavigate: exitForNavigation })}
+                {!collapsed && (
+                    <div
+                        role="separator"
+                        aria-label="Resize sidebar"
+                        aria-orientation="vertical"
+                        aria-controls="library-navigation"
+                        tabIndex={0}
+                        title="Drag to resize sidebar. Double-click to reset."
+                        {...divider}
+                        className="z-1 col-start-1 row-start-2 row-end-4 hidden w-3 translate-x-1/2 cursor-col-resize touch-none justify-self-end select-none before:mx-auto before:block before:h-full before:w-px before:bg-line/30 hover:before:bg-action focus-visible:outline-none focus-visible:before:w-1 focus-visible:before:bg-action data-dragging:before:w-0.5 data-dragging:before:bg-action lg:block"
+                    />
+                )}
                 {topbar({ collapsed, expanded, onNavigate: exitForNavigation, onToggle: toggleSidebar })}
                 <div className="relative col-start-1 row-start-3 flex min-h-0 min-w-0 flex-col @container-size lg:col-start-2 lg:row-span-2 lg:row-start-2">
                     <div
