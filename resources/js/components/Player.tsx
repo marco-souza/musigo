@@ -15,7 +15,12 @@ export default function Player({
     children,
 }: {
     navigation: (sidebar: { collapsed: boolean; onNavigate: () => void }) => ReactNode;
-    topbar: (sidebar: { collapsed: boolean; expanded: boolean; onToggle: () => void }) => ReactNode;
+    topbar: (sidebar: {
+        collapsed: boolean;
+        expanded: boolean;
+        onToggle: () => void;
+        onNavigate: () => void;
+    }) => ReactNode;
     children: ReactNode;
 }) {
     const rootRef = useRef<HTMLDivElement>(null);
@@ -144,7 +149,7 @@ export default function Player({
     const layout = (
         <div
             ref={rootRef}
-            className={`grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto_auto] bg-surface lg:grid-rows-[auto_minmax(0,1fr)_auto] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[18rem_minmax(0,1fr)]'}`}
+            className={`grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] bg-surface @container-size lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:[reading-flow:grid-rows] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[18rem_minmax(0,1fr)]'}`}
             onKeyDown={(event) => {
                 if (expanded && event.key === 'Escape' && !event.defaultPrevented) {
                     event.preventDefault();
@@ -154,8 +159,8 @@ export default function Player({
         >
             <TimelineContext.Provider value={timeline}>
                 {navigation({ collapsed, onNavigate: exitForNavigation })}
-                <div className="relative col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
-                    {topbar({ collapsed, expanded, onToggle: toggleSidebar })}
+                {topbar({ collapsed, expanded, onToggle: toggleSidebar, onNavigate: exitForNavigation })}
+                <div className="relative col-start-1 row-start-3 flex min-h-0 min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:border-s lg:border-line/30">
                     <div
                         ref={browseRef}
                         scroll-region=""
@@ -225,7 +230,7 @@ export default function Player({
                 </div>
                 <section
                     aria-label="Audio player"
-                    className="player-dock col-span-full row-start-4 min-w-0 bg-surface lg:row-start-3"
+                    className="player-dock col-span-full row-start-5 min-w-0 bg-surface lg:row-start-4"
                     onKeyDown={(event) => {
                         if (!expanded && open && event.key === 'Escape') {
                             event.preventDefault();

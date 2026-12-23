@@ -46,19 +46,18 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 
 ## Library and sync
 
-- **Navigation:** In the desktop sidebar, keep the Musigo logo (linking
-  home), **Playlists**, and **Local library** above the independently
-  scrolling **Queue**. The desktop topbar starts at the sidebar divider with
-  the collapse toggle, followed by **Search Musigo** and the current page’s
-  actions on the right. Collapsing to an icon rail moves the toggle left and
-  gives search more room. Queue temporarily expands the sidebar and closing
-  it restores the rail. The topbar stays visible while the library scrolls.
-  At narrow widths, keep compact navigation above the topbar. Fit a single
-  action beside search, but give the YouTube action pair a row of its own.
-  Use readable labels and 44 px touch targets. Queue stays above the bottom
-  bar. Mark
-  the active section with a rule and stronger type, and keep breadcrumbs on
-  secondary pages.
+- **Navigation:** Span the desktop topbar across both the sidebar and page.
+  Put the Musigo logo (linking home) above the sidebar, the collapse toggle
+  at the sidebar divider, then **Search Musigo** and the current page’s
+  actions. The bar stays visible while the library scrolls. In the sidebar,
+  keep **Playlists** and **Local library** above the independently scrolling
+  **Queue**. Collapsing to an icon rail moves the toggle left and gives
+  search more room. Queue temporarily expands the sidebar; closing it
+  restores the rail. At narrow widths, keep compact navigation above search.
+  Fit a single action beside search, but give the YouTube action pair a row
+  of its own. Use readable labels and 44 px touch targets. Queue stays above
+  the bottom bar. Mark the active section with a rule and stronger type, and
+  keep breadcrumbs on secondary pages.
 - **Home:** Lead with separate **Local playlists** and **YouTube playlists**
   rows of square covers. Each row scrolls sideways independently with touch
   and keeps focused links visible. Put the title below the artwork and show

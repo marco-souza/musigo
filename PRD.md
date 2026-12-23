@@ -439,8 +439,9 @@ changes what comes first, never where Musigo looks.
 **Approved** (post-V1)
 
 Keep the primary action for the page in reach while browsing long playlists.
-Use the supplied 1Password screenshots for the expanded and collapsed layouts,
-with Musigo’s colors and outlined controls.
+On desktop, the topbar spans the full window above both the sidebar and the
+page. Use the supplied 1Password screenshots for the expanded and collapsed
+layouts, with Musigo’s colors and outlined controls.
 
 - **Left:** Align the desktop collapse/expand button with the right edge of
   the sidebar. It moves left with the collapsed rail. Keep Queue’s temporary

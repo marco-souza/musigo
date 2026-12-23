@@ -84,7 +84,7 @@ export default function OmniSearch({ context }: { context: string }) {
             </div>
             {open && (
                 <div
-                    className="absolute inset-x-3 top-[3.25rem] mt-2 max-h-[max(4rem,min(24rem,calc(100cqh-4.5rem)))] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-1 shadow-xl sm:inset-x-6 @min-[38rem]:inset-x-0 @min-[38rem]:top-full"
+                    className="absolute inset-x-3 top-[3.25rem] mt-2 max-h-[max(4rem,min(24rem,calc(100cqh-19rem)))] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface p-1 shadow-xl sm:inset-x-6 lg:max-h-[min(24rem,calc(100cqh-9rem))] @min-[38rem]:inset-x-0 @min-[38rem]:top-full"
                     onMouseDown={(event) => event.preventDefault()}
                 >
                     {!results.length && (
