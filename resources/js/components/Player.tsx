@@ -266,7 +266,7 @@ export default function Player({
                             else setOpen(true);
                         }}
                     >
-                        <div className="grid grid-cols-1 items-center gap-2 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] lg:gap-x-6 lg:px-8">
+                        <div className="grid grid-cols-1 items-center gap-2 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-6 lg:px-8">
                             <div className="flex min-w-0 items-center gap-3">
                                 <button
                                     ref={queueButton}

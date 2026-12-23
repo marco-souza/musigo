@@ -138,10 +138,13 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
 - **Desktop bar:** At left, put **Queue** before the 48 px cover, track
   title, and source playlist link. In the center, place **Shuffle**, **Previous**,
   **Play/Pause**, **Next**, and **Repeat** above elapsed time, a thin seekable
-  progress line, and duration. Leave a visible gap between the transport and
-  progress line. At right, place mute, volume slider, and **Full screen**.
-  Use compact dock buttons with visible focus. On narrow screens, reflow
-  these groups without hiding controls or requiring horizontal scrolling.
+  progress line, and duration. At right, place mute, volume slider, and **Full
+  screen**. Give the left and right groups equal width and reserve equal
+  space for both timestamps. Align **Play/Pause** and the midpoint of the
+  seek line with the window center, even with Queue open or in full screen.
+  Keep a visible gap between them and visible focus on compact buttons.
+  On narrow screens, stack the groups on the same center axis without
+  hiding controls or requiring horizontal scrolling.
   Do not add a microphone, device picker, or mini-player.
 - Keep every control keyboard accessible with the token focus outline
   visible and unclipped. Use text or distinct icons as well as color to

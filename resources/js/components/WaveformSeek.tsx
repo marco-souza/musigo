@@ -23,11 +23,12 @@ export default function WaveformSeek({
     const position = Math.min(elapsed, duration);
     const percentage = duration > 0 ? (position / duration) * 100 : 0;
     const seekClass = wide ? (path ? 'waveform-seek' : '') : 'progress-seek';
+    const columns = wide ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[7ch_minmax(0,1fr)_7ch]';
 
     return (
         <div className="grid min-w-0 gap-1">
-            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted tabular-nums">
-                <span>{formatTime(position)}</span>
+            <div className={`grid items-center gap-2 text-xs text-muted tabular-nums ${columns}`}>
+                <span className="text-end">{formatTime(position)}</span>
                 <div className={`relative grid items-center ${wide ? 'h-20' : 'h-6'}`}>
                     {path && (
                         <svg
