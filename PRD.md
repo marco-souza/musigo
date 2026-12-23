@@ -5,8 +5,9 @@
 [frontend state refactor](#7-frontend-state-refactor), and
 [media keys](#8-media-keys). Approved post-V1 features include
 [local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
-[queue reordering](#11-queue-reordering), [omni search](#12-omni-search), and
-[playlist reordering](#13-playlist-reordering).
+[queue reordering](#11-queue-reordering), [omni search](#12-omni-search),
+[playlist reordering](#13-playlist-reordering), and the
+[contextual playlist topbar](#14-contextual-playlist-topbar).
 
 ## Goal
 
@@ -432,6 +433,59 @@ changes what comes first, never where Musigo looks.
   checks retain surviving occurrences in saved order and append new occurrences
   in source order. Replacing the source resets manual ordering. These rules
   supersede the earlier source-order and order-added requirements.
+
+## 14. Contextual playlist topbar
+
+**Approved** (post-V1)
+
+Keep the primary action for the page in reach while browsing long playlists.
+Use the supplied 1Password screenshots for the expanded and collapsed layouts,
+with Musigo’s colors and outlined controls.
+
+- **Left:** Align the desktop collapse/expand button with the right edge of
+  the sidebar. It moves left with the collapsed rail. Keep Queue’s temporary
+  sidebar expansion and the compact navigation on narrow screens.
+- **Center:** Keep one [Search Musigo](#12-omni-search) field. It shifts left
+  and widens when the sidebar collapses. Keep the topbar visible on scroll.
+- **Right:** Show actions for the page being viewed, not the track playing.
+  At narrow widths, keep compact navigation and 44 px touch targets with
+  readable action labels. Put the two YouTube actions below search if they
+  don’t fit beside it. Check at 320 px with Queue open: no horizontal page
+  scrolling, and the Add tracks list and footer actions remain reachable
+  in the modal. Leave the action area empty on other pages.
+
+### Playlist actions
+
+- **Playlists** (`/`): Replace the two row-level creation links with one
+  **+ Add playlist** dropdown. **Add YouTube playlist** and **Create local
+  playlist** open the existing URL and name forms respectively.
+- **YouTube playlist:** Move **Check for updates** (or **Retry check**) and
+  **Sync** from below the hero to the topbar, in that order. Preserve the
+  [sync rules](#2-check-updates--sync-new-tracks), pending count, and disabled
+  states. Keep status, progress, and errors inline and track retries on rows.
+- **Local playlist:** **+ Add tracks** opens a modal instead of showing the
+  [full Library below the tracks](#browse-build-and-play). Keep **Add to
+  playlist** on the Library page unchanged.
+
+### Add tracks
+
+- Focus a local title search on open. Show Library tracks in Library order,
+  excluding current members by track ID, not title. Only playable tracks can
+  be selected. Distinguish no remaining tracks from no search matches.
+- Allow multiple selections with checkboxes. Keep selections across searches,
+  show the selected count, and disable **Add** until at least one is selected.
+  **Cancel** or Escape discards the selection. Keep focus inside the modal
+  while open and return it to **Add tracks** on close.
+- **Add** appends the selected tracks once each in selection order, preserving
+  [saved order](#13-playlist-reordering). Recheck eligibility on submit. If a
+  track is already a member, skip it. On failure, explain the issue and allow
+  retry without duplicates. On success, close the modal and refresh the list
+  and count. Never interrupt playback or change the active queue.
+
+**Acceptance:** With A already in a local playlist, open **Add tracks** and
+verify A is absent. Select C, search for B, select it, then cancel. Reopen
+with no selections, repeat, and add. Expect A, C, B after reload and none of
+those tracks in the picker. Verify the queue stays unchanged during the edit.
 
 ## Design system
 

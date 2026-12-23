@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import Artwork from '@/components/Artwork';
-import Icon from '@/components/Icon';
 import PlaylistCheckStatus from '@/components/PlaylistCheckStatus';
 import PlaylistTrackCount from '@/components/PlaylistTrackCount';
 import StatusLabel from '@/components/StatusLabel';
@@ -38,15 +37,9 @@ function PlaylistRow({
     const heading = local ? 'local-playlists' : 'youtube-playlists';
     return (
         <section className="grid min-w-0 gap-2" aria-labelledby={heading}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 id={heading} className="text-base font-semibold">
-                    {title}
-                </h2>
-                <Link href={local ? '/playlists/local/create' : '/playlists/create'} className="primary-action">
-                    <Icon name="plus" />
-                    {local ? 'Create local playlist' : 'Add YouTube playlist'}
-                </Link>
-            </div>
+            <h2 id={heading} className="text-base font-semibold">
+                {title}
+            </h2>
             {playlists.length === 0 ? (
                 <p className="text-muted">
                     {local

@@ -32,6 +32,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/playlists/{playlist}/checks", playlistchecks.Store).Name("playlists.checks.store")
 	route.Post("/playlists/{playlist}/downloads", downloads.Store).Name("playlists.downloads.store")
 	route.Post("/playlists/{playlist}/tracks/{track}/retries", downloads.Retry).Name("playlists.tracks.retries.store")
+	route.Post("/playlists/{playlist}/tracks", playlistmemberships.StoreBatch).Name("playlists.tracks.store")
 	route.Delete("/playlists/{playlist}/tracks/{track}", playlistmemberships.Destroy).Name("playlists.tracks.destroy")
 	route.Get("/tracks/{track}/cover", trackcovers.Show).Name("tracks.cover.show")
 	route.Get("/tracks/{track}/audio", trackaudio.Show).Name("tracks.audio.show")

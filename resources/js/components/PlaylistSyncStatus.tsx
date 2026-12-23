@@ -19,8 +19,34 @@ export interface PlaylistSync {
     up_to_date: boolean;
 }
 
-export default function PlaylistSyncToolbar({ playlist, sync }: { playlist: Playlist; sync: PlaylistSync }) {
-    const id = useId();
+type Props = { playlist: Playlist; sync: PlaylistSync };
+
+export function PlaylistSyncActions({ playlist, sync }: Props) {
+    const describedBy = `playlist-${playlist.id}-sync-status`;
+    return (
+        <div role="group" aria-label="Playlist update actions" className="flex min-w-0 justify-end gap-2">
+            <MediaAction
+                action={`/playlists/${playlist.id}/checks`}
+                label={playlist.check_error ? 'Retry check' : 'Check for updates'}
+                inactive={sync.media_busy}
+                describedBy={describedBy}
+            />
+            <MediaAction
+                action={`/playlists/${playlist.id}/downloads`}
+                label={
+                    sync.can_sync
+                        ? `Sync ${sync.pending_count} new ${sync.pending_count === 1 ? 'track' : 'tracks'}`
+                        : 'Sync'
+                }
+                inactive={!sync.can_sync}
+                primary={sync.can_sync}
+                describedBy={describedBy}
+            />
+        </div>
+    );
+}
+
+export default function PlaylistSyncStatus({ playlist, sync }: Props) {
     const notice = usePage().flash.media_notice;
     const status = sync.checking ? (
         <StatusLabel icon="clock">Checking for updates…</StatusLabel>
@@ -49,33 +75,16 @@ export default function PlaylistSyncToolbar({ playlist, sync }: { playlist: Play
             aria-label="Playlist updates"
             className="grid gap-3 rounded-lg border border-line/30 px-4 py-3 sm:px-6"
         >
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <div className="flex min-w-0 gap-2">
-                    <MediaAction
-                        action={`/playlists/${playlist.id}/checks`}
-                        label={playlist.check_error ? 'Retry check' : 'Check for updates'}
-                        inactive={sync.media_busy}
-                        describedBy={id}
-                    />
-                    <MediaAction
-                        action={`/playlists/${playlist.id}/downloads`}
-                        label={
-                            sync.can_sync
-                                ? `Sync ${sync.pending_count} new ${sync.pending_count === 1 ? 'track' : 'tracks'}`
-                                : 'Sync'
-                        }
-                        inactive={!sync.can_sync}
-                        primary={sync.can_sync}
-                        describedBy={id}
-                    />
+            <div className="grid min-w-0 gap-1">
+                <div
+                    id={`playlist-${playlist.id}-sync-status`}
+                    role="status"
+                    className="flex flex-wrap gap-x-3 gap-y-1"
+                >
+                    {status}
+                    {typeof notice === 'string' && <StatusLabel icon="alert">{notice}</StatusLabel>}
                 </div>
-                <div className="grid min-w-0 gap-1">
-                    <div id={id} role="status" className="flex flex-wrap gap-x-3 gap-y-1">
-                        {status}
-                        {typeof notice === 'string' && <StatusLabel icon="alert">{notice}</StatusLabel>}
-                    </div>
-                    {playlist.last_checked_at && <PlaylistCheckStatus checkedAt={playlist.last_checked_at} compact />}
-                </div>
+                {playlist.last_checked_at && <PlaylistCheckStatus checkedAt={playlist.last_checked_at} compact />}
             </div>
             {sync.downloading && (
                 <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
@@ -128,7 +137,7 @@ function MediaAction({
 }) {
     const pendingId = useId();
     return (
-        <Form action={action} method="post" options={{ preserveScroll: true }}>
+        <Form action={action} method="post" options={{ preserveScroll: true }} className="flex min-w-0">
             {({ processing }) => (
                 <>
                     <button
@@ -139,7 +148,7 @@ function MediaAction({
                             // Keep focus while the request or background operation makes this action inert.
                             if (inactive || processing) event.preventDefault();
                         }}
-                        className={primary ? 'primary-action' : 'toolbar-action'}
+                        className={`${primary ? 'primary-action' : 'toolbar-action'} min-h-11 px-2 leading-tight sm:px-3 lg:min-h-10`}
                     >
                         {label}
                     </button>

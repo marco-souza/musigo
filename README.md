@@ -100,9 +100,9 @@ The signed-in path has not been verified end to end.
 
 ## Use Musigo
 
-1. Select **Add YouTube playlist** and paste a YouTube playlist URL. Saving it does
-   not check YouTube.
-2. Open the playlist and select **Check for updates**. Select **Sync** when
+1. In **Playlists**, open **Add playlist → Add YouTube playlist** and paste a
+   YouTube playlist URL. Saving it does not check YouTube.
+2. Open the playlist and select **Check for updates** in the topbar. Select **Sync** when
    there are new tracks, or **Retry** next to a failed track. Checks and
    downloads run one at a time in the app process while you browse. If the
    app stops mid-sync, start it again and use **Sync** or **Retry**.
@@ -141,7 +141,7 @@ idle queue or replay the last track.
   Drag a card (hold first on touch) or focus it and press **Alt+↑/↓**.
   Drop outside the list or press Escape to cancel a drag. Reordering never
   changes the saved playlist. Close with **×** or Escape to return focus
-  to **Queue**. On desktop, use the toggle by the logo to collapse navigation
+  to **Queue**. On desktop, use the topbar toggle to collapse navigation
   to icons. Opening Queue temporarily expands a collapsed sidebar.
 - **Volume and modes:** The **Volume** slider turns gray while muted. Drag
   it or use the arrow keys to unmute at the new level. The mute button
@@ -160,11 +160,12 @@ idle queue or replay the last track.
 
 ## Manage playlists
 
-**Playlists** has separate rows for local and YouTube playlists. Select
-**Create local playlist**, then scroll below its tracks to **Add from
-library**. Select **Add** beside a playable track. You can also choose
-**Add to playlist** from a track's three-dot menu in **Local library**.
-New tracks append without duplicates. Removing a track from its playlist
+**Playlists** has separate rows for local and YouTube playlists. Choose
+**Add playlist → Create local playlist**. In the new playlist, open
+**Add tracks** to search and select playable tracks from the Library.
+Selections persist as you search and append in selection order, without
+duplicates. You can also choose **Add to playlist** from a track's three-dot
+menu in **Local library**. Removing a track from its playlist
 does not remove the download.
 
 Drag a track in a local or YouTube playlist (hold first on touch), or focus

@@ -1,22 +1,20 @@
 import { Form, Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import PlaylistLibrary from '@/components/PlaylistLibrary';
 import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
-import PlaylistSyncToolbar, { type PlaylistSync } from '@/components/PlaylistSyncToolbar';
+import PlaylistSyncStatus, { type PlaylistSync } from '@/components/PlaylistSyncStatus';
 import TrackRow from '@/components/TrackRow';
 import { usePlaylistPolling } from '@/hooks/usePlaylistPolling';
 import { useReorder } from '@/hooks/useReorder';
-import type { Playlist, PlaylistMembership, Track } from '@/types/library';
+import type { Playlist, PlaylistMembership } from '@/types/library';
 
 interface Props {
     playlist: Playlist;
     memberships: PlaylistMembership[];
     sync?: PlaylistSync;
-    libraryTracks?: Track[];
 }
 
-export default function Show({ playlist, memberships, sync, libraryTracks }: Props) {
+export default function Show({ playlist, memberships, sync }: Props) {
     const source = { id: playlist.id, title: playlist.title };
     const rows = memberships.map(({ track, ...membership }) => ({
         ...membership,
@@ -50,10 +48,10 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
                 emptyMessage={
                     sync
                         ? noAudioMessage(playlist, sync, memberships.length)
-                        : 'Add playable tracks from the library below.'
+                        : 'Use Add tracks to choose playable tracks from the Library.'
                 }
             />
-            {sync && <PlaylistSyncToolbar playlist={playlist} sync={sync} />}
+            {sync && <PlaylistSyncStatus playlist={playlist} sync={sync} />}
             <section aria-labelledby="playlist-tracks" className="grid gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 id="playlist-tracks" className="text-base font-semibold">
@@ -164,7 +162,6 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
                     </ol>
                 )}
             </section>
-            {libraryTracks && <PlaylistLibrary playlistId={playlist.id} tracks={libraryTracks} members={queue} />}
         </div>
     );
 }
@@ -173,9 +170,9 @@ function noAudioMessage(playlist: Playlist, sync: PlaylistSync, trackCount: numb
     if (sync.checking) return 'Checking for tracks you can sync.';
     if (sync.downloading) return 'Tracks become playable as downloads finish.';
     if (sync.media_busy) return 'No audio is playable yet. Wait for the current media operation to finish.';
-    if (playlist.check_error) return 'No tracks are playable locally. Retry the check below.';
+    if (playlist.check_error) return 'No tracks are playable locally. Use Retry check in the topbar.';
     if (!playlist.last_checked_at) return 'Check for updates to find tracks you can sync.';
-    if (sync.pending_count > 0) return 'Sync the new tracks below to play them locally.';
+    if (sync.pending_count > 0) return 'Use Sync in the topbar to play the new tracks locally.';
     if (sync.missing_local_count > 0) return 'Restore the missing audio files, then reload the playlist to play them.';
     if (sync.failed_count > 0) return 'No audio is available yet. Retry eligible downloads in the track list.';
     if (trackCount > 0)

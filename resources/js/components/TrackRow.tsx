@@ -123,7 +123,7 @@ export default function TrackRow({
                             >
                                 <Icon name="more" className="size-5" />
                             </button>
-                            <div ref={popover} id={actionsId} popover="auto" className="track-queue-actions">
+                            <div ref={popover} id={actionsId} popover="auto" className="action-popover">
                                 {actions.map(({ label, icon, onSelect, opensDialog }) => (
                                     <button
                                         key={label}

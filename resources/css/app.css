@@ -113,12 +113,12 @@
         @apply rounded-lg bg-action/10 outline-2 outline-offset-2 outline-action;
     }
 
-    .track-queue-actions {
+    .action-popover {
         @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
     }
 
     @supports (position-area: block-end) {
-        .track-queue-actions {
+        .action-popover {
             inset: auto;
             margin: 0.25rem 0;
             position-area: block-end span-inline-start;
@@ -127,6 +127,10 @@
                 flip-inline,
                 flip-block flip-inline;
         }
+    }
+
+    .playlist-create-link {
+        @apply flex min-h-11 items-center rounded px-3 hover:bg-raised focus-visible:-outline-offset-2;
     }
 
     .library-nav-link {

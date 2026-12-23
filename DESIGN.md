@@ -48,10 +48,15 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 
 - **Navigation:** In the desktop sidebar, keep the Musigo logo (linking
   home), **Playlists**, and **Local library** above the independently
-  scrolling **Queue**. Use a labeled desktop toggle to collapse navigation
-  to an icon rail. Opening Queue temporarily expands the sidebar and closing
-  it restores the rail. The library scrolls separately. On narrow screens,
-  keep compact top navigation and place Queue above the bottom bar. Mark
+  scrolling **Queue**. The desktop topbar starts at the sidebar divider with
+  the collapse toggle, followed by **Search Musigo** and the current page’s
+  actions on the right. Collapsing to an icon rail moves the toggle left and
+  gives search more room. Queue temporarily expands the sidebar and closing
+  it restores the rail. The topbar stays visible while the library scrolls.
+  At narrow widths, keep compact navigation above the topbar. Fit a single
+  action beside search, but give the YouTube action pair a row of its own.
+  Use readable labels and 44 px touch targets. Queue stays above the bottom
+  bar. Mark
   the active section with a rule and stronger type, and keep breadcrumbs on
   secondary pages.
 - **Home:** Lead with separate **Local playlists** and **YouTube playlists**
@@ -60,23 +65,28 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   check status for YouTube only. Fall back to the first cached track cover in
   playlist order or the music-note tile. Browsing never fetches art from
   YouTube.
-- **Add playlist:** Use one labeled URL field. Keep errors inline and preserve
-  the entered URL after validation fails. Adding does not check YouTube.
+- **Add playlist:** Open one dropdown from the Playlists topbar for **Add
+  YouTube playlist** and **Create local playlist**. In the YouTube form, use
+  one labeled URL field. Keep errors inline and preserve the entered URL
+  after validation fails. Adding does not check YouTube.
 - **Playlist detail:** Lead with a hero: title, a round outlined Play control,
   and large square artwork. Place the artwork beside the title on desktop and
   stack the composition on narrow screens. Put ordered tracks beneath it in
   compact, ruled rows. Align track number, artwork, title, and status; put
   playback beside the art, not in a separate column of large buttons.
-  On local playlists, show **Add from library** after the playlist tracks
-  with inline **Add** controls and an **Added** state for existing members.
+  On local playlists, use **Add tracks** in the topbar. Open a modal with a
+  focused Library title search, scrollable checkbox rows, and the selection
+  count beside **Cancel** and **Add**. Keep existing members out of the list
+  and label unplayable tracks **Unavailable**. Size the modal to the viewport
+  and leave both buttons reachable on narrow screens.
   Reorder the main Tracks list on either playlist type with the same drag,
   touch hold, drop line, cancellation, and Alt+↑/↓ behavior as Queue. Keep
   row controls separate from dragging and announce saved positions.
-- **Sync controls:** Put **Check for updates** and **Sync** in a quiet toolbar
-  below the hero. Check comes first. When a check finds new tracks, **Sync N
-  new tracks** becomes the primary green action. Explain disabled Sync with
-  **Not checked**, **Up to date**, or the relevant reason. Show a short useful
-  summary rather than a row of zero counts.
+- **Sync controls:** Put **Check for updates** and **Sync** in the YouTube
+  playlist topbar, in that order. When a check finds new tracks, **Sync N
+  new tracks** becomes the primary green action. Keep status, progress, and
+  errors below the hero. Explain disabled Sync with **Not checked**, **Up to
+  date**, or the relevant reason. Show a short summary rather than zero counts.
 - **Progress:** Use quiet inline status, not a blocking dialog. Label checking,
   downloading, downloaded, unavailable, and failed states in text. Put retry
   actions next to their errors. Announce outcomes, not every progress tick.
@@ -87,7 +97,7 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
 [local playlists requirements](PRD.md#9-local-playlists-post-v1).
 
 - Place **Edit source** and **Delete playlist** among secondary playlist
-  actions. Keep the hero and sync toolbar focused on playback and updates.
+  actions. Keep the hero and topbar focused on playback and updates.
 - Reuse the labeled URL field and inline errors for **Edit source**. Explain
   that the track list will reset and local downloads will stay. Keep the URL
   in the field if validation fails.

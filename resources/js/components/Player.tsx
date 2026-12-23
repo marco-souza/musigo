@@ -11,11 +11,11 @@ import type { Playlist } from '@/types/library';
 
 export default function Player({
     navigation,
-    search,
+    topbar,
     children,
 }: {
-    navigation: (sidebar: { collapsed: boolean; onToggle: () => void; onNavigate: () => void }) => ReactNode;
-    search: ReactNode;
+    navigation: (sidebar: { collapsed: boolean; onNavigate: () => void }) => ReactNode;
+    topbar: (sidebar: { collapsed: boolean; expanded: boolean; onToggle: () => void }) => ReactNode;
     children: ReactNode;
 }) {
     const rootRef = useRef<HTMLDivElement>(null);
@@ -153,9 +153,9 @@ export default function Player({
             }}
         >
             <TimelineContext.Provider value={timeline}>
-                {navigation({ collapsed, onToggle: toggleSidebar, onNavigate: exitForNavigation })}
-                <div className="relative col-start-1 row-start-2 flex min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
-                    {!expanded && search}
+                {navigation({ collapsed, onNavigate: exitForNavigation })}
+                <div className="relative col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
+                    {topbar({ collapsed, expanded, onToggle: toggleSidebar })}
                     <div
                         ref={browseRef}
                         scroll-region=""
