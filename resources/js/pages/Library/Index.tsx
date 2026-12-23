@@ -67,7 +67,7 @@ export default function Index({ tracks, playlistsByTrack, localPlaylists }: Prop
             ) : (
                 <ul role="list" className="border-t border-line/30">
                     {playbackTracks.map((track, index) => (
-                        <li key={track.id}>
+                        <li key={track.id} data-track-id={track.id} tabIndex={-1}>
                             <TrackRow
                                 track={track}
                                 queue={playbackTracks}

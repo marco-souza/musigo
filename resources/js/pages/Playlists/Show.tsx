@@ -52,7 +52,7 @@ export default function Show({ playlist, memberships, sync, libraryTracks }: Pro
                 ) : (
                     <ol className="list-decimal border-t border-line/30 pl-6 marker:text-xs marker:text-muted marker:tabular-nums sm:pl-8">
                         {rows.map(({ id, track, source_unavailable }, index) => (
-                            <li key={id}>
+                            <li key={id} data-track-id={track?.id} tabIndex={-1}>
                                 {track ? (
                                     <TrackRow
                                         track={track}

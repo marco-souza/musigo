@@ -43,7 +43,7 @@ export default memo(function PlayerQueue({
             id={id}
             hidden={!open}
             aria-labelledby={`${id}-title`}
-            className="col-start-1 row-start-3 flex max-h-[min(35dvh,24rem)] min-h-0 min-w-0 flex-col border-t border-line/50 lg:row-start-2 lg:max-h-none"
+            className="col-start-1 row-start-3 flex max-h-[clamp(8rem,100dvh-28rem,min(35dvh,24rem))] min-h-0 min-w-0 flex-col border-t border-line/50 lg:row-start-2 lg:max-h-none"
             onKeyDown={(event) => {
                 if (event.key === 'Escape') {
                     event.preventDefault();

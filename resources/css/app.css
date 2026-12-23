@@ -109,6 +109,10 @@
         @apply top-auto bottom-0;
     }
 
+    [data-track-id]:focus {
+        @apply rounded-lg bg-action/10 outline-2 outline-offset-2 outline-action;
+    }
+
     .track-queue-actions {
         @apply fixed inset-0 m-auto w-max rounded-lg border border-line bg-surface p-1 text-ink shadow-lg;
     }

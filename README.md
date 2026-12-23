@@ -112,6 +112,12 @@ The signed-in path has not been verified end to end.
    missing, the playlist reports it separately and sync does not fetch it
    again. Restore the original MP3 to resume playback.
 
+Use **Search Musigo** (⌘K on macOS, Ctrl+K on Linux) to find saved playlists
+and tracks, even before download. Type at least two letters or digits. The
+current page’s matches come first. Use ↑/↓ and Enter or tap a result to open
+its playlist or highlight its track without changing playback. Escape returns
+to the previous control. Search works offline with the local server running.
+
 The **full-width bottom bar** is always visible. It says **Nothing playing**
 until you select or queue a track, then keeps the track visible even when
 paused or finished. Use **Play/Pause**, **Previous**, and **Next** in the bar.

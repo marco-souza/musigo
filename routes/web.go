@@ -13,12 +13,14 @@ import (
 	"app/handlers/playlistchecks"
 	"app/handlers/playlistmemberships"
 	"app/handlers/playlists"
+	"app/handlers/search"
 	"app/handlers/trackaudio"
 	"app/handlers/trackcovers"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", playlists.Index).Name("playlists.index")
+	route.Get("/search", search.Index).Name("search.index")
 	route.Get("/playlists/create", playlists.Create).Name("playlists.create")
 	route.Post("/playlists", playlists.Store).Name("playlists.store")
 	route.Get("/playlists/local/create", playlists.CreateLocal).Name("playlists.local.create")

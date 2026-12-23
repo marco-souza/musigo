@@ -2,6 +2,7 @@ const paths = {
     waveform: 'M3 9v6m4-10v14m5-17v20m5-17v14m4-10v6',
     music: 'M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 1 1 6 0Zm11-2a3 2 0 1 1-6 0 3 2 0 1 1 6 0Z',
     plus: 'M12 5v14M5 12h14',
+    search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
     sidebar: 'M3 5h18v14H3zM9 5v14',
     playlists: 'M4 6h16M4 12h16M4 18h10',
     library: 'M3 5h4v14H3zm7 0h4v14h-4zm7 1 3-1 2 13-3 1z',

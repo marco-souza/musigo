@@ -11,9 +11,11 @@ import type { Playlist } from '@/types/library';
 
 export default function Player({
     navigation,
+    search,
     children,
 }: {
     navigation: (sidebar: { collapsed: boolean; onToggle: () => void; onNavigate: () => void }) => ReactNode;
+    search: ReactNode;
     children: ReactNode;
 }) {
     const rootRef = useRef<HTMLDivElement>(null);
@@ -152,12 +154,13 @@ export default function Player({
         >
             <TimelineContext.Provider value={timeline}>
                 {navigation({ collapsed, onToggle: toggleSidebar, onNavigate: exitForNavigation })}
-                <div className="relative col-start-1 row-start-2 min-w-0 bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
+                <div className="relative col-start-1 row-start-2 flex min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:border-s lg:border-line/30">
+                    {!expanded && search}
                     <div
                         ref={browseRef}
                         scroll-region=""
                         inert={expanded}
-                        className={`absolute inset-0 overflow-y-auto overscroll-y-contain scroll-py-2${expanded ? ' invisible' : ''}`}
+                        className={`min-h-0 flex-1 overflow-y-auto overscroll-y-contain scroll-py-2${expanded ? ' invisible' : ''}`}
                     >
                         {children}
                     </div>

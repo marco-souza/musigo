@@ -1,11 +1,18 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import Icon from '@/components/Icon';
+import OmniSearch from '@/components/OmniSearch';
 import Player from '@/components/Player';
 import type { Playlist } from '@/types/library';
 
 export default function LibraryLayout({ children }: { children: ReactNode }) {
-    const { component, props } = usePage<{ playlist?: Playlist; local?: boolean }>();
+    const { component, props, url } = usePage<{ playlist?: Playlist; local?: boolean }>();
+    const searchContext =
+        {
+            'Playlists/Index': 'page=playlists',
+            'Playlists/Show': `playlist_id=${props.playlist?.id}`,
+            'Library/Index': 'page=library',
+        }[component] ?? '';
     const current = {
         'Playlists/Create': props.local ? 'Create local playlist' : 'Add YouTube playlist',
         'Playlists/Show': props.playlist?.title,
@@ -14,6 +21,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
 
     return (
         <Player
+            search={<OmniSearch key={url} context={searchContext} />}
             navigation={({ collapsed, onToggle, onNavigate }) => (
                 <header className="col-start-1 row-start-1 border-b border-line/30 lg:border-b-0">
                     <div
