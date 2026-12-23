@@ -18,7 +18,7 @@ export default function AddPlaylistTracks(props: Props) {
                 type="button"
                 onClick={() => setOpen(true)}
                 aria-haspopup="dialog"
-                className="primary-action min-h-11 lg:min-h-10"
+                className="primary-action min-h-11 lg:min-h-10 lg:rounded-full"
             >
                 <Icon name="plus" />
                 Add tracks

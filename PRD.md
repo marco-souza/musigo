@@ -440,16 +440,16 @@ changes what comes first, never where Musigo looks.
 
 Keep the primary action for the page in reach while browsing long playlists.
 On desktop, the topbar spans the full window above both the sidebar and the
-page. Use the supplied 1Password screenshots for the expanded and collapsed
+page. Use the supplied YouTube screenshots for the expanded and collapsed
 layouts, with Musigo’s colors and outlined controls.
 
-- **Left:** Keep the Musigo logo. Put the desktop collapse/expand button at
-  the bottom of the sidebar, above the player dock and outside the scrolling
-  Queue. Keep Queue’s temporary expansion and compact navigation on narrow
-  screens.
+- **Left:** Put a desktop hamburger toggle before the Musigo logo. Both
+  stay in place when the sidebar changes width. Keep the icons in both
+  widths; hide the labels and show tooltips in the collapsed rail. Keep
+  Queue’s temporary expansion and compact navigation on narrow screens.
 - **Center:** Keep one [Search Musigo](#12-omni-search) field. On desktop,
-  center it in the window with a maximum width of 36 rem. It stays centered
-  when the sidebar changes width. Keep the topbar visible on scroll.
+  use a pill with a magnifier on the right, centered in the window at up to
+  36 rem wide. Keep it centered at either sidebar width and visible on scroll.
 - **Right:** Show actions for the page being viewed, not the track playing.
   At narrow widths, keep compact navigation and 44 px touch targets with
   readable action labels. Put the two YouTube actions below search if they

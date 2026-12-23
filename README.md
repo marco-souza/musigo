@@ -141,7 +141,7 @@ idle queue or replay the last track.
   Drag a card (hold first on touch) or focus it and press **Alt+↑/↓**.
   Drop outside the list or press Escape to cancel a drag. Reordering never
   changes the saved playlist. Close with **×** or Escape to return focus
-  to **Queue**. On desktop, use the toggle at the bottom of the sidebar to
+  to **Queue**. On desktop, use the hamburger beside the Musigo logo to
   collapse navigation to icons. Opening Queue temporarily expands the sidebar.
 - **Volume and modes:** The **Volume** slider turns gray while muted. Drag
   it or use the arrow keys to unmute at the new level. The mute button

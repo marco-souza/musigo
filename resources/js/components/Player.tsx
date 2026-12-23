@@ -15,7 +15,12 @@ export default function Player({
     children,
 }: {
     navigation: (sidebar: { collapsed: boolean; onNavigate: () => void }) => ReactNode;
-    topbar: (sidebar: { collapsed: boolean; expanded: boolean; onNavigate: () => void }) => ReactNode;
+    topbar: (sidebar: {
+        collapsed: boolean;
+        expanded: boolean;
+        onNavigate: () => void;
+        onToggle: () => void;
+    }) => ReactNode;
     children: ReactNode;
 }) {
     const rootRef = useRef<HTMLDivElement>(null);
@@ -144,7 +149,7 @@ export default function Player({
     const layout = (
         <div
             ref={rootRef}
-            className={`grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] bg-surface @container-size lg:[reading-flow:grid-rows] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[18rem_minmax(0,1fr)]'}`}
+            className={`grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] bg-canvas @container-size lg:grid-rows-[auto_auto_minmax(0,1fr)_auto] lg:[reading-flow:grid-rows] ${collapsed ? 'lg:grid-cols-[4rem_minmax(0,1fr)]' : 'lg:grid-cols-[14rem_minmax(0,1fr)]'}`}
             onKeyDown={(event) => {
                 if (expanded && event.key === 'Escape' && !event.defaultPrevented) {
                     event.preventDefault();
@@ -154,8 +159,8 @@ export default function Player({
         >
             <TimelineContext.Provider value={timeline}>
                 {navigation({ collapsed, onNavigate: exitForNavigation })}
-                {topbar({ collapsed, expanded, onNavigate: exitForNavigation })}
-                <div className="relative col-start-1 row-start-3 flex min-h-0 min-w-0 flex-col bg-canvas @container-size lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:border-s lg:border-line/30">
+                {topbar({ collapsed, expanded, onNavigate: exitForNavigation, onToggle: toggleSidebar })}
+                <div className="relative col-start-1 row-start-3 flex min-h-0 min-w-0 flex-col @container-size lg:col-start-2 lg:row-span-2 lg:row-start-2">
                     <div
                         ref={browseRef}
                         scroll-region=""
@@ -219,27 +224,13 @@ export default function Player({
                         onRemove={removeFromQueue}
                     />
                 )}
-                <div className="col-start-1 row-start-4 hidden border-t border-line/30 px-3 py-2 lg:block">
-                    <button
-                        type="button"
-                        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                        aria-controls="library-navigation"
-                        aria-expanded={!collapsed}
-                        data-sidebar-tooltip={collapsed ? 'Expand sidebar' : undefined}
-                        onClick={toggleSidebar}
-                        className={`toolbar-action gap-2 ${collapsed ? 'size-10 px-0' : 'px-3'}`}
-                    >
-                        <Icon name="sidebar" className="size-5" />
-                        {!collapsed && 'Collapse'}
-                    </button>
-                </div>
                 <audio hidden preload="metadata" {...audio.element} />
                 <div role="status" className="sr-only">
                     <span key={notice.count}>{notice.message}</span>
                 </div>
                 <section
                     aria-label="Audio player"
-                    className="player-dock col-span-full row-start-5 min-w-0 bg-surface"
+                    className="player-dock col-span-full row-start-5 min-w-0 bg-surface lg:row-start-4"
                     onKeyDown={(event) => {
                         if (!expanded && open && event.key === 'Escape') {
                             event.preventDefault();

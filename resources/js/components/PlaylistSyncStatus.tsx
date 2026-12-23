@@ -148,7 +148,7 @@ function MediaAction({
                             // Keep focus while the request or background operation makes this action inert.
                             if (inactive || processing) event.preventDefault();
                         }}
-                        className={`${primary ? 'primary-action' : 'toolbar-action'} min-h-11 px-2 leading-tight sm:px-3 lg:min-h-10`}
+                        className={`${primary ? 'primary-action' : 'toolbar-action'} min-h-11 px-2 leading-tight sm:px-3 lg:min-h-10 lg:rounded-full`}
                     >
                         {label}
                     </button>

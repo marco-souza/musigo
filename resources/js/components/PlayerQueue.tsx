@@ -124,7 +124,10 @@ export default memo(function PlayerQueue({
                                             >
                                                 <Icon name="play" />
                                                 <Artwork url={track.artwork_url} size="compact" />
-                                                <span title={track.title} className="truncate font-medium">
+                                                <span
+                                                    title={track.title}
+                                                    className="truncate font-medium lg:line-clamp-2 lg:wrap-anywhere lg:whitespace-normal"
+                                                >
                                                     {track.title}
                                                 </span>
                                             </button>

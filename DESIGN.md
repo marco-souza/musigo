@@ -47,19 +47,20 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
 ## Library and sync
 
 - **Navigation:** Span the desktop topbar across both the sidebar and page.
-  Put the Musigo logo (linking home) on the left, **Search Musigo** centered
-  at a maximum of 36 rem, and the current page’s actions on the right. The
-  bar stays visible while the library scrolls. In the sidebar, keep
-  **Playlists** and **Local library** above the independently scrolling
-  **Queue**, and pin the **Collapse** button to the bottom above the player
-  dock. In the icon rail, show tooltips on hover and keyboard focus. The
-  search field stays centered in either sidebar width. Queue temporarily
-  expands the sidebar; closing it restores the rail. At narrow widths, keep
-  compact navigation above search.
+  Put the hamburger before the Musigo logo on the left, a centered search
+  pill up to 36 rem wide, and the current page’s actions on the right. The
+  bar stays visible while the library scrolls. Neither the toggle nor search
+  shifts when the sidebar changes width. Keep the icons aligned in both
+  layouts, with text labels in the expanded sidebar and tooltips on hover
+  and keyboard focus in the rail. Keep **Playlists** and **Local library**
+  above the independently scrolling **Queue**. Queue temporarily expands
+  the sidebar; closing it restores the rail. At narrow widths, keep compact
+  navigation above search.
   Fit a single action beside search, but give the YouTube action pair a row
   of its own. Use readable labels and 44 px touch targets. Queue stays above
-  the bottom bar. Mark the active section with a rule and stronger type, and
-  keep breadcrumbs on secondary pages.
+  the bottom bar. Mark the active section with a pill on desktop, an
+  underline on narrow screens, and stronger type in both layouts. Keep
+  breadcrumbs on secondary pages.
 - **Home:** Lead with separate **Local playlists** and **YouTube playlists**
   rows of square covers. Each row scrolls sideways independently with touch
   and keeps focused links visible. Put the title below the artwork and show

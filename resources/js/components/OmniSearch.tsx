@@ -27,8 +27,10 @@ export default function OmniSearch({ context }: { context: string }) {
 
     return (
         <div className="z-10 w-full min-w-0 max-w-xl justify-self-center @min-[38rem]:relative">
-            <label className="flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-2 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action lg:h-10 lg:px-3">
-                <Icon name="search" className="size-4 lg:size-5" />
+            <label className="flex h-11 cursor-text items-center gap-2 rounded-lg border border-line bg-surface px-2 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action lg:h-10 lg:rounded-full lg:ps-4 lg:pe-0">
+                <span className="shrink-0 lg:order-last lg:grid lg:h-full lg:w-14 lg:place-items-center lg:rounded-e-full lg:border-s lg:border-line lg:bg-raised">
+                    <Icon name="search" className="size-4 lg:size-5" />
+                </span>
                 <input
                     ref={input}
                     role="combobox"

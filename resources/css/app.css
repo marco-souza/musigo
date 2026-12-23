@@ -134,7 +134,7 @@
     }
 
     .library-nav-link {
-        @apply inline-flex min-h-10 items-center border-b-2 border-transparent pt-0.5 text-muted hover:text-ink lg:rounded-e-lg lg:border-s-2 lg:border-b-0 lg:px-3 lg:pt-0 lg:hover:bg-raised;
+        @apply inline-flex min-h-10 items-center border-b-2 border-transparent pt-0.5 text-muted hover:text-ink lg:gap-5 lg:rounded-full lg:border-b-0 lg:px-2.5 lg:pt-0 lg:hover:bg-raised;
     }
 
     .library-nav-link[aria-current] {
@@ -149,6 +149,10 @@
         [data-sidebar-tooltip]:is(:hover, :focus-visible)::after {
             content: attr(data-sidebar-tooltip) / '';
             @apply pointer-events-none absolute start-full top-1/2 z-20 ms-2 w-max -translate-y-1/2 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-ink shadow-lg;
+        }
+
+        .topbar-menu[data-sidebar-tooltip]::after {
+            @apply start-0 top-full mt-2 ms-0 translate-y-0;
         }
     }
 
