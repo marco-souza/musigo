@@ -138,8 +138,8 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
 - **Desktop bar:** At left, put **Queue** before the 48 px cover, track
   title, and source playlist link. In the center, place **Shuffle**, **Previous**,
   **Play/Pause**, **Next**, and **Repeat** above elapsed time, a thin seekable
-  progress line, and duration. At right, place mute, volume slider, and **Full
-  screen**. Give the left and right groups equal width and reserve equal
+  progress line, and duration. At right, place **Auto DJ**, mute, volume, and
+  **Full screen**. Give the left and right groups equal width and reserve equal
   space for both timestamps. Align **Play/Pause** and the midpoint of the
   seek line with the window center, even with Queue open or in full screen.
   Keep a visible gap between them and visible focus on compact buttons.
@@ -151,7 +151,13 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
   show Shuffle on/off, Repeat Off/All/One, and mute state. Label the 0–100%
   volume slider. Gray out its fill while muted; changing the slider unmutes
   at the new level. The mute button preserves the level. Keep settings across
-  tracks, navigation, resizing, and full-screen transitions.
+  tracks, navigation, resizing, and full-screen transitions. Use a turntable
+  for **Auto DJ** and loop arrows for **Repeat**, with a 1 inside for Repeat
+  One. Mark active modes with a dot, as on Shuffle. Expose the mode and state
+  through accessible names or pressed state and tooltips. During a crossfade,
+  show the outgoing track and seek position until the incoming track takes over.
+  Right-click or Shift+F10 opens a compact popover above the turntable with
+  a single row: circular minus button, focused seconds input, circular plus button.
 - When a track from the displayed playlist is active, give its waveform room
   in the hero. Sync its seek position with the dock's progress line; don't
   render a waveform for every row. Use the Play control and row state to show

@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 import type { QueueEntry } from '@/services/playbackQueue';
-import { initialPlayback, reducePlayback } from '@/services/playbackState';
+import { crossfadeTarget, initialPlayback, reducePlayback } from '@/services/playbackState';
 
 function entry(key: number, id = key): QueueEntry {
     return {
@@ -84,6 +84,53 @@ test('Repeat All stops when every occurrence fails and an explicit retry clears 
     expect(retry.play).toBe('resume');
     expect(retry.state.failed.size).toBe(0);
     expect(currentKey(send({ type: 'advance', reason: 'error' }))).toBe(1);
+});
+
+test('Auto DJ adopts only the current target occurrence, retaining history without loading it again', () => {
+    const send = playback();
+    const queue = { entries: [entry(1), entry(2, 1), entry(3, 1), entry(4)], index: 0 };
+    expect(crossfadeTarget(send({ type: 'source', queue, rolls: [] }).state)).toBeUndefined();
+    expect(crossfadeTarget(send({ type: 'autoDJ' }).state)?.key).toBe(2);
+    const edited = send({ type: 'remove', key: 2 });
+    expect(crossfadeTarget(edited.state)?.key).toBe(3);
+    expect(send({ type: 'handoff', key: 2 })).toEqual({ state: edited.state });
+    const adopted = send({ type: 'handoff', key: 3 });
+    expect(adopted.play).toBe('adopt');
+    expect(currentKey(adopted)).toBe(3);
+    expect(send({ type: 'handoff', key: 3 })).toEqual({ state: adopted.state });
+    expect(crossfadeTarget(adopted.state)?.key).toBe(4);
+    expect(currentKey(send({ type: 'previous' }))).toBe(1);
+});
+
+test('editing the duration never toggles Auto DJ, loads audio, or changes the target', () => {
+    const send = playback();
+    const queue = { entries: [entry(1), entry(2)], index: 0 };
+    send({ type: 'source', queue, rolls: [] });
+    const enabled = send({ type: 'autoDJ' }).state;
+    expect(enabled.fadeSeconds).toBe(6);
+    expect(send({ type: 'fadeDuration', seconds: 0 }).state).toBe(enabled);
+    const updated = send({ type: 'fadeDuration', seconds: 3 });
+    expect(updated.play).toBeUndefined();
+    expect(updated.state.queue).toBe(enabled.queue);
+    expect(crossfadeTarget(updated.state)).toBe(crossfadeTarget(enabled));
+    expect(send({ type: 'handoff', key: 2 }).state.fadeSeconds).toBe(3);
+});
+
+test('Auto DJ follows shuffled order and Repeat All, but not Repeat One or the end of the queue', () => {
+    const send = playback();
+    send({ type: 'autoDJ' });
+    send({ type: 'shuffle', rolls: [] });
+    const queue = { entries: [entry(1), entry(2), entry(3)], index: 0 };
+    expect(crossfadeTarget(send({ type: 'source', queue, rolls: [0] }).state)?.key).toBe(3);
+    expect(crossfadeTarget(send({ type: 'handoff', key: 3 }).state)?.key).toBe(2);
+    expect(crossfadeTarget(send({ type: 'handoff', key: 2 }).state)).toBeUndefined();
+    expect(crossfadeTarget(send({ type: 'repeat' }).state)?.key).toBe(1);
+    const repeating = send({ type: 'repeat' });
+    expect(crossfadeTarget(repeating.state)).toBeUndefined();
+    expect(send({ type: 'handoff', key: 1 })).toEqual({ state: repeating.state });
+    expect(crossfadeTarget(send({ type: 'repeat' }).state)).toBeUndefined();
+    send({ type: 'source', queue: { entries: [entry(4)], index: 0 }, rolls: [] });
+    expect(crossfadeTarget(send({ type: 'repeat' }).state)).toBeUndefined();
 });
 
 test('a skip beyond either end of the queue does not change playback or retry state', () => {

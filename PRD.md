@@ -8,8 +8,9 @@
 [queue reordering](#11-queue-reordering), [omni search](#12-omni-search),
 [playlist reordering](#13-playlist-reordering), the
 [contextual playlist topbar](#14-contextual-playlist-topbar),
-[single-track downloads](#15-add-a-youtube-track-to-local-library), and
-[Add to playlists from any track list](#16-add-to-playlists-from-any-track-list).
+[single-track downloads](#15-add-a-youtube-track-to-local-library),
+[Add to playlists from any track list](#16-add-to-playlists-from-any-track-list),
+and [Auto DJ crossfade](#19-auto-dj-crossfade).
 
 ## Goal
 
@@ -669,6 +670,62 @@ resize it, open Queue, and enter and exit full screen. Verify the alignment
 holds and playback continues. Resize to 320 px and seek by keyboard and touch;
 verify the centered controls remain reachable without overlap or horizontal
 scrolling.
+
+## 19. Auto DJ crossfade
+
+**Approved** (post-V1)
+
+As a listener, I can blend into the next queued track instead of hearing
+an abrupt handoff.
+
+- Add a keyboard- and touch-accessible **Auto DJ** toggle to the bottom
+  player. Start off and show the on/off state without relying on color.
+  Keep the setting across tracks, in-app navigation, and full-screen changes.
+  When off, keep the [existing playback behavior](#playback-modes).
+- Right-click **Auto DJ** or press Shift+F10 on the button to set the
+  transition duration without toggling playback or the mode. Accept 1–30
+  whole seconds, defaulting to **6 seconds**. Type a value or use − and +
+  to adjust by one second. Enter or clicking outside saves a valid value
+  in this browser. Escape cancels. Changes apply to the next transition,
+  never a fade already in progress.
+- For automatic advances to a different queue occurrence, start the next
+  playable track from the beginning when the selected time remains on the
+  outgoing track. Shorten the overlap if either track is too short. Fade
+  the outgoing track to silence while fading the incoming track from silence to
+  the listener’s selected volume. Both tracks respect the same volume and
+  mute controls throughout; the slider doesn’t move during a fade. Use the
+  actual queue order, including Shuffle and Repeat All. No fade when
+  repeating the same occurrence or when there is no next track.
+- During the fade, keep the outgoing track as **Now playing** and the
+  incoming occurrence in **Up next**. At full incoming level, stop and
+  release the outgoing audio and promote the incoming occurrence exactly
+  once. Its timeline continues from where the fade left it, without a
+  restart. Keep the outgoing occurrence in playback history for **Previous**;
+  never remove anything from a saved playlist or the Library.
+- Pause and resume both tracks together during an overlap, including via
+  [media keys](#8-media-keys). Explicit playback selections and skips stay
+  immediate. If the listener seeks, turns Auto DJ off, or changes which
+  occurrence is next before the handoff, cancel that blend and restore the
+  outgoing track to the selected level. Ignore late events from canceled
+  blends. If the next track can’t start in time or fails mid-fade, restore
+  the outgoing track to the selected level and let it finish if possible,
+  then use the existing advance, skip, and retry rules. If the browser can’t
+  mix, keep ordinary playback working. No beat matching or effects.
+
+The overlap is a scoped exception to the [single audio element rule](#7-frontend-state-refactor)
+and the [media key behavior](#8-media-keys): allow two audio sources during an
+Auto DJ transition, but keep one player, one queue, and one set of controls.
+
+**Acceptance:** Set player volume to 40%, enable Auto DJ, and play A followed
+by B and C, each long enough for a six-second overlap. Hear A fade out while
+B fades in. Pause and resume during the blend; neither track progresses while
+paused. At handoff, B alone plays at the selected 40%, its timeline reflects
+the overlap, C is next, and **Previous** returns to A. Repeat and remove B from
+**Up next** during the blend: B stops, A stays current, and the next advance
+follows the edited queue without reviving B. Verify no Library files or saved
+playlists changed. Set a three-second duration during a six-second blend.
+Verify the current blend finishes as before, the next lasts three seconds,
+and reopening the control after reload shows 3.
 
 ## Design system
 

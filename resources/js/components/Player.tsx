@@ -8,6 +8,7 @@ import WaveformSeek, { formatTime } from '@/components/WaveformSeek';
 import { PlaybackContext, TimelineContext } from '@/hooks/usePlayback';
 import { usePlaybackController } from '@/hooks/usePlaybackController';
 import { useSidebarWidth } from '@/hooks/useSidebarWidth';
+import { fadeDuration } from '@/services/crossfade';
 import type { Playlist } from '@/types/library';
 
 export default function Player({
@@ -50,6 +51,10 @@ export default function Player({
         next,
         cycleRepeat,
         shuffle,
+        autoDJ,
+        toggleAutoDJ,
+        fadeSeconds,
+        setFadeSeconds,
     } = usePlaybackController();
     const {
         error,
@@ -239,7 +244,9 @@ export default function Player({
                         onRemove={removeFromQueue}
                     />
                 )}
-                <audio hidden preload="metadata" {...audio.element} />
+                {audio.elements.map((element, index) => (
+                    <audio key={index} hidden preload="auto" {...element} />
+                ))}
                 <div role="status" className="sr-only">
                     <span key={notice.count}>{notice.message}</span>
                 </div>
@@ -333,12 +340,7 @@ export default function Player({
                                         className="playback-action relative"
                                     >
                                         <Icon name="shuffle" className="size-5" />
-                                        {shuffled && (
-                                            <span
-                                                aria-hidden="true"
-                                                className="absolute bottom-0.5 size-1 rounded-full bg-current"
-                                            />
-                                        )}
+                                        {shuffled && <ModeDot />}
                                     </button>
                                     <Control
                                         label="Previous track"
@@ -360,15 +362,21 @@ export default function Player({
                                         title={`Repeat: ${repeat}`}
                                         data-active={repeat !== 'Off' || undefined}
                                         onClick={cycleRepeat}
-                                        className="playback-action flex-col gap-0 text-[0.625rem] leading-none"
+                                        className="playback-action relative"
                                     >
-                                        <Icon name="repeat" className="size-4" />
-                                        {repeat}
+                                        <Icon name={repeat === 'One' ? 'repeatOne' : 'repeat'} />
+                                        {repeat !== 'Off' && <ModeDot />}
                                     </button>
                                 </div>
                                 <WaveformSeek variant="dock" {...timeline} />
                             </div>
                             <div className="flex min-w-0 items-center justify-center gap-2 lg:justify-end">
+                                <AutoDJControl
+                                    active={autoDJ}
+                                    toggle={toggleAutoDJ}
+                                    seconds={fadeSeconds}
+                                    save={setFadeSeconds}
+                                />
                                 <button
                                     type="button"
                                     aria-label="Mute"
@@ -412,6 +420,127 @@ export default function Player({
     );
 
     return <PlaybackContext.Provider value={playback}>{layout}</PlaybackContext.Provider>;
+}
+
+function AutoDJControl({
+    active,
+    toggle,
+    seconds,
+    save,
+}: {
+    active: boolean;
+    toggle: () => void;
+    seconds: number;
+    save: (value: number) => void;
+}) {
+    const button = useRef<HTMLButtonElement>(null);
+    const popover = useRef<HTMLDivElement>(null);
+    const input = useRef<HTMLInputElement>(null);
+
+    function open() {
+        if (!popover.current || !input.current) return;
+        input.current.value = String(seconds);
+        popover.current.showPopover();
+        input.current.focus();
+        input.current.select();
+    }
+
+    function close() {
+        popover.current?.hidePopover();
+        button.current?.focus({ preventScroll: true });
+    }
+
+    return (
+        <>
+            <button
+                ref={button}
+                type="button"
+                aria-label="Auto DJ"
+                aria-pressed={active}
+                aria-description="Right-click or press Shift+F10 to set the transition duration."
+                aria-keyshortcuts="Shift+F10"
+                title={`Auto DJ: ${active ? 'On' : 'Off'} · ${seconds}s — Right-click to change duration`}
+                data-active={active || undefined}
+                onClick={toggle}
+                onContextMenu={(event) => {
+                    event.preventDefault();
+                    open();
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+                        event.preventDefault();
+                        open();
+                    }
+                }}
+                className="playback-action relative [anchor-name:--auto-dj]"
+            >
+                <Icon name="turntable" />
+                {active && <ModeDot />}
+            </button>
+            <div
+                ref={popover}
+                popover="auto"
+                role="dialog"
+                aria-label="Transition duration"
+                className="action-popover cursor-default p-2 [position-anchor:--auto-dj] [position-area:block-start_span-inline-end]"
+                onClick={(event) => event.stopPropagation()}
+                onBeforeToggle={(event) => {
+                    const field = input.current;
+                    if (event.newState === 'closed' && field?.validity.valid && field.valueAsNumber !== seconds) {
+                        save(field.valueAsNumber);
+                    }
+                }}
+                onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        if (input.current) input.current.value = String(seconds);
+                        close();
+                    }
+                }}
+            >
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        className="playback-action"
+                        aria-label="Decrease duration by one second"
+                        onClick={() => input.current?.stepDown()}
+                    >
+                        <Icon name="minus" />
+                    </button>
+                    <input
+                        ref={input}
+                        aria-label="Transition duration in seconds"
+                        title="Transition duration in seconds"
+                        type="number"
+                        required
+                        min={fadeDuration.min}
+                        max={fadeDuration.max}
+                        step={1}
+                        className="h-9 w-12 rounded border border-line bg-canvas text-center tabular-nums invalid:border-error [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter') {
+                                event.preventDefault();
+                                if (event.currentTarget.reportValidity()) close();
+                            }
+                        }}
+                    />
+                    <button
+                        type="button"
+                        className="playback-action"
+                        aria-label="Increase duration by one second"
+                        onClick={() => input.current?.stepUp()}
+                    >
+                        <Icon name="plus" />
+                    </button>
+                </div>
+            </div>
+        </>
+    );
+}
+
+function ModeDot() {
+    return <span aria-hidden="true" className="absolute bottom-0.5 size-1 rounded-full bg-current" />;
 }
 
 function PlaylistLink({

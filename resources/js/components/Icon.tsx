@@ -1,7 +1,10 @@
+const repeat = 'm17 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4m-4 4h14a4 4 0 0 0 4-4v-1';
+
 const paths = {
     waveform: 'M3 9v6m4-10v14m5-17v20m5-17v14m4-10v6',
     music: 'M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 1 1 6 0Zm11-2a3 2 0 1 1-6 0 3 2 0 1 1 6 0Z',
     plus: 'M12 5v14M5 12h14',
+    minus: 'M5 12h14',
     bookmark: 'M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z',
     search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
     menu: 'M3 5h18M3 12h18M3 19h18',
@@ -19,7 +22,9 @@ const paths = {
     pause: 'M6 5h4v14H6zM14 5h4v14h-4z',
     previous: 'M6 5h2v14H6zM18 5v14L8 12z',
     next: 'M16 5h2v14h-2zM6 5v14l10-7z',
-    repeat: 'm17 2 4 4-4 4m4-4H7a4 4 0 0 0-4 4v1m4 11-4-4 4-4m-4 4h14a4 4 0 0 0 4-4v-1',
+    turntable: 'M13 3.5A9 9 0 1 0 20.5 14M13 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM21 3v5l-4.5 4.5M20 3h2',
+    repeat,
+    repeatOne: `${repeat}M10.5 11l2-1.5v5.25`,
     clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-10-5v5l3 2',
     check: 'm5 12 4 4L19 6',
     alert: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 7v6m0 4h.01',

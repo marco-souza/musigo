@@ -160,6 +160,11 @@ idle queue or replay the last track.
   turning it off restores their remaining order, keeping your edits.
   **Repeat** cycles **Off → All → One**: stop at the last track, wrap to the
   first, or replay the current track. You can still skip manually in **One**.
+- **Auto DJ:** Click the turntable to blend automatic track changes. Right-click
+  it or focus it and press Shift+F10 to set the duration (1–30 whole seconds,
+  default 6). Type a number or use − and +. Press Enter or click outside to
+  save in this browser. Escape cancels. Changes apply to the next fade. **Previous** still
+  returns to the outgoing track, and manual skips stay immediate.
 - **Full screen:** Show **Now playing** with a large local cover or a music-note
   placeholder, playlist links, and duration. Select a playlist name near the
   cover to open that playlist without interrupting playback. In-app

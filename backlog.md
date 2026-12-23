@@ -422,6 +422,29 @@ See the
       focus, keyboard and touch seeking, and visibility of the last list row.
       Confirm playback and the hero waveform are unchanged.
 
+## Epic: Auto DJ crossfade
+
+**Approved** (post-V1). See the
+[Auto DJ requirements](PRD.md#19-auto-dj-crossfade).
+
+- [ ] Add the off-by-default **Auto DJ** toggle to the player. Verify keyboard,
+      touch, visible state, and persistence across tracks, navigation, and
+      full-screen changes without changing ordinary playback when off.
+- [ ] Crossfade local audio at automatic advances using browser audio APIs.
+      Verify the five-second overlap, short tracks, shared volume and mute,
+      playback without mixing support, and pause/resume through the dock and
+      Media Session. Keep one active timeline and release the outgoing audio
+      after handoff without restarting the incoming track.
+- [ ] Reuse queue transitions and occurrence identity. Test promotion exactly
+      once, Previous history, duplicates, Shuffle, Repeat All, Repeat One,
+      and queue end. Cover cancellation on seek, disable, manual playback, and
+      next-occurrence changes, plus late events, a slow or failed incoming
+      track, and the normal skip/retry fallback.
+- [ ] Run the [acceptance scenario](PRD.md#19-auto-dj-crossfade) in Chrome on
+      macOS and Chromium on Linux, including the installed PWA and offline
+      with the local server running. Verify queue edits during overlap and
+      confirm saved playlists and MP3s are unchanged.
+
 ## Epic: Sorting and filters
 
 Deferred. These controls are outside the omni search release.

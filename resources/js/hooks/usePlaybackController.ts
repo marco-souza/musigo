@@ -1,8 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { useMediaSession } from '@/hooks/useMediaSession';
 import { usePlayerAudio } from '@/hooks/usePlayerAudio';
+import { fadeDuration, savedFadeSeconds } from '@/services/crossfade';
 import { queueFrom } from '@/services/playbackQueue';
-import { initialPlayback, reducePlayback } from '@/services/playbackState';
+import { crossfadeTarget, initialPlayback, reducePlayback } from '@/services/playbackState';
 import type { Track } from '@/types/library';
 
 function shuffleRolls(length: number) {
@@ -10,9 +11,9 @@ function shuffleRolls(length: number) {
 }
 
 export function usePlaybackController() {
-    const [state, setState] = useState(initialPlayback);
+    const [state, setState] = useState(() => ({ ...initialPlayback, fadeSeconds: savedFadeSeconds() }));
     // Commit synchronously so back-to-back commands use the latest queue and click-to-play keeps user activation.
-    const latest = useRef(initialPlayback);
+    const latest = useRef(state);
     const sequence = useRef(0);
     const [notice, setNotice] = useState({ count: 0, message: '' });
     const announce = useCallback((message: string) => {
@@ -28,8 +29,10 @@ export function usePlaybackController() {
             announce(`Skipped ${entry.track.title}: could not play this track.`);
             return true;
         },
+        (key) => send({ type: 'handoff', key }).play === 'adopt',
+        () => latest.current.fadeSeconds,
     );
-    const { play, isPlaying, pauseIfPlaying } = audio;
+    const { play, isPlaying, pauseIfPlaying, adopt, cue } = audio;
     const send = useCallback(
         (action: Parameters<typeof reducePlayback>[1]) => {
             const previous = latest.current;
@@ -43,10 +46,13 @@ export function usePlaybackController() {
                 play(queue.entries[queue.index].track.id);
             } else if (result.play === 'resume') {
                 play();
+            } else if (result.play === 'adopt') {
+                adopt();
             }
+            cue(crossfadeTarget(result.state));
             return result;
         },
-        [play],
+        [adopt, cue, play],
     );
 
     const playFrom = useCallback(
@@ -121,6 +127,17 @@ export function usePlaybackController() {
         removeQueued,
         previous,
         next,
+        autoDJ: state.autoDJ,
+        toggleAutoDJ: () => send({ type: 'autoDJ' }),
+        fadeSeconds: state.fadeSeconds,
+        setFadeSeconds: (seconds: number) => {
+            const result = send({ type: 'fadeDuration', seconds });
+            try {
+                localStorage.setItem(fadeDuration.key, String(result.state.fadeSeconds));
+            } catch {
+                // Keep the setting for this session if storage is blocked.
+            }
+        },
         cycleRepeat: () => send({ type: 'repeat' }),
         shuffle: () => {
             const { queue } = latest.current;
