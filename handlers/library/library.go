@@ -6,9 +6,12 @@ import (
 	"go.laravel.com/web"
 
 	"app/actions"
+	"app/services"
 )
 
 func Index(r *web.Request) *web.Response {
+	// Snapshot activity first so the final poll always includes the saved track.
+	active, failures := services.From(r).MediaOperations.LibraryDownloads()
 	tracks, err := actions.LibraryTracks(r)
 	if err != nil {
 		return web.Fail(err)
@@ -41,5 +44,6 @@ func Index(r *web.Request) *web.Response {
 
 	return inertia.Render("Library/Index", inertia.Props{
 		"tracks": tracks, "playlistsByTrack": byTrack, "localPlaylists": localPlaylists,
+		"mediaBusy": active.Kind != "", "downloadingVideo": active.VideoID, "downloadFailures": failures,
 	})
 }

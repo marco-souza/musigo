@@ -4,16 +4,19 @@ type Visit = {
     onFinish: () => void;
 };
 
-type PlaylistTransport = {
+type Transport = {
     poll: (interval: number, options: Visit, config: { mode: 'rest' }) => { destroy: () => void };
 };
 
-export function pollPlaylist(router: Pick<PlaylistTransport, 'poll'>) {
+export function pollMedia(router: Transport, owner: number | 'library') {
     let cancel: (() => void) | undefined;
     const poll = router.poll(
         1000,
         {
-            only: ['playlist', 'memberships', 'sync'],
+            only:
+                owner === 'library'
+                    ? ['tracks', 'playlistsByTrack', 'mediaBusy', 'downloadingVideo', 'downloadFailures']
+                    : ['playlist', 'memberships', 'sync'],
             onCancelToken: (token) => {
                 cancel = () => token.cancel();
             },

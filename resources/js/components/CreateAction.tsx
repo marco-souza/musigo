@@ -1,21 +1,25 @@
 import { Form, usePage } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from '@/components/Icon';
-import PlaylistURL from '@/components/PlaylistURL';
+import YouTubeURL from '@/components/YouTubeURL';
 
-const titles = { youtube: 'Add YouTube playlist', local: 'Create local playlist' };
-type PlaylistKind = keyof typeof titles;
+const forms = {
+    youtube: { title: 'Add YouTube playlist', action: '/playlists', submit: 'Add playlist' },
+    local: { title: 'Create local playlist', action: '/playlists/local', submit: 'Create playlist' },
+    video: { title: 'Add track', action: '/library', submit: 'Download MP3' },
+};
+type Kind = keyof typeof forms;
 
-export default function CreatePlaylistAction() {
+export default function CreateAction({ target }: { target: 'playlist' | 'track' }) {
     const initial = usePage().flash.playlist_form;
-    const [kind, setKind] = useState<PlaylistKind | undefined>(
-        initial === 'local' || initial === 'youtube' ? initial : undefined,
+    const [kind, setKind] = useState<Kind | undefined>(
+        target === 'playlist' && (initial === 'local' || initial === 'youtube') ? initial : undefined,
     );
     const id = useId();
     const menu = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
 
-    function open(form: PlaylistKind) {
+    function open(form: Kind) {
         menu.current?.hidePopover();
         setKind(form);
     }
@@ -25,32 +29,36 @@ export default function CreatePlaylistAction() {
             <button
                 ref={trigger}
                 type="button"
-                popoverTarget={id}
+                popoverTarget={target === 'playlist' ? id : undefined}
+                aria-haspopup={target === 'track' ? 'dialog' : undefined}
+                onClick={target === 'track' ? () => open('video') : undefined}
                 className="primary-action min-h-11 lg:min-h-10 lg:rounded-full"
             >
                 <Icon name="plus" />
-                Add playlist
+                Add {target}
             </button>
-            <div ref={menu} id={id} popover="auto" className="action-popover">
-                <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    className="playlist-create-option"
-                    onClick={() => open('youtube')}
-                >
-                    {titles.youtube}
-                </button>
-                <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    className="playlist-create-option"
-                    onClick={() => open('local')}
-                >
-                    {titles.local}
-                </button>
-            </div>
+            {target === 'playlist' && (
+                <div ref={menu} id={id} popover="auto" className="action-popover">
+                    <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        className="playlist-create-option"
+                        onClick={() => open('youtube')}
+                    >
+                        {forms.youtube.title}
+                    </button>
+                    <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        className="playlist-create-option"
+                        onClick={() => open('local')}
+                    >
+                        {forms.local.title}
+                    </button>
+                </div>
+            )}
             {kind && (
-                <CreatePlaylistDialog
+                <CreateDialog
                     kind={kind}
                     onClose={() => {
                         setKind(undefined);
@@ -62,20 +70,20 @@ export default function CreatePlaylistAction() {
     );
 }
 
-function CreatePlaylistDialog({ kind, onClose }: { kind: PlaylistKind; onClose: () => void }) {
+function CreateDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
     const dialog = useRef<HTMLDialogElement>(null);
     const id = useId();
     const local = kind === 'local';
-    const title = titles[kind];
+    const { title, action, submit } = forms[kind];
     useEffect(() => dialog.current?.showModal(), []);
 
     return (
         <Form
-            action={local ? '/playlists/local' : '/playlists'}
+            action={action}
             method="post"
             noValidate
             cancelOnUnmount
-            options={{ preserveScroll: true }}
+            options={{ preserveScroll: kind === 'video' ? 'errors' : true }}
             onSuccess={() => dialog.current?.close()}
             onError={() => dialog.current?.querySelector('input')?.focus()}
         >
@@ -115,7 +123,7 @@ function CreatePlaylistDialog({ kind, onClose }: { kind: PlaylistKind; onClose: 
                                 )}
                             </div>
                         ) : (
-                            <PlaylistURL error={errors.url} />
+                            <YouTubeURL video={kind === 'video'} error={errors.url} />
                         )}
                         <div className="flex flex-wrap justify-end gap-2">
                             <button
@@ -127,7 +135,7 @@ function CreatePlaylistDialog({ kind, onClose }: { kind: PlaylistKind; onClose: 
                                 Cancel
                             </button>
                             <button type="submit" disabled={processing} className="primary-action min-h-11">
-                                {processing ? 'Saving playlist…' : local ? 'Create playlist' : 'Add playlist'}
+                                {processing ? (kind === 'video' ? 'Starting…' : 'Saving playlist…') : submit}
                             </button>
                         </div>
                     </div>

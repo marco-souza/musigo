@@ -1,6 +1,6 @@
 import { Form } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import PlaylistURL from '@/components/PlaylistURL';
+import YouTubeURL from '@/components/YouTubeURL';
 import type { Playlist } from '@/types/library';
 
 export default function PlaylistManagement({ playlist, busy }: { playlist: Playlist; busy: boolean }) {
@@ -57,10 +57,7 @@ export default function PlaylistManagement({ playlist, busy }: { playlist: Playl
                         >
                             {({ errors, processing }) => (
                                 <>
-                                    <PlaylistURL
-                                        source={playlist.youtube_playlist_id ?? undefined}
-                                        error={errors.url}
-                                    />
+                                    <YouTubeURL source={playlist.youtube_playlist_id ?? undefined} error={errors.url} />
                                     <div className="mt-6 flex flex-wrap justify-end gap-2">
                                         <button
                                             type="button"

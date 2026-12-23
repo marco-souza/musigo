@@ -113,6 +113,12 @@ The signed-in path has not been verified end to end.
    missing, the playlist reports it separately and sync does not fetch it
    again. Restore the original MP3 to resume playback.
 
+For a single track, open **Local library → Add track**, paste a YouTube
+watch or `youtu.be` link, and select **Download MP3**. Even if the link
+includes a playlist, Musigo downloads only the video’s audio. You can browse
+while it downloads. Return to **Local library** to play it or **Retry** a
+failure. After a server restart, submit the link again if needed.
+
 Use **Search Musigo** (⌘K on macOS, Ctrl+K on Linux) to find saved playlists
 and tracks, even before download. Type at least two letters or digits. The
 current page’s matches come first. Use ↑/↓ and Enter or tap a result to open

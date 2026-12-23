@@ -1,17 +1,32 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import EmptyState from '@/components/EmptyState';
+import StatusLabel from '@/components/StatusLabel';
 import TrackRow from '@/components/TrackRow';
+import { useMediaPolling } from '@/hooks/useMediaPolling';
 import { AddToPlaylistDialog, RemoveDownloadDialog } from '@/pages/Library/TrackDialogs';
 import type { Playlist, Track } from '@/types/library';
 
 interface Props {
+    mediaBusy: boolean;
+    downloadingVideo: string;
+    downloadFailures: Record<string, string>;
     tracks: Track[];
     playlistsByTrack: Record<number, Pick<Playlist, 'id' | 'title'>[]>;
     localPlaylists: Pick<Playlist, 'id' | 'title'>[];
 }
 
-export default function Index({ tracks, playlistsByTrack, localPlaylists }: Props) {
+export default function Index({
+    tracks,
+    playlistsByTrack,
+    localPlaylists,
+    mediaBusy,
+    downloadingVideo,
+    downloadFailures,
+}: Props) {
+    useMediaPolling('library', mediaBusy);
+    const { media_notice } = usePage().flash;
+    const notice = typeof media_notice === 'string' ? media_notice : null;
     const heading = useRef<HTMLHeadingElement>(null);
     const [selection, setSelection] = useState<{ kind: 'add' | 'remove'; track: Track }>();
     const dialog = useRef<HTMLDialogElement>(null);
@@ -53,6 +68,49 @@ export default function Index({ tracks, playlistsByTrack, localPlaylists }: Prop
             <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold">
                 Local library
             </h1>
+            {(mediaBusy || notice) && (
+                <div role="status">
+                    {downloadingVideo ? (
+                        <StatusLabel icon="download">Downloading MP3 for {downloadingVideo}…</StatusLabel>
+                    ) : mediaBusy ? (
+                        <StatusLabel icon="clock">
+                            Another media operation is running. Try again when it finishes.
+                        </StatusLabel>
+                    ) : (
+                        <StatusLabel icon="check" tone="success">
+                            {notice}
+                        </StatusLabel>
+                    )}
+                </div>
+            )}
+            {Object.entries(downloadFailures).map(([id, message]) => (
+                <Form
+                    key={id}
+                    action="/library"
+                    method="post"
+                    cancelOnUnmount
+                    className="flex flex-wrap items-center gap-3"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <input type="hidden" name="url" value={`https://youtu.be/${id}`} />
+                            <div role="alert" className="min-w-0 flex-1 basis-52">
+                                <StatusLabel icon="alert" tone="error">
+                                    Download failed for {id}: {errors.url || message}
+                                </StatusLabel>
+                            </div>
+                            <button
+                                type="submit"
+                                disabled={processing || mediaBusy}
+                                className="secondary-action min-h-11"
+                                aria-label={`Retry download for ${id}`}
+                            >
+                                Retry
+                            </button>
+                        </>
+                    )}
+                </Form>
+            ))}
             {tracks.length === 0 ? (
                 <EmptyState
                     title="No downloaded tracks yet"
@@ -62,7 +120,7 @@ export default function Index({ tracks, playlistsByTrack, localPlaylists }: Prop
                         </Link>
                     }
                 >
-                    Check and sync a playlist to make its tracks available here.
+                    Use Add track to download a YouTube video as an MP3, or check and sync a playlist.
                 </EmptyState>
             ) : (
                 <ul role="list" className="border-t border-line/30">

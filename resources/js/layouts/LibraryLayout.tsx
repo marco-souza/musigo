@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AddPlaylistTracks from '@/components/AddPlaylistTracks';
-import CreatePlaylistAction from '@/components/CreatePlaylistAction';
+import CreateAction from '@/components/CreateAction';
 import Icon from '@/components/Icon';
 import OmniSearch from '@/components/OmniSearch';
 import Player from '@/components/Player';
@@ -17,8 +17,8 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
     }>();
     const { playlist, sync, memberships, libraryTracks } = props;
     const actions =
-        component === 'Playlists/Index' ? (
-            <CreatePlaylistAction />
+        component === 'Playlists/Index' || component === 'Library/Index' ? (
+            <CreateAction key={component} target={component === 'Library/Index' ? 'track' : 'playlist'} />
         ) : component === 'Playlists/Show' && playlist ? (
             sync ? (
                 <PlaylistSyncActions key={playlist.id} playlist={playlist} sync={sync} />

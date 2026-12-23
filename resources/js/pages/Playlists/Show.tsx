@@ -4,7 +4,7 @@ import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncStatus, { type PlaylistSync } from '@/components/PlaylistSyncStatus';
 import TrackRow from '@/components/TrackRow';
-import { usePlaylistPolling } from '@/hooks/usePlaylistPolling';
+import { useMediaPolling } from '@/hooks/useMediaPolling';
 import { useReorder } from '@/hooks/useReorder';
 import type { Playlist, PlaylistMembership } from '@/types/library';
 
@@ -21,7 +21,7 @@ export default function Show({ playlist, memberships, sync }: Props) {
         track: track && { ...track, playlists: [source] },
     }));
     const queue = rows.map(({ track }) => track);
-    usePlaylistPolling(playlist.id, sync?.media_busy ?? false);
+    useMediaPolling(playlist.id, sync?.media_busy ?? false);
     const order = useForm();
     const [notice, setNotice] = useState('');
     const reorder = useReorder(memberships, !order.processing && !sync?.media_busy, (from, to) => {

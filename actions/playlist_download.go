@@ -83,18 +83,49 @@ func downloadTrack(ctx context.Context, playlistID, trackID int64, retry bool) e
 	if ctx.Err() != nil {
 		return nil
 	}
-	updates := db.Values{"download_error": nil, "artwork_url": nil}
-	if downloadErr != nil {
-		updates["download_error"] = downloadErr.Error()
-	} else {
-		updates["downloaded_at"] = date.Now(ctx)
-		if cover {
-			updates["artwork_url"] = TrackCoverURL(trackID)
-		}
+	if downloadErr == nil {
+		return saveDownload(ctx, *entry.Track, cover)
 	}
-	_, err = model.Query[models.Track]().WhereEq("id", trackID).WhereNull("downloaded_at").Update(ctx, updates)
+	_, err = model.Query[models.Track]().WhereEq("id", trackID).WhereNull("downloaded_at").Update(ctx, db.Values{
+		"download_error": downloadErr.Error(), "artwork_url": nil,
+	})
 	if err != nil {
 		return fmt.Errorf("save download outcome: %w", err)
 	}
+	return nil
+}
+
+// DownloadLibraryTrack runs under the same media lock as playlist sync.
+func DownloadLibraryTrack(ctx context.Context, videoID string) error {
+	svc := services.From(ctx)
+	title, err := svc.YouTube.VideoTitle(ctx, videoID)
+	if err != nil {
+		svc.MediaOperations.RecordLibraryResult(videoID, err)
+		return nil
+	}
+	cover, err := svc.YouTube.DownloadMP3(ctx, svc.Library, videoID)
+	if err != nil {
+		svc.MediaOperations.RecordLibraryResult(videoID, err)
+		return nil
+	}
+	track, err := reconcileTrack(ctx, videoID, title)
+	if err == nil {
+		err = saveDownload(ctx, track, cover)
+	}
+	if err != nil {
+		svc.MediaOperations.RecordLibraryResult(videoID, errors.New("Could not save the download in the library. Retry the track."))
+	}
+	return err
+}
+
+func saveDownload(ctx context.Context, track models.Track, cover bool) error {
+	updates := db.Values{"downloaded_at": date.Now(ctx), "download_error": nil, "artwork_url": nil}
+	if cover {
+		updates["artwork_url"] = TrackCoverURL(track.ID)
+	}
+	if err := model.Update(ctx, &track, updates); err != nil {
+		return fmt.Errorf("save download outcome: %w", err)
+	}
+	services.From(ctx).MediaOperations.RecordLibraryResult(track.YouTubeVideoID, nil)
 	return nil
 }

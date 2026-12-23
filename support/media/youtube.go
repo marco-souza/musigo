@@ -38,6 +38,25 @@ func (y YouTube) Args() []string {
 	return args
 }
 
+func (y YouTube) VideoTitle(ctx context.Context, id string) (string, error) {
+	if !ValidVideoID(id) {
+		return "", errors.New("The saved YouTube video ID is invalid.")
+	}
+	args := append(y.downloadArgs(), "--simulate", "--print", "%(id)s", "--print", "%(title)s",
+		"--", "https://www.youtube.com/watch?v="+id)
+	out := limitedOutput{limit: 4096}
+	result, err := process.Quietly().Stdout(&out).Timeout(time.Minute).Run(ctx, "yt-dlp", args...)
+	if errors.Is(err, exec.ErrNotFound) {
+		return "", errors.New("yt-dlp was not found. Start Musigo through mise and retry.")
+	}
+	got, title, _ := strings.Cut(out.String(), "\n")
+	title = strings.TrimSpace(title)
+	if err != nil || !result.Successful() || out.overflow || strings.TrimSpace(got) != id || title == "" {
+		return "", errors.New("Could not read the video title. Check that the video is accessible and retry.")
+	}
+	return title, nil
+}
+
 type Playlist struct {
 	Title   string
 	Entries []Entry

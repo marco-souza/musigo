@@ -6,8 +6,9 @@
 [media keys](#8-media-keys). Approved post-V1 features include
 [local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
 [queue reordering](#11-queue-reordering), [omni search](#12-omni-search),
-[playlist reordering](#13-playlist-reordering), and the
-[contextual playlist topbar](#14-contextual-playlist-topbar).
+[playlist reordering](#13-playlist-reordering), the
+[contextual playlist topbar](#14-contextual-playlist-topbar), and
+[single-track downloads](#15-add-a-youtube-track-to-local-library).
 
 ## Goal
 
@@ -492,6 +493,36 @@ layouts, with Musigo’s colors and outlined controls.
 verify A is absent. Select C, search for B, select it, then cancel. Reopen
 with no selections, repeat, and add. Expect A, C, B after reload and none of
 those tracks in the picker. Verify the queue stays unchanged during the edit.
+
+## 15. Add a YouTube track to Local library
+
+**Approved** (post-V1)
+
+As a listener, I can paste a YouTube video URL and download its audio to
+**Local library** without creating, checking, or syncing a playlist.
+
+- In place of the [empty topbar action area](#14-contextual-playlist-topbar)
+  on **Local library**, show **+ Add track** even when the Library is empty.
+  Open a dialog focused on **YouTube video URL**. **Cancel** or Escape
+  returns focus to **+ Add track** without contacting YouTube.
+- Only **Download MP3** starts the download. Accept `youtube.com/watch?v=…`
+  and `youtu.be/…` links. If the link includes a playlist, use only the
+  video ID. Reject playlist-only, malformed, and non-YouTube URLs before
+  running media tools. Keep the input and show errors inline.
+- Use the [existing download rules](#2-check-updates--sync-new-tracks) for
+  MP3s, optional artwork, and one file per video ID. If already playable,
+  show **Already in library** without downloading again. Reuse an existing
+  undownloaded track so its playlist entries become playable too. Never
+  create or change playlist memberships or order.
+- Once accepted, close the dialog and show progress in the Library without
+  blocking navigation. Show failures with **Retry**. On success, show the
+  playable track with its title and usual Library actions. Leave playback
+  and the queue unchanged. No file uploads or video storage.
+
+**Acceptance:** In an empty Library, submit a video link with `&list=…`.
+Verify one playable MP3 marked **No playlist** and no new playlist. Start
+playback, then submit the same video via `youtu.be`. Expect **Already in
+library**, one row, no second download, and uninterrupted playback.
 
 ## Design system
 
