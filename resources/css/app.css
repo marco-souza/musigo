@@ -141,6 +141,17 @@
         @apply border-action font-semibold text-ink lg:bg-raised;
     }
 
+    @variant lg {
+        [data-sidebar-tooltip] {
+            @apply relative;
+        }
+
+        [data-sidebar-tooltip]:is(:hover, :focus-visible)::after {
+            content: attr(data-sidebar-tooltip) / '';
+            @apply pointer-events-none absolute start-full top-1/2 z-20 ms-2 w-max -translate-y-1/2 rounded-md border border-line bg-surface px-2 py-1 text-xs font-medium text-ink shadow-lg;
+        }
+    }
+
     @media not (forced-colors: active) {
         .progress-seek {
             --seek-thumb: transparent;

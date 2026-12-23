@@ -356,9 +356,9 @@ changes what comes first, never where Musigo looks.
 - Use the supplied screenshots and [1Password’s search dropdown](https://support.1password.com/search-1password/)
   as layout references.
   Keep one compact, outlined **Search Musigo** field with a magnifier and
-  shortcut hint in the header above the content. With the sidebar expanded,
-  the field sits to its right. When collapsed, the field shifts left and
-  gains space. Keep it visible as the page scrolls and Queue opens or closes.
+  shortcut hint in the header above the content. Center it in the desktop
+  topbar as described in [§14](#14-contextual-playlist-topbar). Keep it
+  visible as the page scrolls and Queue opens or closes.
 - Click, tap, or press **⌘K** on macOS or **Ctrl+K** on Linux to focus the
   same field. On narrow screens, a labeled search button can expand it across
   the header. Keep the field reachable without a shortcut because browsers
@@ -443,11 +443,13 @@ On desktop, the topbar spans the full window above both the sidebar and the
 page. Use the supplied 1Password screenshots for the expanded and collapsed
 layouts, with Musigo’s colors and outlined controls.
 
-- **Left:** Align the desktop collapse/expand button with the right edge of
-  the sidebar. It moves left with the collapsed rail. Keep Queue’s temporary
-  sidebar expansion and the compact navigation on narrow screens.
-- **Center:** Keep one [Search Musigo](#12-omni-search) field. It shifts left
-  and widens when the sidebar collapses. Keep the topbar visible on scroll.
+- **Left:** Keep the Musigo logo. Put the desktop collapse/expand button at
+  the bottom of the sidebar, above the player dock and outside the scrolling
+  Queue. Keep Queue’s temporary expansion and compact navigation on narrow
+  screens.
+- **Center:** Keep one [Search Musigo](#12-omni-search) field. On desktop,
+  center it in the window with a maximum width of 36 rem. It stays centered
+  when the sidebar changes width. Keep the topbar visible on scroll.
 - **Right:** Show actions for the page being viewed, not the track playing.
   At narrow widths, keep compact navigation and 44 px touch targets with
   readable action labels. Put the two YouTube actions below search if they

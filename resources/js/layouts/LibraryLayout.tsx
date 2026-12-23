@@ -50,36 +50,23 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
 
     return (
         <Player
-            topbar={({ collapsed, expanded, onToggle, onNavigate }) => (
+            topbar={({ collapsed, expanded, onNavigate }) => (
                 <header
-                    className={`z-10 col-span-full row-start-2 min-w-0 items-center border-b border-line/30 bg-canvas lg:row-start-1 lg:grid lg:grid-cols-subgrid lg:bg-surface ${expanded ? 'hidden' : ''}`}
+                    className={`z-10 col-span-full row-start-2 min-w-0 items-center border-b border-line/30 bg-canvas lg:row-start-1 lg:grid lg:grid-cols-[minmax(20rem,1fr)_minmax(0,36rem)_minmax(20rem,1fr)] lg:bg-surface lg:py-3 ${expanded ? 'hidden' : ''}`}
                 >
                     <HomeLink
                         onNavigate={onNavigate}
-                        className={`hidden py-2 lg:inline-flex ${collapsed ? 'justify-self-center' : 'ms-7'}`}
+                        className={`hidden py-2 lg:inline-flex ${collapsed ? 'ms-[1.375rem]' : 'ms-7'}`}
                         iconOnly={collapsed}
                     />
-                    <div className="relative flex min-w-0 items-start gap-3 px-3 py-2 sm:px-6 lg:col-start-2 lg:px-3 lg:py-3">
-                        <button
-                            type="button"
-                            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                            aria-controls="library-navigation"
-                            aria-expanded={!collapsed}
-                            onClick={onToggle}
-                            className="toolbar-action hidden size-10 shrink-0 px-0 lg:inline-flex"
+                    {!expanded && (
+                        <div
+                            className={`relative grid min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-2 px-3 py-2 sm:px-6 lg:contents @min-[38rem]:gap-4 ${actionColumns}`}
                         >
-                            <Icon name="sidebar" className="size-5" />
-                        </button>
-                        {!expanded && (
-                            <div
-                                className={`grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] items-center gap-2 @min-[38rem]:gap-4 ${actionColumns}`}
-                            >
-                                <OmniSearch key={url} context={searchContext} />
-                                {actions && <div className="min-w-0 justify-self-end">{actions}</div>}
-                            </div>
-                        )}
-                    </div>
+                            <OmniSearch key={url} context={searchContext} />
+                            {actions && <div className="min-w-0 justify-self-end lg:mx-3">{actions}</div>}
+                        </div>
+                    )}
                 </header>
             )}
             navigation={({ collapsed, onNavigate }) => (
@@ -96,7 +83,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
                             <Link
                                 href="/"
                                 onStart={onNavigate}
-                                title="Playlists"
+                                data-sidebar-tooltip={collapsed ? 'Playlists' : undefined}
                                 aria-current={
                                     component === 'Playlists/Index'
                                         ? 'page'
@@ -112,7 +99,7 @@ export default function LibraryLayout({ children }: { children: ReactNode }) {
                             <Link
                                 href="/library"
                                 onStart={onNavigate}
-                                title="Local library"
+                                data-sidebar-tooltip={collapsed ? 'Local library' : undefined}
                                 aria-current={component === 'Library/Index' ? 'page' : undefined}
                                 className={`library-nav-link${collapsed ? ' lg:justify-center lg:px-0' : ''}`}
                             >
@@ -156,6 +143,7 @@ function HomeLink({
             href="/"
             onStart={onNavigate}
             aria-label="Musigo — Playlists"
+            data-sidebar-tooltip={iconOnly ? 'Musigo' : undefined}
             className={`w-fit items-center gap-2 rounded-lg text-base font-bold ${className}`}
         >
             <Icon name="waveform" className="size-5 text-action" />

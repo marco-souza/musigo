@@ -26,7 +26,7 @@ export default function OmniSearch({ context }: { context: string }) {
     }
 
     return (
-        <div className="z-10 min-w-0 @min-[38rem]:relative">
+        <div className="z-10 w-full min-w-0 max-w-xl justify-self-center @min-[38rem]:relative">
             <label className="flex h-11 items-center gap-2 rounded-lg border border-line bg-surface px-2 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action lg:h-10 lg:px-3">
                 <Icon name="search" className="size-4 lg:size-5" />
                 <input
