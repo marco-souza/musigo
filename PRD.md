@@ -576,6 +576,100 @@ shows an inline error without undoing those saves. Verify the queue order
 and playback are unchanged. Repeat picker access from each listed surface
 with keyboard and touch, including a long playlist list at 320 px.
 
+## 17. Background downloads and download history
+
+**Proposed — pending human review** (post-V1)
+
+As a listener, I can request downloads, keep organizing and playing my music,
+and see what downloaded or failed without staying on the original page.
+
+### Background transfers
+
+- **Sync**, [**Download MP3**](#15-add-a-youtube-track-to-local-library), and
+  download **Retry** record eligible work and return without waiting for the
+  transfer. The local server continues after navigation, reload, or closing
+  the tab. Run one track transfer at a time and queue additional requests
+  instead of telling the user to wait and resubmit. Coalesce queued and active
+  work by YouTube video ID and keep [one MP3 per video](#2-check-updates--sync-new-tracks).
+  A playable copy is **Already in library**, not a new download.
+- Keep [saved track reordering](#13-playlist-reordering) enabled during
+  downloads, including on the playlist being synced. Playback, search,
+  playlist creation and membership edits, and explicit YouTube checks must
+  not wait for MP3 transfers. Download progress must not reset an in-progress
+  reorder, move focus, or overwrite the saved order. Preserve stale-move
+  validation when another action actually changes the track list.
+- Replace the blanket wait rules in [Playlist Management](#4-playlist-management)
+  and [Library removal](#delete-playlists-and-remove-downloads) with targeted
+  conflict checks. Only defer a conflicting operation, such as replacing or
+  deleting a source with an active transfer for that playlist, or removing
+  the exact MP3 being saved. Explain what is blocking that action. Recheck
+  queued work before starting it: if no request is still eligible because a
+  source changed, a playlist was deleted, or a confirmed removal invalidated
+  the request, show **Skipped** with a reason. Keep all existing Trash
+  confirmation and revalidation rules. Downloads never change playlist
+  membership or restore removed audio from a stale request.
+
+### Downloads page
+
+- Add **Downloads** (`/downloads`) to desktop and narrow navigation. Show
+  **Queued** and **Downloading** tracks separately from newest-first history.
+  Show the track title (or video ID until known), origin when known, time,
+  and text status. Record outcomes in SQLite so history survives reloads and
+  server restarts. Include existing recorded downloads using known dates;
+  do not invent past attempts or sources.
+- Show **Completed**, **Failed**, **Interrupted**, and **Skipped** outcomes
+  with actionable reasons where relevant. Offer **Retry** for eligible failed
+  and interrupted work. On server restart, show unfinished work as
+  **Interrupted** rather than silently restarting it; retry reuses any valid
+  MP3 already published. Keep historical entries after Library removal and
+  distinguish a past success from audio that is currently playable. No delete
+  or restore actions on completed history.
+- Keep relevant progress and retry feedback on Library and playlist pages,
+  with a link to **Downloads** and the same persistent player. Read download
+  status without reloading the Library or playlist on every update. Refresh
+  track lists when their displayed data changes, and stop status requests
+  when relevant work finishes or the progress view is left. No scheduled
+  work, parallel MP3 transfers, or new playlist sorting controls in this scope.
+
+**Acceptance:** Hold a playlist download open. Reorder tracks in that same
+playlist, edit a local playlist, remove an unrelated download through the
+existing confirmation, then request a second video. The edits save before
+releasing the first transfer, playback continues, and the second item appears
+as **Queued**. Request the same video from another eligible source and verify
+one transfer and one MP3. Close the browser tab with the local server still
+running, then reopen **Downloads** and verify the completed history and saved
+order. Separately restart the server during a transfer; verify **Interrupted**
+remains visible and **Retry** completes without fetching a second copy of an
+already published MP3.
+
+## 18. Center the player controls and progress bar
+
+**Proposed — pending human review** (post-V1)
+
+Center the controls in the [bottom player](#bottom-player) on the full window,
+not in the space left over between the side groups. The supplied screenshot
+shows how the uneven side groups currently push the controls to the right.
+
+- Align the midpoint of the seek line with **Play/Pause** and the window’s
+  horizontal midpoint. Keep the transport above the line and elapsed time and
+  duration on either side. Different timestamp lengths must not shift the line.
+- Keep Queue and track details on the left, and mute, volume, and **Full
+  screen** on the right in the desktop layout. Long titles, sidebar resizing
+  or collapse, and opening Queue must not shift the center axis. Use the
+  same alignment in full-screen Now playing and when no track is selected.
+- At narrow widths, keep the transport and seek line centered as the groups
+  stack. Keep all controls and focus outlines reachable without horizontal
+  scrolling or obscuring the last list row. This changes layout only; keep
+  the playlist hero waveform, seek behavior, and playback state unchanged.
+
+**Acceptance:** At 1920 px, play a track with a long title and a duration
+wider than the elapsed label. Verify **Play/Pause** and the seek line are
+both centered on the window. Collapse and expand the sidebar,
+resize it, open Queue, and enter and exit full screen. Verify the alignment
+holds and playback continues. Resize to 320 px and seek by keyboard and touch;
+verify the centered controls remain reachable without overlap or horizontal
+scrolling.
+
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent

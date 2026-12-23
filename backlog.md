@@ -307,6 +307,52 @@ all saved playlists and tracks. The current page affects priority only.
 - [ ] Run the [search acceptance checks](PRD.md#search-acceptance) offline
       with the local server running, including both sidebar widths and touch.
 
+## [DONE] Epic: Contextual playlist topbar
+
+See the
+[contextual playlist topbar](PRD.md#14-contextual-playlist-topbar).
+
+- [x] Document both sidebar layouts in `DESIGN.md`. Align the toggle, existing
+      omni search, and page actions in one persistent topbar. Verify scrolling,
+      Queue expansion, and pages without playlist actions.
+- [x] Replace both Playlists row actions with **+ Add playlist**. Verify
+      keyboard and touch selection of both creation forms and Escape dismissal.
+- [x] Move YouTube check and sync buttons to the topbar. Test unchecked, busy,
+      pending, up-to-date, failure, and retry states with inline progress.
+- [x] Replace the inline **Add from library** list with an **Add tracks**
+      modal. Update empty-playlist guidance. Test title filtering, same-title
+      tracks, existing members, unavailable audio, and empty results.
+- [x] Keep selections and count across searches. Verify disabled **Add**,
+      Cancel, Escape, focus return, and that global search never takes focus
+      from the modal.
+- [x] Validate additions to local playlists on submit. Test selection order,
+      stale membership, retry without duplicates, refreshed counts, and the
+      existing single-track action from the Library.
+- [x] Run the [add tracks scenario](PRD.md#add-tracks) during playback. Check
+      keyboard and touch use with both desktop sidebar widths and at 320 px.
+
+## [DONE] Epic: Add a YouTube track to Local library
+
+See the
+[single-track download requirements](PRD.md#15-add-a-youtube-track-to-local-library).
+
+- [x] Add **+ Add track** to the Local library topbar and update empty-state
+      guidance. Test dialog focus, Cancel, Escape, and inline errors with
+      retained input. Only **Download MP3** should initiate a new download.
+- [x] Validate watch and short URLs on the server. Test that a playlist
+      parameter never imports other tracks and invalid, playlist-only, or
+      non-YouTube URLs never invoke media tools.
+- [x] Fetch the title and reuse the shared media slot, MP3 download, and
+      optional artwork handling without requiring playlist membership.
+      Show inline progress, refresh the Library on success, and test busy
+      and failed downloads with **Retry** across navigation.
+- [x] Test deduplication by video ID for playable and undownloaded tracks.
+      Verify existing playlist entries reflect the download without changing
+      memberships, order, or creating a playlist. Test missing artwork.
+- [x] Run the [acceptance scenario](PRD.md#15-add-a-youtube-track-to-local-library)
+      with keyboard and touch at desktop and 320 px widths. Verify normal
+      Library actions, uninterrupted playback, and an unchanged queue.
+
 ## [DONE] Epic: Add to playlists from any track list
 
 **Approved** (post-V1). See the
@@ -331,6 +377,50 @@ all saved playlists and tracks. The current page affects priority only.
       on each surface with keyboard and touch at desktop and 320 px widths.
       Verify offline saves with the local server running and no changes to
       playback, queue order, source playlists, or audio files.
+
+## Epic: Background downloads and download history
+
+**Proposed — pending human review.** See the
+[background download requirements](PRD.md#17-background-downloads-and-download-history).
+
+- [ ] Route Sync, Download MP3, and retry through one persisted track queue.
+      Test immediate acceptance, queued ordering, coalescing by video ID
+      across sources, and reuse of an already playable or published MP3.
+- [ ] Remove the global download blocker from playlist ordering and unrelated
+      operations. Test same-playlist reordering during Sync, membership edits,
+      explicit checks, source edits and deletion on unrelated playlists, and
+      confirmed removal of unrelated audio. Keep stale-move checks and verify
+      progress updates preserve the drag, focus, and saved order.
+- [ ] Scope conflict checks to affected sources and files. Recheck eligibility
+      before transfer and show skipped reasons. Test source replacement,
+      deletion, and confirmed removal racing queued and active work, including
+      shared video IDs and unchanged Trash confirmation behavior.
+- [ ] Build **Downloads** with desktop and narrow navigation, queue and
+      newest-first history, readable statuses, retry, and links from existing
+      progress views. Verify existing downloads with known dates, durable
+      history across restart, interrupted recovery, and history retained after
+      Library removal without a false playable state.
+- [ ] Separate download status reads from track-list reloads. With a slow
+      transfer, verify progress stays visible without repeated Library or
+      playlist reloads, the completed track appears, and status requests stop
+      on navigation or when relevant work finishes.
+- [ ] Run the [acceptance scenario](PRD.md#17-background-downloads-and-download-history)
+      with a held transfer and a server restart. Check keyboard and touch at
+      desktop and 320 px and verify navigation leaves playback uninterrupted.
+
+## Epic: Center the player controls and progress bar
+
+**Proposed — pending human review.** See the
+[centered player requirements](PRD.md#18-center-the-player-controls-and-progress-bar).
+
+- [ ] Document the dock alignment in `DESIGN.md`. Center the transport and
+      actual seek line on the full window, independently of the side groups
+      and timestamp widths. Preserve the desktop side groups and compact stack.
+- [ ] Run the [acceptance scenario](PRD.md#18-center-the-player-controls-and-progress-bar)
+      with long titles and unequal timestamps, an empty dock, Queue open,
+      sidebar width changes, and full-screen transitions. At 320 px, verify
+      focus, keyboard and touch seeking, and visibility of the last list row.
+      Confirm playback and the hero waveform are unchanged.
 
 ## Epic: Sorting and filters
 
