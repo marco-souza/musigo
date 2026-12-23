@@ -8,8 +8,8 @@ music library.
 **Library**: The user's local collection of downloaded tracks, independent of
 their source playlists.
 
-**Track**: An audio item identified by its source video and represented in the
-local library.
+**Track**: An audio item identified by its YouTube video ID. A track can
+appear in a playlist before it is downloaded to the Library.
 
 **Cover art**: The thumbnail image associated with a track and shown as its
 music-library artwork.
@@ -21,6 +21,30 @@ permanent deletion.
 OS Trash and removes it from the library and local playlists. YouTube
 playlist entries remain as not downloaded. This is the only Musigo action
 that moves audio to Trash.
+
+## Search
+
+See the [approved requirements](PRD.md#12-omni-search) and
+[implementation checklist](backlog.md#epic-omni-search). Sorting and filters
+are separate work.
+
+**Omni search**: One **Search Musigo** field in the header (⌘K on macOS,
+Ctrl+K on Linux). It searches the titles of local and YouTube playlists,
+Library tracks, and saved playlist entries, including undownloaded tracks.
+It never queries YouTube. Search runs 200 ms after the last edit once the
+trimmed query contains at least two letters or digits.
+
+**Search context**: The page being browsed, not the track playing or the
+open Queue. **Playlists** prioritizes playlists, a playlist detail page
+prioritizes that playlist and its members, and **Local library** prioritizes
+downloaded tracks.
+Context changes priority, never which matches are eligible.
+
+**Search destination**: The page or row opened by a result. A playlist opens
+its detail page. A track appears once per video ID. Prefer its first row in
+the open playlist, then its Library row, then its first row in the oldest
+saved playlist containing it. Selecting a track focuses and highlights the
+row without starting playback or changing the queue.
 
 ## Runtime
 

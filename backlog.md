@@ -283,9 +283,34 @@ See the [queue reordering requirements](PRD.md#11-queue-reordering).
       restores the order of untouched entries while preserving manual moves.
       Canceling a drag leaves the queue unchanged.
 
-## Epic: Search, sorting, and filters
+## Epic: Omni search
 
-- [ ] Add search for playlists and library tracks.
+See the [approved search requirements](PRD.md#12-omni-search). One field searches
+all saved playlists and tracks. The current page affects priority only.
+
+- [ ] Add **Search Musigo** to the shared header. Match the expanded and
+      collapsed sidebar layouts, support narrow screens, and focus the same
+      field with ⌘K on macOS or Ctrl+K on Linux.
+- [ ] Search local playlist and track titles across the Library and both
+      playlist types. Enforce the two-letter-or-digit minimum on client and
+      server. Test literal punctuation and Unicode case matching; default
+      [SQLite LIKE](https://www.sqlite.org/lang_expr.html#like) only folds ASCII.
+- [ ] Deduplicate by identity, rank by page context and title match, and
+      return the destination for each result. Test shared tracks, repeated
+      entries, same-title tracks, and undownloaded playlist members.
+- [ ] Debounce for 200 ms. Clear stale results and ignore late responses on
+      edit, dismissal, and navigation. Cover hints, loading, empty, and retry
+      states with request lifecycle tests.
+- [ ] Build one accessible results dropdown. Support keyboard and touch,
+      restore focus on Escape, and open a playlist or focus the matched track
+      row without changing playback or the queue.
+- [ ] Run the [search acceptance checks](PRD.md#search-acceptance) offline
+      with the local server running, including both sidebar widths and touch.
+
+## Epic: Sorting and filters
+
+Deferred. These controls are outside the omni search release.
+
 - [ ] Add sorting and filters to list pages without changing saved track order.
 
 ## Epic: Manual track ordering in local playlists

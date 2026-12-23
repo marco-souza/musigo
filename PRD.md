@@ -5,7 +5,7 @@
 [frontend state refactor](#7-frontend-state-refactor), and
 [media keys](#8-media-keys). Approved post-V1 features include
 [local playlists](#9-local-playlists-post-v1), [playlist track counts](#10-playlist-track-counts),
-and [queue reordering](#11-queue-reordering).
+[queue reordering](#11-queue-reordering), and [omni search](#12-omni-search).
 
 ## Goal
 
@@ -342,6 +342,82 @@ and move D to second place. The queue shows C, D, A, B. Turn Shuffle off:
 expect A, D, B, C. Repeat with a duplicate, verify **Next** plays the first
 visible entry, and check drag cancellation and keyboard moves on desktop and
 narrow screens.
+
+## 12. Omni search
+
+As a listener, I can find a playlist or track from any browsing
+page without switching sections or interrupting playback. The current page
+changes what comes first, never where Musigo looks.
+
+### Header and keyboard
+
+- Use the supplied screenshots and [1Password’s search dropdown](https://support.1password.com/search-1password/)
+  as layout references.
+  Keep one compact, outlined **Search Musigo** field with a magnifier and
+  shortcut hint in the header above the content. With the sidebar expanded,
+  the field sits to its right. When collapsed, the field shifts left and
+  gains space. Keep it visible as the page scrolls and Queue opens or closes.
+- Click, tap, or press **⌘K** on macOS or **Ctrl+K** on Linux to focus the
+  same field. On narrow screens, a labeled search button can expand it across
+  the header. Keep the field reachable without a shortcut because browsers
+  such as [Chrome](https://support.google.com/chrome/answer/157179) also use Ctrl+K.
+  Don't steal focus from another text field, an active IME composition,
+  or an open modal.
+- Open one scrollable list directly below the field without moving the page.
+  Follow the [editable combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/):
+  keep focus in the input, highlight the first match, use ↑/↓ to move and
+  Enter or a tap to open. Announce status and the active result. Escape
+  dismisses search and restores prior focus without closing Queue. Tab or
+  clicking outside dismisses without selecting.
+
+### Matching and priority
+
+- Search saved local and YouTube playlist titles, Library track titles, and
+  titled tracks in saved playlists, including undownloaded entries. Exclude
+  tracks in neither the Library nor a playlist. Use local data only, even
+  offline. Never check YouTube, sync, or invoke media tools.
+- Trim the query. Require at least two letters or digits, including non-ASCII
+  letters (for example, **U2** or **東京**). Below that threshold, clear
+  results, show a hint, and make no request. Search once **200 ms** after
+  the last edit. Match a literal, case-insensitive substring of the title;
+  punctuation such as `%` and `_` is not a wildcard.
+- Show each playlist once and each track once by video ID, even across
+  playlists or repeated entries. Keep distinct tracks with identical titles.
+  Label each result with its title, type, and destination.
+- Rank matches from the visible page first, then all other matches in the
+  same list. On **Playlists**, prioritize playlists. On a **playlist detail**
+  page, prioritize that playlist and its members, not **Add from library**.
+  In **Local library**, prioritize Library tracks. Elsewhere use no boost.
+  Within each group, prefer exact titles, then prefixes, then other matches.
+  Break ties by title, type, and ID. Never change the underlying page order.
+- Clear stale options immediately on edit. Cancel or ignore pending work on
+  edit, dismissal, or navigation. Distinguish loading, no matches, and a
+  retryable error. An old response must never replace newer results.
+
+### Opening a result
+
+- Selecting a playlist opens its detail page. Selecting a track scrolls its
+  row into view, focuses it, and visibly highlights it, even on the current
+  page. Prefer the open playlist, then the Library, then the oldest saved
+  playlist containing that track (lowest playlist ID). For repeats, focus
+  the first occurrence. Show the destination before selection.
+- Selection closes search. Never autoplay, replace the queue, change playback
+  position, or edit memberships. User-controlled sorting and filters are
+  separate work, not part of search.
+
+### Search acceptance
+
+- In **Road trip**, search `mi` with a member **Midnight**, a Library-only
+  track **Mi**, a playlist **Mix**, and an undownloaded **Mist** in another
+  playlist. **Midnight** leads here, **Mi** leads in Library, and **Mix**
+  leads on Playlists. All four remain discoverable. Repeat **Midnight** in
+  two playlists and verify one result opens the correct occurrence.
+- Type `m`, `mi`, `mix` within 200 ms. Only `mix` triggers a request. Clear
+  or navigate before it returns; no stale list reopens. Verify accented case
+  pairs, literal punctuation, no results, and retry after failure.
+- With internet disconnected and the local server running, test keyboard and
+  pointer use with both sidebar widths, Queue open, and touch at 320 px.
+  Check focus, scrolling, and uninterrupted playback through selection.
 
 ## Design system
 
