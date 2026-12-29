@@ -68,7 +68,10 @@ and `32` px; start with an `8` px corner radius and `40` px controls.
   and keeps focused links visible. Put the title below the artwork and show
   check status for YouTube only. Fall back to the first cached track cover in
   playlist order or the music-note tile. Browsing never fetches art from
-  YouTube.
+  YouTube. For playlists with playable audio, show a round Play button on the
+  lower-right of the cover on hover or keyboard focus, and keep it visible on
+  touch. Play starts the saved order without navigating; the card still opens
+  the playlist.
 - **Add playlist:** Open one dropdown from the Playlists topbar for **Add
   YouTube playlist** and **Create local playlist**. Open the selected form
   in a dialog and focus its URL or name field. Keep validation errors inline

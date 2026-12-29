@@ -28,7 +28,35 @@ func Index(r *web.Request) *web.Response {
 	if err := fillPlaylistArtwork(r, playlists); err != nil {
 		return web.Fail(err)
 	}
-	return inertia.Render("Playlists/Index", inertia.Props{"playlists": playlists})
+	queues, err := playlistQueues(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("Playlists/Index", inertia.Props{"playlists": playlists, "queues": queues})
+}
+
+func playlistQueues(r *web.Request) (map[int64][]models.Track, error) {
+	type entry struct {
+		PlaylistID int64
+		models.Track
+	}
+	rows, err := db.Table("playlist_memberships").
+		Join("tracks", "tracks.id", "=", "playlist_memberships.track_id").
+		Select("playlist_id", "tracks.id", "tracks.youtube_video_id", "tracks.title", "tracks.artwork_url", "tracks.downloaded_at").
+		WhereNotNull("tracks.downloaded_at").OrderBy("playlist_id").OrderBy("position").Get[entry](r)
+	if err != nil {
+		return nil, err
+	}
+
+	library := services.From(r).Library
+	queues := make(map[int64][]models.Track)
+	for _, row := range rows {
+		if actions.TrackAudioPath(library, &row.Track) != "" {
+			row.Track.Playable = true
+			queues[row.PlaylistID] = append(queues[row.PlaylistID], row.Track)
+		}
+	}
+	return queues, nil
 }
 
 func LocalDestinations(r *web.Request, trackID int64) *web.Response {

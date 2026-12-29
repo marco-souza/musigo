@@ -38,6 +38,35 @@ func TestPlaylistHomeShowsSavedPlaylistsAndTheirLastCheck(t *testing.T) {
 		AssertProp("playlists.1.last_checked_at", nil)
 }
 
+func TestPlaylistHomeQueuesOnlyLocalAudioInSavedOrder(t *testing.T) {
+	client := tests.New(t)
+	library, processes := installDownloadFixtures(t, client)
+	local := client.Create(factories.Playlist, func(p *models.Playlist) { p.YouTubePlaylistID = nil })
+	youtube := checkedPlaylist(client)
+	empty := client.Create(factories.Playlist)
+	first, second, missing := downloadedTrack(client), downloadedTrack(client), downloadedTrack(client)
+	pending := client.Create(factories.Track)
+	writeLocalMP3(t, library, first.YouTubeVideoID, "first track")
+	writeLocalMP3(t, library, second.YouTubeVideoID, "second track")
+	addMembership(client, local, second, 1)
+	addMembership(client, youtube, first, 4)
+	addMembership(client, youtube, missing, 2)
+	addMembership(client, youtube, first, 1)
+	addMembership(client, youtube, pending, 3)
+	client.Create(factories.PlaylistMembership.For(youtube).For(second), func(m *models.PlaylistMembership) {
+		m.Position = 5
+		m.SourceUnavailable = true
+	})
+
+	queue := fmt.Sprintf("queues.%d", youtube.ID)
+	client.Get("/").AssertInertia("Playlists/Index").
+		AssertProp(fmt.Sprintf("queues.%d.0.id", local.ID), second.ID).
+		AssertPropMissing(fmt.Sprintf("queues.%d", empty.ID)).
+		AssertPropCount(queue, 3).AssertProp(queue+".0.id", first.ID).AssertProp(queue+".0.playable", true).
+		AssertProp(queue+".1.id", first.ID).AssertProp(queue+".2.id", second.ID)
+	processes.AssertNothingRan()
+}
+
 func TestPlaylistCreationLinksOpenTheCorrespondingDialogOnPlaylists(t *testing.T) {
 	client := tests.New(t)
 	for route, kind := range map[string]string{"playlists.create": "youtube", "playlists.local.create": "local"} {
