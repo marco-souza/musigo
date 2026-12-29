@@ -16,7 +16,7 @@ func TestParseFlatPlaylistKeepsIdentifiableUnavailableEntries(t *testing.T) {
 			{"ie_key":"Youtube","id":"Upcoming_01","title":"Next week","live_status":"is_upcoming"},
 			{"ie_key":"Youtube","id":"Private__01","title":"Members only","availability":"subscriber_only"}
 		]
-	}`), "PLsynthetic")
+	}`), "PLsynthetic", 0)
 	want := Playlist{Title: "A playlist", Entries: []Entry{
 		{VideoID: "Playable_01", Title: "One"},
 		{VideoID: "Missing__01", Unavailable: true},
@@ -44,7 +44,7 @@ func TestParseFlatPlaylistRejectsIncompleteResults(t *testing.T) {
 		"other service":     strings.Replace(valid, `"Youtube"`, `"Other"`, 1),
 	} {
 		t.Run(name, func(t *testing.T) {
-			if _, err := parsePlaylist([]byte(data), "PLsynthetic"); !errors.Is(err, errIncompletePlaylist) {
+			if _, err := parsePlaylist([]byte(data), "PLsynthetic", 0); !errors.Is(err, errIncompletePlaylist) {
 				t.Fatalf("expected a safe incomplete-playlist error, got %v", err)
 			}
 		})

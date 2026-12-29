@@ -75,41 +75,80 @@ func (y YouTube) Playlist(ctx context.Context, id string) (Playlist, error) {
 		return Playlist{}, errors.New("The saved YouTube playlist ID is invalid.")
 	}
 
+	playlist, stderr, err := y.readPlaylist(ctx, id, 0)
+	if err != nil {
+		return Playlist{}, err
+	}
+	warning := hiddenVideos.FindSubmatch(stderr)
+	if warning == nil {
+		return playlist, nil
+	}
+	count, err := strconv.Atoi(strings.ReplaceAll(string(warning[1]), ",", ""))
+	placeholders := 0
+	for _, entry := range playlist.Entries {
+		if entry.Title == "" {
+			placeholders++
+		}
+	}
+	if err != nil || count < placeholders || count > len(playlist.Entries) {
+		return Playlist{}, errIncompletePlaylist
+	}
+	if count == placeholders {
+		return playlist, nil
+	}
+
+	// A blocked video can retain its title. Compare against the view that omits hidden videos.
+	visible, _, err := y.readPlaylist(ctx, id, count)
+	if err != nil || len(visible.Entries)+count != len(playlist.Entries) || !markHiddenEntries(playlist.Entries, visible.Entries) {
+		return Playlist{}, errIncompletePlaylist
+	}
+	return playlist, nil
+}
+
+func (y YouTube) readPlaylist(ctx context.Context, id string, hidden int) (Playlist, []byte, error) {
 	// Ask for one extra entry so a capped response can't look like a complete playlist.
 	args := append(y.Args(), "--flat-playlist", "--dump-single-json", "--simulate", "--abort-on-error",
 		"--socket-timeout", "10", "--extractor-retries", "1", "--extractor-args", "youtube:raise_incomplete_data;lang=en",
-		"--playlist-items", "1:"+strconv.Itoa(maxPlaylistEntries+1), "--", "https://www.youtube.com/playlist?list="+id)
+		"--playlist-items", "1:"+strconv.Itoa(maxPlaylistEntries+1))
+	if hidden > 0 {
+		args = append(args, "--compat-options", "no-youtube-unavailable-videos")
+	}
+	args = append(args, "--", "https://www.youtube.com/playlist?list="+id)
 	stdout, stderr := limitedOutput{limit: 32 << 20}, limitedOutput{limit: 128 << 10}
 	res, err := process.Quietly().Stdout(&stdout).Stderr(&stderr).Timeout(time.Minute).Run(ctx, "yt-dlp", args...)
 	_, timedOut := errors.AsType[*process.TimeoutError](err)
 	switch {
 	case stdout.overflow || stderr.overflow:
-		return Playlist{}, errIncompletePlaylist
+		return Playlist{}, nil, errIncompletePlaylist
 	case errors.Is(err, exec.ErrNotFound):
-		return Playlist{}, errors.New("yt-dlp was not found. Start Musigo through mise and retry.")
+		return Playlist{}, nil, errors.New("yt-dlp was not found. Start Musigo through mise and retry.")
 	case timedOut:
-		return Playlist{}, errors.New("The YouTube check timed out. Retry the check.")
+		return Playlist{}, nil, errors.New("The YouTube check timed out. Retry the check.")
 	case err != nil || !res.Successful():
-		return Playlist{}, errors.New("Could not check YouTube. Verify the playlist is accessible and retry.")
+		return Playlist{}, nil, errors.New("Could not check YouTube. Verify the playlist is accessible and retry.")
 	}
-	playlist, err := parsePlaylist(stdout.Bytes(), id)
-	if err != nil {
-		return Playlist{}, err
+	playlist, err := parsePlaylist(stdout.Bytes(), id, hidden)
+	return playlist, stderr.Bytes(), err
+}
+
+func markHiddenEntries(full, visible []Entry) bool {
+	visibleIDs := make(map[string]bool, len(visible))
+	for _, entry := range visible {
+		visibleIDs[entry.VideoID] = true
 	}
-	// YouTube can warn before yt-dlp recovers the hidden videos as ID-only entries.
-	if warning := hiddenVideos.FindSubmatch(stderr.Bytes()); warning != nil {
-		count, err := strconv.Atoi(strings.ReplaceAll(string(warning[1]), ",", ""))
-		placeholders := 0
-		for _, entry := range playlist.Entries {
-			if entry.Title == "" {
-				placeholders++
-			}
+	// Require the same order and all occurrences of each visible ID; partial duplicates are ambiguous.
+	next := 0
+	for i, entry := range full {
+		if !visibleIDs[entry.VideoID] {
+			full[i].Unavailable = true
+			continue
 		}
-		if err != nil || count != placeholders {
-			return Playlist{}, errIncompletePlaylist
+		if entry.Title == "" || next == len(visible) || entry.VideoID != visible[next].VideoID {
+			return false
 		}
+		next++
 	}
-	return playlist, nil
+	return next == len(visible)
 }
 
 type limitedOutput struct {
@@ -126,7 +165,7 @@ func (b *limitedOutput) Write(p []byte) (int, error) {
 	return b.Buffer.Write(p)
 }
 
-func parsePlaylist(data []byte, id string) (Playlist, error) {
+func parsePlaylist(data []byte, id string, hidden int) (Playlist, error) {
 	var result struct {
 		Type             string `json:"_type"`
 		ID               string `json:"id"`
@@ -142,9 +181,17 @@ func parsePlaylist(data []byte, id string) (Playlist, error) {
 		} `json:"entries"`
 	}
 	if err := json.Unmarshal(data, &result); err != nil || result.Type != "playlist" || result.ID != id ||
-		result.Entries == nil || result.Count == nil || *result.Count != len(result.Entries) ||
-		result.RequestedEntries != nil || len(result.Entries) > maxPlaylistEntries || strings.TrimSpace(result.Title) == "" {
+		result.Entries == nil || result.Count == nil || *result.Count != len(result.Entries)+hidden ||
+		*result.Count > maxPlaylistEntries || strings.TrimSpace(result.Title) == "" {
 		return Playlist{}, errIncompletePlaylist
+	}
+	if hidden == 0 && result.RequestedEntries != nil || hidden > 0 && len(result.RequestedEntries) != len(result.Entries) {
+		return Playlist{}, errIncompletePlaylist
+	}
+	for i, position := range result.RequestedEntries {
+		if position != i+1 {
+			return Playlist{}, errIncompletePlaylist
+		}
 	}
 	playlist := Playlist{Title: strings.TrimSpace(result.Title), Entries: make([]Entry, 0, len(result.Entries))}
 	for _, item := range result.Entries {

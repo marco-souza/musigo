@@ -174,7 +174,9 @@ func TestPlaylistCheckAcceptsHiddenVideosOnlyWhenRecoveredByID(t *testing.T) {
 	recovered.ErrorOutput = "WARNING: [youtube:tab] YouTube said: INFO - 2 unavailable videos are hidden"
 	partial := playlistResult(t, *playlist.YouTubePlaylistID, one, video("Example__01", "Available"))
 	partial.ErrorOutput = recovered.ErrorOutput
-	processtest.New(client).PreventStrayProcesses().Respond("yt-dlp *", processtest.NewSequence(recovered, partial))
+	processtest.New(client).PreventStrayProcesses().
+		Respond("yt-dlp * --compat-options no-youtube-unavailable-videos *", processtest.Result{ExitCode: 1}).
+		Respond("yt-dlp *", processtest.NewSequence(recovered, partial))
 
 	check := client.Route("playlists.checks.store", &playlist)
 	client.Post(check, nil).AssertInertia("Playlists/Show").AssertProp("playlist.check_error", nil).
@@ -184,6 +186,37 @@ func TestPlaylistCheckAcceptsHiddenVideosOnlyWhenRecoveredByID(t *testing.T) {
 	client.Post(check, nil).AssertInertia("Playlists/Show").AssertProp("sync.can_sync", false).
 		AssertProp("playlist.check_error", "YouTube did not return a complete playlist. Retry the check.").
 		AssertPropCount("memberships", 3).AssertProp("memberships.2.track.youtube_video_id", "Hidden___02")
+}
+
+func TestPlaylistCheckVerifiesHiddenVideosThatStillHaveTitles(t *testing.T) {
+	client := tests.New(t)
+	playlist := client.Create(factories.Playlist)
+	id := *playlist.YouTubePlaylistID
+	first := video("Example__01", "First")
+	last := video("Example__02", "Last")
+	blocked := video("Blocked__01", "Blocked but still titled")
+	full := playlistResult(t, id, first, video("Hidden___01", ""), blocked, last, first)
+	full.ErrorOutput = "WARNING: [youtube:tab] YouTube said: INFO - 2 unavailable videos are hidden"
+	visible := playlistResult(t, id, first, last, first)
+	visible.Output = strings.Replace(visible.Output, `"playlist_count":3`, `"playlist_count":5,"requested_entries":[1,2,3]`, 1)
+	reordered := playlistResult(t, id, first, first, last)
+	reordered.Output = strings.Replace(reordered.Output, `"playlist_count":3`, `"playlist_count":5,"requested_entries":[1,2,3]`, 1)
+	processes := processtest.New(client).PreventStrayProcesses().
+		Respond("yt-dlp * --compat-options no-youtube-unavailable-videos *", processtest.NewSequence(visible, reordered)).
+		Respond("yt-dlp *", full)
+
+	check := client.Route("playlists.checks.store", &playlist)
+	client.Post(check, nil).AssertInertia("Playlists/Show").AssertProp("playlist.check_error", nil).
+		AssertPropCount("memberships", 5).AssertProp("memberships.1.source_unavailable", true).
+		AssertProp("memberships.2.source_unavailable", true).AssertProp("memberships.2.track.title", blocked["title"]).
+		AssertProp("memberships.3.track.title", last["title"]).AssertProp("memberships.4.track.title", first["title"]).
+		AssertProp("sync.unavailable_count", 2).AssertProp("sync.pending_count", 2).AssertProp("sync.can_sync", true)
+	client.Post(check, nil).AssertInertia("Playlists/Show").AssertProp("sync.can_sync", false).
+		AssertProp("playlist.check_error", "YouTube did not return a complete playlist. Retry the check.").
+		AssertPropCount("memberships", 5).AssertProp("memberships.2.source_unavailable", true)
+	if len(processes.Ran()) != 4 {
+		t.Fatal("expected one full and one visible-only fetch per check")
+	}
 }
 
 func TestFailedPlaylistCheckPreservesLastSuccessAndCanRetry(t *testing.T) {
