@@ -42,7 +42,7 @@ function PlaylistRow({
 }) {
     const heading = local ? 'local-playlists' : 'youtube-playlists';
     return (
-        <section className="grid min-w-0 gap-2" aria-labelledby={heading}>
+        <section className="group/playlist-row grid min-w-0 gap-2" aria-labelledby={heading}>
             <h2 id={heading} className="text-base font-semibold">
                 {title}
             </h2>
@@ -53,7 +53,14 @@ function PlaylistRow({
                         : 'Add a YouTube playlist to start downloading tracks.'}
                 </p>
             ) : (
-                <ul role="list" className="flex min-w-0 gap-4 overflow-x-auto overscroll-x-contain p-1 sm:gap-6">
+                <ul
+                    role="list"
+                    className={`flex min-w-0 gap-4 overflow-x-auto overscroll-x-contain p-1 sm:gap-6 ${
+                        local
+                            ? ''
+                            : 'scrollbar-thin scrollbar-thumb-transparent scrollbar-track-transparent group-hover/playlist-row:scrollbar-thumb-line'
+                    }`}
+                >
                     {playlists.map((playlist) => (
                         <li key={playlist.id} className="w-32 shrink-0 sm:w-40">
                             <Link
