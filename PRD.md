@@ -806,6 +806,65 @@ Submit the same source again and verify no extra check or download. Add a
 second playlist whose check fails: it remains saved, shows **Retry check**,
 and starts no downloads.
 
+## 22. Rekordbox playlist export
+
+**Approved** (post-V1). See the
+[backlog epic](backlog.md#epic-rekordbox-playlist-export).
+
+As a DJ, I can import one saved local or YouTube playlist into rekordbox
+in [Musigo's saved order](#13-playlist-reordering), without waiting for Sync
+or rebuilding the set by hand.
+
+- On either playlist detail page, **Export to rekordbox** opens a preview
+  showing the playlist name, number of playable entries, and skipped entries
+  with reasons. **Export N tracks** downloads the playable subset without
+  leaving the playlist. With nothing playable, explain why and offer no
+  download. Cancel or Escape before export changes nothing and returns focus
+  to the trigger. Keep the preview and actions usable by keyboard and touch
+  at 320 px, and report errors and count changes in text.
+- Use committed playlist membership and order, not the active queue, a
+  browse sort, or client-supplied paths. Keep repeated occurrences in their
+  saved positions relative to the other included entries. Only reference
+  trusted, playable local MP3s under the same rules as the player. Work from
+  current state when export is requested: if the preview is stale, skip files
+  that are no longer playable or safe, include newly playable entries, and
+  report the actual count if it differs. If none remain, report an error
+  instead of downloading an empty file.
+- Distinguish **Not downloaded**, **Missing on YouTube** (still a member but
+  unavailable as of the last successful check), and **Local MP3 missing**
+  (a recorded download whose file is absent). Export a track missing on
+  YouTube if its local MP3 still plays. A track removed from the source is
+  no longer a member after a successful check and does not appear in the
+  preview or export even if its MP3 is still in the Library.
+- Export works offline with the loopback server running and while a Sync
+  is active on the same playlist. It does not take the shared media slot,
+  wait for a transfer, contact YouTube, start a media tool, or change audio,
+  memberships, saved order, playback, or queue. The
+  [background download redesign](#17-background-downloads-and-download-history)
+  is not a prerequisite.
+
+Use one verified import format. First try M3U8 via **File → Import → Import
+Playlist**, as described in the [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40).
+Validate playlist name, order, repeats, playback, and recognizable track
+names even for a Musigo MP3 without a title tag. Include paths with spaces,
+`#`, and Unicode. Evaluate XML if M3U8 cannot meet those requirements; do not
+silently drop repeats or change order. The file references MP3s on the host.
+Validate export generation on Linux and the actual import on macOS with
+access to those MP3s. Document the tested versions and import steps. Audio
+copying or retagging, cross-machine relinking, direct writes to rekordbox,
+USB export, DJ sorting, and set generation are out of scope.
+
+**Acceptance:** Save a YouTube playlist in order `C, B, A, C, D`. Hold Sync
+on B, leave A marked **Missing on YouTube** with a playable MP3, and make D's
+local MP3 disappear after preview. Export yields `C, A, C` and reports the
+changed count before Sync finishes; playback and the queue stay unchanged.
+Rekordbox imports those three occurrences in that order and can play them.
+A track already removed by a successful check is absent from preview and
+export. A symlink is never exported. If all playable files disappear after
+preview, show an error without an attachment. Repeat the ordered export
+from a local playlist with internet disconnected, and exercise preview,
+Cancel, Escape, and export with keyboard and touch at 320 px.
+
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent
