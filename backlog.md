@@ -409,6 +409,14 @@ See the
       membership edits, explicit checks, source edits and deletion on unrelated
       playlists, and confirmed removal of unrelated audio. Keep stale-move
       checks and verify progress updates preserve the drag, focus, and order.
+
+      **Reported — not reproduced in browser:** With **Sync** actively downloading
+      tracks, dragging a row in that YouTube playlist's **Tracks** list does not
+      reorder it. The page disables reordering while `media_busy` is true
+      ([`Show.tsx`](resources/js/pages/Playlists/Show.tsx)). **Verify:** Hold a
+      download open, drag one track to a new position, and confirm the new order
+      saves and survives reload before the download finishes.
+
 - [ ] Recheck eligibility before transfer and show skipped reasons. Test source
       replacement, deletion, and confirmed removal racing queued and active
       work, including shared video IDs and unchanged Trash confirmation behavior.
