@@ -482,50 +482,61 @@ See the
 
 ## Epic: Rekordbox playlist export
 
-Start with M3U8: the [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40)
-confirms **File → Import → Import Playlist** accepts `.m3u8`. It avoids the
-[rekordbox XML library setup](https://rekordbox.com/en/support/developer/).
-Export one saved local or YouTube playlist, not the active playback queue.
-The file references existing MP3s; it isn't a portable audio bundle or USB export.
+As a DJ, I can bring a saved local or YouTube playlist into rekordbox in
+[Musigo's saved order](PRD.md#13-playlist-reordering), including repeats,
+without waiting for Sync or assembling the set again in rekordbox.
 
-- [ ] **Validate the format first.** On the target rekordbox version, import
-      a disposable UTF-8 `.m3u8` with `#EXTM3U` and one absolute local MP3 path
-      per line. Try a deliberately reordered list with a repeat and paths
-      containing spaces, `#`, and Unicode. Verify the playlist title, actual
-      track order (not a title sort), repeated entries, playback, and usable
-      track names. Musigo filenames are encoded video IDs, and the manual
-      says rekordbox shows file tags; don't assume every MP3 has a title tag.
-      Evaluate XML only if the M3U8 import can't meet these needs. Record the
-      importer version and any limits before building the integration.
-- [ ] **Build the read-only export.** Add a plain HTTP
-      `GET /playlists/{playlist}/exports/rekordbox` in `handlers/playlistexports`.
-      Read the current committed memberships by saved `position` and reuse
-      `actions.TrackAudioPath` for local playability. Write one path per
-      playable occurrence, including repeats; never accept paths or order
-      from the client. Reject paths that can't be represented on one UTF-8
-      line. Return a `web.Attachment` with a safe title-based `.m3u8` filename
-      and `Cache-Control: no-store`; return a readable error if none can be
-      exported. No media slot, worker, YouTube request, library or playlist
-      mutation, or temporary export file. See
-      [export during Sync](docs/async-work.md#export-while-sync-is-running).
-- [ ] **Add the playlist action.** Place **Export to rekordbox** next to the
-      existing playlist actions, independent of `media_busy`. Use the saved
-      membership props for a preview and let the user export the available
-      subset. Show **Not downloaded**, **Missing on YouTube**, and **Local MP3
-      missing** separately. A removed source entry is not missing; an entry
-      still on the source playlist but unavailable on YouTube is exportable
-      if its local MP3 plays. Recheck on download; if the preview is stale,
-      skip newly unavailable files and explain if none remain. Download or
-      show the error without navigating away or interrupting playback.
-- [ ] **Verify and document.** Test both playlist types, route and attachment
-      headers, exact saved order with gaps and repeats, removed source entries,
-      stale or unsafe local files, and an empty export. Hold a Sync on the
-      same playlist and verify export finishes while Sync continues and the
-      queue stays unchanged. Check the dialog with keyboard and touch at
-      320 px, then import the real output into rekordbox on macOS with access
-      to the original files. Document import steps and tested versions in
-      `README.md`. Musigo can generate on Linux, but those paths are specific
-      to the host; copying or relinking files is out of scope.
+Export one saved playlist, not the active queue. The file references existing
+MP3s at their current paths. No audio copying, retagging, cross-machine
+relinking, direct writes to the rekordbox library, or USB export. DJ sorting
+and automatic set generation are separate; replacing the shared media slot
+is not a dependency. Export must work offline with the local server running.
+
+- [ ] **Validate compatibility first.** Try M3U8: the
+      [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40)
+      documents **File → Import → Import Playlist**. Confirm the importer with
+      a disposable UTF-8 `.m3u8` (`#EXTM3U`, one absolute MP3 path per line).
+      Verify the playlist name, actual order (not a title sort), repeats,
+      playback, and recognizable track names with spaces, `#`, Unicode, and
+      a Musigo MP3 without a title tag. The manual confirms format support,
+      not these behaviors. Record the tested version and any limits; evaluate
+      [rekordbox XML](https://rekordbox.com/en/support/developer/) if M3U8
+      fails a requirement rather than silently reordering or dropping entries.
+- [ ] **Preview and export the playable subset.** Offer **Export to rekordbox**
+      from either playlist's detail page, even during Sync. Show the playlist
+      name, exportable count, and skipped entries with reasons before
+      **Export N tracks**. Distinguish **Not downloaded**, **Missing on
+      YouTube** (still a member but unavailable as of the last successful
+      check), and **Local MP3 missing** (a recorded download is absent). A
+      member missing on YouTube still exports if it plays locally. A track
+      removed from the source after a successful check is not a member and
+      never appears in the export or skipped list. Explain when nothing can
+      be exported. Cancel or Escape does not download anything; return focus
+      to the opener. Report download errors without leaving the playlist.
+- [ ] **Keep export read-only and independent of Sync.** At download time,
+      use the committed membership order and the same trusted local files as
+      playback, not client-supplied paths or order. The preview is advisory:
+      skip files that became unavailable or unsafe, report a changed count,
+      and don't download an empty file. Export never takes the media slot,
+      contacts YouTube, runs media tools, or changes files, membership,
+      playback, or queue. See [export during Sync](docs/async-work.md#export-while-sync-is-running).
+      Technical starting point: a non-Inertia `GET` attachment with a safe
+      title-based filename and `Cache-Control: no-store`, reusing
+      `actions.TrackAudioPath`. Reject paths the verified format cannot represent.
+- [ ] **Verify the workflow and edge cases.** Export a YouTube playlist whose
+      saved order is `C, B, A, C, D`, where B is still being downloaded, A is
+      Missing on YouTube but plays locally, and D's local MP3 disappeared
+      after preview. Expect `C, A, C` while the same Sync continues and the
+      current playback and queue stay unchanged. Verify a track removed from
+      the source is absent from both the preview and export, a symlink isn't
+      exported, and losing all exportable files after preview shows a readable
+      error with no attachment. Repeat the ordered export for a local playlist
+      with internet disconnected, and verify keyboard and touch at 320 px.
+- [ ] **Verify the real handoff and document it.** Import Musigo's actual
+      output into rekordbox on macOS with access to the original MP3s. Verify
+      the expected order, repeats, and playback. Document the import steps
+      and tested versions in `README.md`. Verify Linux can generate the file
+      using its host paths; don't claim native rekordbox support on Linux.
 
 ## Epic: DJ playlist sorting
 
