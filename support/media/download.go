@@ -40,7 +40,7 @@ func (y YouTube) DownloadMP3(ctx context.Context, library Library, videoID strin
 	url := "https://www.youtube.com/watch?v=" + videoID
 	mp3 := filepath.Join(work, "audio.mp3")
 	args := append(y.downloadArgs(), "-f", "bestaudio", "--extract-audio", "--audio-format", "mp3",
-		"--output", "audio.%(ext)s", "--", url)
+		"--embed-metadata", "--no-embed-chapters", "--no-embed-info-json", "--output", "audio.%(ext)s", "--", url)
 	result, err := process.Dir(work).Quietly().Timeout(10*time.Minute).Run(ctx, "yt-dlp", args...)
 	if errors.Is(err, exec.ErrNotFound) {
 		return false, errors.New("yt-dlp was not found. Start Musigo through mise and retry.")
@@ -56,7 +56,7 @@ func (y YouTube) DownloadMP3(ctx context.Context, library Library, videoID strin
 		withCover := filepath.Join(work, "with-cover.mp3")
 		result, err := process.Quietly().Timeout(time.Minute).Run(ctx, "ffmpeg",
 			"-nostdin", "-n", "-xerror", "-protocol_whitelist", "file", "-i", mp3,
-			"-protocol_whitelist", "file", "-i", cover, "-map", "0:a:0", "-map", "1:v:0",
+			"-protocol_whitelist", "file", "-i", cover, "-map", "0:a:0", "-map", "1:v:0", "-map_metadata", "0",
 			"-c:a", "copy", "-c:v", "copy", "-disposition:v:0", "attached_pic", "-id3v2_version", "3", withCover)
 		if err == nil && result.Successful() && isMP3(ctx, withCover) {
 			mp3 = withCover

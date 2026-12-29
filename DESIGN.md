@@ -118,8 +118,15 @@ See the [source editing requirements](PRD.md#4-playlist-management) and
   beside the existing play, navigation, or checkbox control. Keep buttons
   outside search options. **Alt+Enter** opens the picker for the highlighted
   playable result; **Enter** still navigates.
-- Place **Edit source** and **Delete playlist** among secondary playlist
-  actions. Keep the hero and topbar focused on playback and updates.
+- Place **Export to rekordbox**, **Edit source**, and **Delete playlist**
+  among secondary playlist actions. Keep the hero and topbar focused on
+  playback and updates.
+- **Export to rekordbox** opens a preview on either playlist type, even
+  during Sync. Name the playlist, count exportable entries, and show skipped
+  tracks with reasons in a scrollable list. Keep **Cancel** and **Export N
+  tracks** reachable on narrow screens, with no export action when none are
+  eligible. Restore focus on dismissal and announce failures and changed
+  counts without navigating or interrupting playback.
 - Reuse the labeled URL field and inline errors for **Edit source**. Explain
   that the track list will reset and local downloads will stay. Keep the URL
   in the field if validation fails.

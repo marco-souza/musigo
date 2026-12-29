@@ -1,5 +1,6 @@
 import { Form, Head, useForm } from '@inertiajs/react';
 import { useState } from 'react';
+import PlaylistExport from '@/components/PlaylistExport';
 import PlaylistHero from '@/components/PlaylistHero';
 import PlaylistManagement from '@/components/PlaylistManagement';
 import PlaylistSyncStatus, { type PlaylistSync } from '@/components/PlaylistSyncStatus';
@@ -59,7 +60,10 @@ export default function Show({ playlist, memberships, sync }: Props) {
                     <h2 id="playlist-tracks" className="text-base font-semibold">
                         Tracks
                     </h2>
-                    <PlaylistManagement key={playlist.id} playlist={playlist} busy={sync?.media_busy ?? false} />
+                    <div key={playlist.id} className="flex flex-wrap items-center gap-2">
+                        <PlaylistExport playlist={playlist} memberships={memberships} />
+                        <PlaylistManagement playlist={playlist} busy={sync?.media_busy ?? false} />
+                    </div>
                 </div>
                 <p role="status" className="sr-only">
                     {order.processing ? 'Saving track order…' : order.wasSuccessful && notice}

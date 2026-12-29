@@ -22,5 +22,6 @@ export interface PlaylistMembership {
     id: number;
     position: number;
     source_unavailable: boolean;
+    export_path_unsupported?: boolean;
     track?: Track | null;
 }

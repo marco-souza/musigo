@@ -34,11 +34,12 @@ func (p Playlist) HasCurrentCheck() bool {
 type PlaylistMembership struct {
 	model.Model
 
-	ID                int64 `json:"id"`
-	PlaylistID        int64 `json:"-"`
-	TrackID           int64 `json:"-"`
-	Position          int64 `json:"position"`
-	SourceUnavailable bool  `json:"source_unavailable" db:",default"`
+	ID                    int64 `json:"id"`
+	PlaylistID            int64 `json:"-"`
+	TrackID               int64 `json:"-"`
+	Position              int64 `json:"position"`
+	SourceUnavailable     bool  `json:"source_unavailable" db:",default"`
+	ExportPathUnsupported bool  `json:"export_path_unsupported,omitempty" db:"-"`
 
 	Playlist *Playlist `json:"-" model:"belongs_to"`
 	Track    *Track    `json:"track,omitzero" model:"belongs_to"`

@@ -183,10 +183,13 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	library := services.From(r).Library
-	for _, entry := range memberships {
+	for i := range memberships {
+		entry := &memberships[i]
 		fillArtwork(&playlist, library, entry.Track)
 		if entry.Track != nil {
-			entry.Track.Playable = actions.TrackAudioPath(library, entry.Track) != ""
+			path := actions.TrackAudioPath(library, entry.Track)
+			entry.Track.Playable = path != ""
+			entry.ExportPathUnsupported = path != "" && !actions.CanExportM3U8Path(path)
 		}
 	}
 	props := inertia.Props{"playlist": playlist, "memberships": memberships}

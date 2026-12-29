@@ -213,6 +213,29 @@ Musigo uses `/usr/bin/trash` on macOS and `gio trash` (GLib) on Linux. If Trash
 is unavailable, Musigo reports the failure instead of permanently deleting
 files.
 
+### Export to rekordbox
+
+Open a local or YouTube playlist and choose **Export to rekordbox** next to
+**Tracks**. Review the count and any skipped tracks, then download the M3U8.
+In rekordbox, choose **File → Import → Import Playlist** and select that file.
+Export works during Sync and offline with the local server running.
+
+The file references existing MP3s by absolute path in saved playlist order,
+including repeats. It does not copy the audio; rekordbox needs access to the
+same paths. On macOS, rekordbox 7.3.0 imported scratch M3U8 playlists with
+saved order, repeats, and Unicode paths. It reads embedded MP3 titles, not
+M3U8 title hints. New downloads embed titles and available artist and genre
+metadata. Older untagged MP3s may show hex filenames. After updating a file’s
+tags, right-click the track in rekordbox and select **Reload Tag**.
+
+Musigo skips paths containing `#`, which did not import reliably, and paths
+that cannot be written on one UTF-8 line. Linux can generate the M3U8; this
+is not native rekordbox support on Linux.
+
+Verified export in Chrome on macOS and in Linux ARM64 HTTP tests. Rekordbox
+7.3.0 imported a four-track Musigo export and picked up backfilled titles
+with **Reload Tag**. Playback after import was not verified.
+
 [yt-dlp-release]: https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
 [shaka-release]: https://github.com/shaka-project/static-ffmpeg-binaries/releases/tag/n8.1.2-2
 [yt-dlp-ejs]: https://github.com/yt-dlp/yt-dlp/wiki/EJS

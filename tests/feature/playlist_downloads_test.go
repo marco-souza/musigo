@@ -44,8 +44,8 @@ func TestSyncDownloadsSharedIDsOnceAndKeepsFilesAfterMembershipRemoval(t *testin
 		}
 		return processtest.Result{}
 	})).Respond("ffmpeg *", processtest.AnswerFunc(func(cmd *process.Command) processtest.Answer {
-		if cmd.Script != "" || !slices.Contains(cmd.Args, "attached_pic") {
-			t.Errorf("missing direct FFmpeg artwork arguments: %v", cmd.Args)
+		if cmd.Script != "" || !slices.Contains(cmd.Args, "attached_pic") || !slices.Contains(cmd.Args, "-map_metadata") {
+			t.Errorf("missing direct FFmpeg artwork or metadata arguments: %v", cmd.Args)
 		}
 		plain := cmd.Args[slices.Index(cmd.Args, "-i")+1]
 		data, err := os.ReadFile(plain)
@@ -411,6 +411,9 @@ func checkDownloadCommand(t *testing.T, cmd *process.Command, brave bool) string
 		!slices.Contains(cmd.Args, "--no-playlist") || slices.Contains(cmd.Args, "--cookies") || slices.Contains(cmd.Args, "--cookies-from-browser") != brave {
 		t.Errorf("unexpected download arguments: %v", cmd.Args)
 		return ""
+	}
+	if slices.Contains(cmd.Args, "--extract-audio") && !slices.Contains(cmd.Args, "--embed-metadata") {
+		t.Error("new MP3 downloads must embed title metadata")
 	}
 	videoID, found := strings.CutPrefix(cmd.Args[index+1], "https://www.youtube.com/watch?v=")
 	if !found || !media.ValidVideoID(videoID) {

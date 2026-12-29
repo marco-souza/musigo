@@ -38,8 +38,10 @@ playlist library, not an editor or a processing dashboard.
   does not show **Up to date** or remove existing memberships.
 - A successful check updates playlist membership and source order. Removing a
   track from YouTube only removes the membership, never the local track or file.
-- Download audio only as MP3 using yt-dlp and FFmpeg. Use the YouTube thumbnail
-  as cover art and embed it when available; a missing image does not fail sync.
+- Download audio only as MP3 using yt-dlp and FFmpeg. Embed the title and
+  available artist and genre metadata on new downloads. Embed the YouTube
+  thumbnail as cover art when available; missing artwork does not fail sync.
+  Existing downloads keep their tags unless explicitly updated.
 - Keep one file per YouTube video ID in the host's OS-standard `Music/Musigo`
   folder. SQLite records the track and its playlist memberships.
 - Use the host's Brave profile locally when cookies are needed. Do not export,
@@ -843,16 +845,16 @@ or rebuilding the set by hand.
   [background download redesign](#17-background-downloads-and-download-history)
   is not a prerequisite.
 
-Use one verified import format. First try M3U8 via **File → Import → Import
-Playlist**, as described in the [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40).
-Validate playlist name, order, repeats, playback, and recognizable track
-names even for a Musigo MP3 without a title tag. Include paths with spaces,
-`#`, and Unicode. Evaluate XML if M3U8 cannot meet those requirements; do not
-silently drop repeats or change order. The file references MP3s on the host.
+Use UTF-8 M3U8 only, with absolute host paths, for **File → Import → Import
+Playlist** in the [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40).
+Keep repeats and saved order. Allow spaces and Unicode. Report and skip
+paths with `#` (which did not import reliably) or characters that cannot
+be represented on one line. Rekordbox uses MP3 title tags or filenames, not
+M3U8 title labels; untagged Musigo files may show their hex filenames.
 Validate export generation on Linux and the actual import on macOS with
-access to those MP3s. Document the tested versions and import steps. Audio
-copying or retagging, cross-machine relinking, direct writes to rekordbox,
-USB export, DJ sorting, and set generation are out of scope.
+access to those MP3s. Document the tested versions and import steps. XML,
+audio copying or retagging, cross-machine relinking, direct writes to
+rekordbox, USB export, DJ sorting, and set generation are out of scope.
 
 **Acceptance:** Save a YouTube playlist in order `C, B, A, C, D`. Hold Sync
 on B, leave A marked **Missing on YouTube** with a playable MP3, and make D's
