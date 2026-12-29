@@ -378,23 +378,40 @@ See the
       Verify offline saves with the local server running and no changes to
       playback, queue order, source playlists, or audio files.
 
+## Epic: Automatically check and sync new YouTube playlists
+
+**Proposed — pending human review.** See the
+[initial check and sync requirements](PRD.md#21-automatically-check-and-sync-new-youtube-playlists).
+
+- [ ] Start one initial check after saving a new YouTube playlist, then
+      sync only eligible tracks after a successful check. Test already-local
+      tracks, no pending tracks, duplicate and invalid URLs, Cancel, local
+      playlist creation, and source edits. Keep subsequent updates manual.
+- [ ] Explain the initial download in the add dialog and show waiting,
+      checking, syncing, and failure states without blocking navigation or
+      playback. Verify a busy media slot defers work and a deleted playlist
+      or replaced source invalidates waiting work.
+- [ ] Verify the end-to-end flow needs only the add submission. Test that a
+      failed check keeps the playlist saved with **Retry check** and starts
+      no downloads, and that per-track failures keep their **Retry** action.
+
 ## Epic: Background downloads and download history
 
 **Proposed — pending human review.** See the
 [background download requirements](PRD.md#17-background-downloads-and-download-history).
 
 - [ ] Route Sync, Download MP3, and retry through one persisted track queue.
-      Test immediate acceptance, queued ordering, coalescing by video ID
-      across sources, and reuse of an already playable or published MP3.
-- [ ] Remove the global download blocker from playlist ordering and unrelated
-      operations. Test same-playlist reordering during Sync, membership edits,
-      explicit checks, source edits and deletion on unrelated playlists, and
-      confirmed removal of unrelated audio. Keep stale-move checks and verify
-      progress updates preserve the drag, focus, and saved order.
-- [ ] Scope conflict checks to affected sources and files. Recheck eligibility
-      before transfer and show skipped reasons. Test source replacement,
-      deletion, and confirmed removal racing queued and active work, including
-      shared video IDs and unchanged Trash confirmation behavior.
+      Verify a second Sync is accepted and queued while the first is running,
+      with one MP3 transfer at a time. Test queued ordering, coalescing by
+      video ID across sources, and reuse of a playable or published MP3.
+- [ ] Replace the shared media slot with conflict checks scoped to the affected
+      playlist source or audio file. Test same-playlist reordering during Sync,
+      membership edits, explicit checks, source edits and deletion on unrelated
+      playlists, and confirmed removal of unrelated audio. Keep stale-move
+      checks and verify progress updates preserve the drag, focus, and order.
+- [ ] Recheck eligibility before transfer and show skipped reasons. Test source
+      replacement, deletion, and confirmed removal racing queued and active
+      work, including shared video IDs and unchanged Trash confirmation behavior.
 - [ ] Build **Downloads** with desktop and narrow navigation, queue and
       newest-first history, readable statuses, retry, and links from existing
       progress views. Verify existing downloads with known dates, durable
@@ -445,9 +462,86 @@ See the
       with the local server running. Verify queue edits during overlap and
       confirm saved playlists and MP3s are unchanged.
 
+## Epic: Track radio
+
+**Proposed — pending human review.** See the
+[Track radio requirements](PRD.md#20-track-radio).
+
+- [ ] Add **Radio** to the existing playable-track dropdowns in Local
+      library, both playlist types, and Up next. Reuse queue announcements;
+      verify keyboard and touch use, and no autoplay or queue replacement.
+- [ ] Select up to 10 playable Library matches per batch using shared saved
+      playlists and title words. Test ranking, missing files, small and
+      empty pools, and deduplication by video ID across the queue and session.
+- [ ] Refill at the three-entry threshold on playback advance. Test no early
+      or duplicate refill, replay, Auto DJ handoff, queue edits, and ending
+      or reseeding the session without changing existing queue behavior.
+- [ ] Run the [acceptance scenario](PRD.md#20-track-radio) offline with the
+      local server running. Verify no external requests, downloads, file
+      changes, or saved playlist changes.
+
+## Epic: Rekordbox playlist export
+
+Start with M3U8: the [rekordbox 7.3.0 manual, p. 40](https://cdn.rekordbox.com/files/20261125175011/rekordbox7.3.0_manual_EN.pdf#page=40)
+confirms **File → Import → Import Playlist** accepts `.m3u8`. It avoids the
+[rekordbox XML library setup](https://rekordbox.com/en/support/developer/).
+Export one saved local or YouTube playlist, not the active playback queue.
+The file references existing MP3s; it isn't a portable audio bundle or USB export.
+
+- [ ] **Validate the format first.** On the target rekordbox version, import
+      a disposable UTF-8 `.m3u8` with `#EXTM3U` and one absolute local MP3 path
+      per line. Try a deliberately reordered list with a repeat and paths
+      containing spaces, `#`, and Unicode. Verify the playlist title, actual
+      track order (not a title sort), repeated entries, playback, and usable
+      track names. Musigo filenames are encoded video IDs, and the manual
+      says rekordbox shows file tags; don't assume every MP3 has a title tag.
+      Evaluate XML only if the M3U8 import can't meet these needs. Record the
+      importer version and any limits before building the integration.
+- [ ] **Build the read-only export.** Add a plain HTTP
+      `GET /playlists/{playlist}/exports/rekordbox` in `handlers/playlistexports`.
+      Read the current committed memberships by saved `position` and reuse
+      `actions.TrackAudioPath` for local playability. Write one path per
+      playable occurrence, including repeats; never accept paths or order
+      from the client. Reject paths that can't be represented on one UTF-8
+      line. Return a `web.Attachment` with a safe title-based `.m3u8` filename
+      and `Cache-Control: no-store`; return a readable error if none can be
+      exported. No media slot, worker, YouTube request, library or playlist
+      mutation, or temporary export file. See
+      [export during Sync](docs/async-work.md#export-while-sync-is-running).
+- [ ] **Add the playlist action.** Place **Export to rekordbox** next to the
+      existing playlist actions, independent of `media_busy`. Use the saved
+      membership props for a preview and let the user export the available
+      subset. Show **Not downloaded**, **Missing on YouTube**, and **Local MP3
+      missing** separately. A removed source entry is not missing; an entry
+      still on the source playlist but unavailable on YouTube is exportable
+      if its local MP3 plays. Recheck on download; if the preview is stale,
+      skip newly unavailable files and explain if none remain. Download or
+      show the error without navigating away or interrupting playback.
+- [ ] **Verify and document.** Test both playlist types, route and attachment
+      headers, exact saved order with gaps and repeats, removed source entries,
+      stale or unsafe local files, and an empty export. Hold a Sync on the
+      same playlist and verify export finishes while Sync continues and the
+      queue stays unchanged. Check the dialog with keyboard and touch at
+      320 px, then import the real output into rekordbox on macOS with access
+      to the original files. Document import steps and tested versions in
+      `README.md`. Musigo can generate on Linux, but those paths are specific
+      to the host; copying or relinking files is out of scope.
+
+## Epic: DJ playlist sorting
+
+**Next after [rekordbox export](#epic-rekordbox-playlist-export) is validated.**
+
+- [ ] Add automatic ordering for the tracks already in a playlist, starting
+      with musical key, energy, and BPM. Verify that rekordbox export follows
+      the resulting Musigo order after the listener applies it.
+
+Automatic set generation is separate future work. It is not part of export
+or playlist sorting.
+
 ## Epic: Sorting and filters
 
-Deferred. These controls are outside the omni search release.
+Deferred. These list-page controls are separate from DJ playlist sorting and
+outside the omni search release.
 
 - [ ] Add sorting and filters to list pages without changing saved track order.
 

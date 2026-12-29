@@ -244,4 +244,5 @@ for details.
 - [Backlog](backlog.md) — checklist organized by epic.
 - [Handoff](HANDOFF.md) — implementation starting point.
 - [Context](CONTEXT.md) — shared vocabulary.
+- [Async work](docs/async-work.md) — Laravel Go background tasks, queues, scheduling, and export during sync.
 - [Contributor instructions](AGENTS.md) — project rules.

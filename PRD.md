@@ -727,6 +727,85 @@ playlists changed. Set a three-second duration during a six-second blend.
 Verify the current blend finishes as before, the next lasts three seconds,
 and reopening the control after reload shows 3.
 
+## 20. Track radio
+
+**Proposed — pending human review** (post-V1)
+
+As a listener, I can use a track as the seed for a queue of similar music I
+already have in my Local library.
+
+- Add **Radio** to the existing track dropdown in **Local library**, both
+  playlist types, and Queue’s **Up next**, for playable tracks only. No new
+  page, panel, or player control. Selecting it appends up to 10 tracks to
+  **Up next** without interrupting playback or changing the existing order.
+  The selected track is the seed, not an automatic addition. If the player
+  is idle, press **Play** as usual.
+- Use only playable downloads. Prefer tracks that share saved playlists
+  with the seed, then tracks with matching title words. If fewer than 10
+  qualify, add fewer rather than padding with unrelated tracks. Deduplicate
+  by YouTube video ID: exclude the seed, tracks already current or queued,
+  and tracks already added by this Radio session, even if later removed.
+  No internet requests, downloads, audio analysis, or saved playlist changes.
+- On advancing past a Radio entry, append up to 10 more from the same seed
+  once three or fewer unplayed Radio entries remain, counting the incoming
+  entry if it is from Radio. With an untouched initial batch of 10, the first
+  refill occurs after seven Radio tracks have played. Count Radio entries,
+  not the playback percentage of the current track or the length of the
+  whole queue. Replaying an entry does not count twice. Refill at most once
+  per advance, including an Auto DJ handoff, and stop when no matches remain.
+- Radio entries use the existing queue controls and playback modes. Replacing
+  the queue or removing all remaining Radio entries ends refills. Selecting
+  **Radio** again starts a session with the new seed without clearing the
+  queue. Use the existing queue announcement to report additions or no matches.
+
+**Acceptance:** With internet disconnected and the local server running,
+play A with B already queued. Select **Radio** from a playable track’s
+menu with at least 20 eligible matches. Verify A keeps playing, B stays
+first, and 10 distinct matches follow. After six Radio entries finish,
+verify no refill; after the seventh, verify 10 more are appended behind
+those still queued. Repeat with only two eligible matches and a missing
+MP3: only the two playable matches are added, no duplicate or unavailable
+track is added later, and playback stops normally with Repeat Off. Verify
+saved playlists and files are unchanged.
+
+## 21. Automatically check and sync new YouTube playlists
+
+**Proposed — pending human review** (post-V1)
+
+As a listener, I can add a YouTube playlist and get its playable tracks
+without separately clicking **Check for updates** and **Sync**.
+
+- Explain in the **Add YouTube playlist** dialog that submitting starts an
+  initial check and downloads eligible tracks. After validating the URL and
+  saving a new playlist, run one check on the server. Only after it succeeds,
+  sync tracks eligible under the [existing download rules](#2-check-updates--sync-new-tracks).
+  If nothing needs downloading, do not start Sync. Keep one MP3 per video ID
+  and reuse existing playable downloads.
+- Return to **Playlists** after saving without waiting for the check or
+  downloads. Keep playback and navigation uninterrupted. If media work is
+  already active, show the new playlist as waiting and start its initial
+  check when the slot is free. Do not start queued work for a playlist that
+  was deleted or whose source changed while waiting. Show checking, syncing,
+  and errors in the existing playlist status surfaces.
+- If the initial check fails, keep the playlist saved, show **Retry check**,
+  and do not sync. The manual Check and Sync actions remain available for
+  recovery and future updates, and failed tracks keep their existing
+  **Retry** action.
+
+This is a one-time exception to [Add Playlist](#1-add-playlist) and the
+[first-check rule](#2-check-updates--sync-new-tracks). Cancel, invalid URLs,
+re-adding an existing playlist, creating a local playlist, and editing a
+source do not trigger the workflow. No checks run on startup or a timer.
+The [download history proposal](#17-background-downloads-and-download-history)
+is separate.
+
+**Acceptance:** Add a new YouTube playlist with one already-local track and
+one eligible new track. Without clicking Check or Sync, verify one successful
+check and one new MP3, with both tracks playable and navigation uninterrupted.
+Submit the same source again and verify no extra check or download. Add a
+second playlist whose check fails: it remains saved, shows **Retry check**,
+and starts no downloads.
+
 ## Design system
 
 Use SoundCloud as the interaction reference: artwork-led lists, a prominent
